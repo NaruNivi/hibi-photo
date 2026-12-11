@@ -175,6 +175,8 @@ const I18N = {
     "notif.empty": "新しい通知はありません（フォローや投稿へのいいねが届くとここに表示されます）。",
     "notif.followedYou": "さんがあなたをフォローしました",
     "notif.likedYourPost": "さんがあなたの投稿にいいねしました",
+    "notif.commentedOnYourPost": "さんがあなたの投稿にコメントしました",
+    "notif.sentMessage": "さんからメッセージが届きました",
     "settings.subtitle": "アカウント管理とデータの初期化",
     "account.langTitle": "表示言語 / Language",
     "account.locationLabel": "住んでいる場所（撮影仲間マッチングに必須）",
@@ -232,7 +234,7 @@ const I18N = {
     "modal.shareTitle": "投稿をシェアする",
     "modal.shareDesc": "送る方法・アプリを選択してください",
     "modal.exifChoiceTitle": "撮影情報の入力方法を選択",
-    "modal.exifChoiceDesc": "選択した写真から撮影情報（カメラ・焦点距離・F値・ISOなど）を自動で抜き取りますか？それとも自分で入力しますか？",
+    "modal.exifChoiceDesc": "写真に記録された撮影情報（カメラ・焦点距離・F値・ISO・GPS位置情報など）をこの端末で読み取りますか？AIによる推測ではなく、埋め込み情報がある項目だけ入力します。",
     "modal.extractAutoBtn": "写真から自動で情報を抜き取る",
     "modal.extractManualBtn": "自分で入力する",
     "share.line": "LINEで送る",
@@ -261,6 +263,10 @@ const I18N = {
     "toast.storageFull": "画像容量が大きいため一部データは現在開いている画面のみ保持されます",
     "toast.liked": "いいねしました",
     "toast.unliked": "いいねを解除しました",
+    "toast.notificationFailed": "通知を送信できませんでした。データベース権限を確認してください。",
+    "toast.postPermissionDenied": "投稿できません。Supabaseで .sql の権限設定を実行し、ログイン状態を確認してください。",
+    "toast.realtimeUnavailable": "リアルタイム更新に接続できません。SupabaseのRealtime設定をご確認ください。",
+    "signup.confirmEmail": "確認メールを送信しました。メール内のリンクから登録を完了してください。",
     "toast.notifAllRead": "すべての通知を既読にしました",
     "toast.sharedLine": "LINEの共有画面を開きました",
     "toast.sharedInsta": "リンクをコピーしてInstagramを開きました",
@@ -357,6 +363,8 @@ const I18N = {
     "notif.empty": "No notifications yet. Follows and likes on your posts will appear here.",
     "notif.followedYou": " followed you",
     "notif.likedYourPost": " liked your post",
+    "notif.commentedOnYourPost": " commented on your post",
+    "notif.sentMessage": " sent you a message",
     "settings.subtitle": "Manage your account session and saved data",
     "account.langTitle": "Display Language",
     "account.locationLabel": "Your Location (Required for Photo Partner Matching)",
@@ -414,7 +422,7 @@ const I18N = {
     "modal.shareTitle": "Share This Post",
     "modal.shareDesc": "Choose how or where you want to send it",
     "modal.exifChoiceTitle": "Choose Shooting Info Input",
-    "modal.exifChoiceDesc": "Would you like to extract shooting info (camera, focal length, aperture, ISO, etc.) from the selected photo automatically, or enter it yourself?",
+    "modal.exifChoiceDesc": "Read camera, focal length, aperture, ISO, and GPS data embedded in this photo on this device? This reads metadata rather than using AI, and fills only fields that contain data.",
     "modal.extractAutoBtn": "Extract Info Automatically",
     "modal.extractManualBtn": "Enter Manually",
     "share.line": "Send via LINE",
@@ -443,6 +451,10 @@ const I18N = {
     "toast.storageFull": "Media file is large; kept in active session memory",
     "toast.liked": "Liked post",
     "toast.unliked": "Like removed",
+    "toast.notificationFailed": "Could not send the notification. Check the database permissions.",
+    "toast.postPermissionDenied": "Could not create the post. Apply the .sql permissions in Supabase and verify your session.",
+    "toast.realtimeUnavailable": "Live updates are unavailable. Check the Supabase Realtime configuration.",
+    "signup.confirmEmail": "Confirmation email sent. Follow its link to finish signing up.",
     "toast.notifAllRead": "All notifications marked as read",
     "toast.sharedLine": "Opened LINE share screen",
     "toast.sharedInsta": "Link copied & opened Instagram",
@@ -507,6 +519,7 @@ let viewedProfileUserId = "me";
 let selectedOptionPostId = null;
 let activeCommentPostId = null;
 let activeSharePostId = null;
+let activeDetailPostId = null;
 let uploadedMediaData = null;
 let uploadedMediaType = "image";
 let uploadedMediaFile = null;
@@ -531,7 +544,10 @@ function saveStateToStorage() {
       posts,
       notifications,
       dmThreads,
-      activeDmUserId
+      activeDmUserId,
+      currentPageName,
+      viewedProfileUserId,
+      activeDetailPostId
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (_err) {
@@ -565,6 +581,13 @@ function loadStateFromStorage() {
     if (Array.isArray(saved.notifications)) notifications = saved.notifications;
     if (saved.dmThreads && typeof saved.dmThreads === "object") dmThreads = saved.dmThreads;
     if (saved.activeDmUserId) activeDmUserId = saved.activeDmUserId;
+    if (typeof saved.currentPageName === "string" && VALID_PAGES.includes(saved.currentPageName)) {
+      currentPageName = saved.currentPageName;
+    }
+    if (typeof saved.viewedProfileUserId === "string") {
+      viewedProfileUserId = saved.viewedProfileUserId;
+    }
+    if (saved.activeDetailPostId != null) activeDetailPostId = saved.activeDetailPostId;
   } catch (_err) {
     // 破損データ時は初期状態で継続
   }
@@ -614,9 +637,12 @@ function setupRealtimeSubscriptions() {
           if (currentPageName === "profile") {
             renderNotifications();
           }
-          const msg = row.type === "follow"
-            ? `${actorName}${t("notif.followedYou")}`
-            : `${actorName}${t("notif.likedYourPost")}`;
+          const actionKey = {
+            follow: "notif.followedYou",
+            comment: "notif.commentedOnYourPost",
+            message: "notif.sentMessage"
+          }[row.type] || "notif.likedYourPost";
+          const msg = `${actorName}${t(actionKey)}`;
           showToast(msg);
         }
       }
@@ -643,6 +669,23 @@ function setupRealtimeSubscriptions() {
       {
         event: "*",
         schema: "public",
+        table: "post_comments"
+      },
+      async (payload) => {
+        const row = payload.new || payload.old;
+        if (!row) return;
+        const post = posts.find(p => String(p.id) === String(row.post_id));
+        if (!post || !isCurrentUserOwner(post.userId)) return;
+        await fetchAllPosts();
+        if (currentPageName === "profile") renderProfile();
+        if (currentPageName === "gallery") renderGallery();
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
         table: "posts"
       },
       async () => {
@@ -651,7 +694,12 @@ function setupRealtimeSubscriptions() {
         if (currentPageName === "profile") renderProfile();
       }
     )
-    .subscribe();
+    .subscribe((status, error) => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.error("HIBI realtime subscription failed:", error || status);
+        showToast(t("toast.realtimeUnavailable"));
+      }
+    });
 }
 
 async function fetchNotificationsFromSupabase() {
@@ -663,7 +711,12 @@ async function fetchNotificationsFromSupabase() {
     .order("created_at", { ascending: false })
     .limit(50);
 
-  if (error || !data) return;
+  if (error) {
+    console.error("Failed to load notifications:", error);
+    if (currentPageName === "profile") showToast(error.message);
+    return;
+  }
+  if (!data) return;
 
   notifications = data.map(row => {
     const actor = users[row.actor_user_id];
@@ -687,7 +740,11 @@ async function fetchNotificationsFromSupabase() {
 async function fetchFollowsFromSupabase() {
   if (!supabaseClient || !isRegistered || currentUser.id === "me") return;
   const { data, error } = await supabaseClient.from("follows").select("*");
-  if (error || !data) return;
+  if (error) {
+    console.error("Failed to load follows:", error);
+    return;
+  }
+  if (!data) return;
 
   const followerIds = data.filter(r => r.following_id === currentUser.id).map(r => r.follower_id);
   const followingIds = data.filter(r => r.follower_id === currentUser.id).map(r => r.following_id);
@@ -716,7 +773,12 @@ async function fetchDirectMessages() {
     .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
     .order("created_at", { ascending: true });
 
-  if (error || !data) return;
+  if (error) {
+    console.error("Failed to load direct messages:", error);
+    if (currentPageName === "dm") showToast(error.message);
+    return;
+  }
+  if (!data) return;
 
   const nextThreads = { ...dmThreads };
   data.forEach(row => {
@@ -752,12 +814,16 @@ async function markThreadMessagesAsRead(partnerId) {
   if (changed) saveStateToStorage();
 
   if (supabaseClient && isRegistered && currentUser.id !== "me") {
-    await supabaseClient
+    const { error } = await supabaseClient
       .from("direct_messages")
       .update({ is_read: true })
       .eq("sender_id", partnerId)
       .eq("recipient_id", currentUser.id)
       .eq("is_read", false);
+    if (error) {
+      console.error("Failed to mark direct messages as read:", error);
+      showToast(error.message);
+    }
   }
 }
 
@@ -888,6 +954,27 @@ async function fetchAllPosts() {
 
   const prevLikedMap = new Map(posts.map(p => [p.id, !!p.likedByMe]));
   const prevCommentsMap = new Map(posts.map(p => [p.id, Array.isArray(p.comments) ? p.comments : []]));
+  const commentsByPost = new Map();
+  if (data.length > 0) {
+    const { data: commentRows, error: commentsError } = await supabaseClient
+      .from("post_comments")
+      .select("*")
+      .in("post_id", data.map(row => row.id))
+      .order("created_at", { ascending: true });
+    if (commentsError) {
+      console.error("Failed to load post comments:", commentsError);
+    } else if (commentRows) {
+      commentRows.forEach(row => {
+        const comments = commentsByPost.get(row.post_id) || [];
+        comments.push({
+          dbId: row.id,
+          user: users[row.user_id]?.name || (currentLang === "en" ? "Member" : "メンバー"),
+          text: row.body
+        });
+        commentsByPost.set(row.post_id, comments);
+      });
+    }
+  }
 
   posts = data.map(row => ({
     id: row.id,
@@ -905,8 +992,11 @@ async function fetchAllPosts() {
     likes: row.likes_count ?? 0,
     likedByMe: prevLikedMap.get(row.id) || false,
     shares: row.shares_count ?? 0,
-    comments: prevCommentsMap.get(row.id) || []
+    comments: commentsByPost.get(row.id) || prevCommentsMap.get(row.id) || []
   }));
+  if (currentPageName === "detail" && activeDetailPostId != null) {
+    renderPostDetail(activeDetailPostId);
+  }
 }
 
 async function uploadMediaToSupabaseStorage(file, folder = "posts") {
@@ -971,7 +1061,7 @@ async function pushNotificationToRecipient({ recipientId, type, postId = null, p
   if (!recipientId || recipientId === "me" || recipientId === currentUser.id) return;
 
   if (supabaseClient && isRegistered && currentUser.id !== "me") {
-    await supabaseClient.from("notifications").insert({
+    const { error } = await supabaseClient.from("notifications").insert({
       recipient_user_id: recipientId,
       actor_user_id: currentUser.id,
       type,
@@ -979,6 +1069,10 @@ async function pushNotificationToRecipient({ recipientId, type, postId = null, p
       post_thumb: postThumb && !postThumb.startsWith("data:") ? postThumb : "",
       read: false
     });
+    if (error) {
+      console.error("Failed to send notification:", error);
+      showToast(`${t("toast.notificationFailed")} ${error.message}`);
+    }
   }
 }
 
@@ -1013,9 +1107,12 @@ function renderNotifications() {
     const row = document.createElement("div");
     row.className = `notification-item ${item.read ? "" : "unread"}`;
 
-    const actionText = item.type === "follow"
-      ? t("notif.followedYou")
-      : t("notif.likedYourPost");
+    const actionKey = {
+      follow: "notif.followedYou",
+      comment: "notif.commentedOnYourPost",
+      message: "notif.sentMessage"
+    }[item.type] || "notif.likedYourPost";
+    const actionText = t(actionKey);
 
     const thumbHtml = (item.type === "like" && item.postThumb)
       ? `<img src="${item.postThumb}" alt="" class="notification-thumb" onerror="this.style.display='none'">`
@@ -1041,7 +1138,9 @@ function renderNotifications() {
       if (supabaseClient && item.dbId) {
         await supabaseClient.from("notifications").update({ read: true }).eq("id", item.dbId);
       }
-      if (item.type === "like" && item.postId && posts.some(p => String(p.id) === String(item.postId))) {
+      if (item.type === "message" && item.actorId && users[item.actorId]) {
+        startDmWithUser(item.actorId);
+      } else if (item.postId && posts.some(p => String(p.id) === String(item.postId))) {
         openPostDetail(item.postId);
       } else if (item.actorId && users[item.actorId]) {
         openUserProfile(item.actorId);
@@ -1163,7 +1262,8 @@ async function extractPhotoMetadata(file) {
     focalLength: "",
     aperture: "",
     iso: "",
-    situation: ""
+    situation: "",
+    location: ""
   };
 
   if (!file) return result;
@@ -1216,7 +1316,7 @@ async function extractPhotoMetadata(file) {
       });
     }
 
-    // EXIF IFD 数値パース（JPEG APP1）
+    // EXIF IFD values (JPEG APP1)
     if (view.byteLength > 12 && view.getUint16(0, false) === 0xffd8) {
       let offset = 2;
       while (offset + 4 < view.byteLength) {
@@ -1230,17 +1330,95 @@ async function extractPhotoMetadata(file) {
             const read16 = p => view.getUint16(p, little);
             const read32 = p => view.getUint32(p, little);
             const ifd0Offset = tiffStart + read32(tiffStart + 4);
-            if (ifd0Offset + 2 < view.byteLength) {
-              const entries = read16(ifd0Offset);
+            const typeSizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+            const findTag = (ifdOffset, tag) => {
+              if (ifdOffset < tiffStart || ifdOffset + 2 > view.byteLength) return null;
+              const entries = read16(ifdOffset);
               for (let i = 0; i < entries; i++) {
-                const eOff = ifd0Offset + 2 + i * 12;
-                if (eOff + 12 > view.byteLength) break;
-                const tag = read16(eOff);
-                const count = read32(eOff + 4);
-                const valOff = tiffStart + read32(eOff + 8);
-                if (tag === 0x0110 && !result.camera && valOff + count <= view.byteLength) {
-                  const modelStr = decoder.decode(buf.slice(valOff, valOff + count)).replace(/\0/g, "").trim();
-                  if (modelStr) result.camera = modelStr;
+                const entryOffset = ifdOffset + 2 + i * 12;
+                if (entryOffset + 12 > view.byteLength) break;
+                if (read16(entryOffset) === tag) return entryOffset;
+              }
+              return null;
+            };
+            const readTag = (ifdOffset, tag) => {
+              const entryOffset = findTag(ifdOffset, tag);
+              if (entryOffset == null) return null;
+              const type = read16(entryOffset + 2);
+              const count = read32(entryOffset + 4);
+              const size = typeSizes[type];
+              if (!size || !count) return null;
+              const byteLength = size * count;
+              const valueOffset = byteLength <= 4
+                ? entryOffset + 8
+                : tiffStart + read32(entryOffset + 8);
+              if (valueOffset < tiffStart || valueOffset + byteLength > view.byteLength) return null;
+
+              const readValueAt = index => {
+                const position = valueOffset + index * size;
+                if (type === 2) {
+                  return decoder.decode(buf.slice(valueOffset, valueOffset + byteLength)).replace(/\0/g, "").trim();
+                }
+                if (type === 3) return read16(position);
+                if (type === 4) return read32(position);
+                if (type === 5) {
+                  const denominator = read32(position + 4);
+                  return denominator ? read32(position) / denominator : null;
+                }
+                return null;
+              };
+              if (type === 2) return readValueAt(0);
+              return count === 1 ? readValueAt(0) : Array.from({ length: count }, (_, i) => readValueAt(i));
+            };
+
+            if (ifd0Offset + 2 < view.byteLength) {
+              const make = readTag(ifd0Offset, 0x010f);
+              const model = readTag(ifd0Offset, 0x0110);
+              if (typeof model === "string" && model) {
+                result.camera = [make, model].filter(value => typeof value === "string" && value && !model.includes(value)).join(" ") || model;
+              } else if (typeof make === "string") {
+                result.camera = make;
+              }
+
+              const exifIfdPointer = readTag(ifd0Offset, 0x8769);
+              if (typeof exifIfdPointer === "number") {
+                const exifIfdOffset = tiffStart + exifIfdPointer;
+                const focalLength = readTag(exifIfdOffset, 0x920a);
+                const aperture = readTag(exifIfdOffset, 0x829d);
+                const iso = readTag(exifIfdOffset, 0x8827);
+                const capturedAt = readTag(exifIfdOffset, 0x9003);
+                if (typeof focalLength === "number" && focalLength > 0) {
+                  result.focalLength = `${Number(focalLength.toFixed(1))}mm`;
+                }
+                if (typeof aperture === "number" && aperture > 0) {
+                  result.aperture = `f/${Number(aperture.toFixed(1))}`;
+                }
+                if (typeof iso === "number" && iso > 0) {
+                  result.iso = `ISO ${iso}`;
+                }
+                if (typeof capturedAt === "string" && capturedAt) {
+                  result.situation = capturedAt.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3");
+                }
+              }
+
+              const gpsIfdPointer = readTag(ifd0Offset, 0x8825);
+              if (typeof gpsIfdPointer === "number") {
+                const gpsIfdOffset = tiffStart + gpsIfdPointer;
+                const latitude = readTag(gpsIfdOffset, 0x0002);
+                const latitudeRef = readTag(gpsIfdOffset, 0x0001);
+                const longitude = readTag(gpsIfdOffset, 0x0004);
+                const longitudeRef = readTag(gpsIfdOffset, 0x0003);
+                if (
+                  Array.isArray(latitude) && latitude.length >= 3 &&
+                  Array.isArray(longitude) && longitude.length >= 3
+                ) {
+                  let lat = latitude[0] + latitude[1] / 60 + latitude[2] / 3600;
+                  let lon = longitude[0] + longitude[1] / 60 + longitude[2] / 3600;
+                  if (latitudeRef === "S") lat *= -1;
+                  if (longitudeRef === "W") lon *= -1;
+                  if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+                    result.location = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+                  }
                 }
               }
             }
@@ -1312,6 +1490,11 @@ function clearNonDmInputs() {
 // ===== ページ履歴管理＆リロード時ページ保持 =====
 const VALID_PAGES = ["home", "signup", "gallery", "detail", "matching", "dm", "profile", "settings", "contact"];
 
+function getPageHashParams() {
+  const hashQuery = (window.location.hash.split("?")[1] || "").split("#")[0];
+  return new URLSearchParams(hashQuery);
+}
+
 function resolvePageFromHash() {
   const rawHash = (window.location.hash || "").replace(/^#/, "").split("?")[0];
   if (VALID_PAGES.includes(rawHash)) {
@@ -1320,13 +1503,33 @@ function resolvePageFromHash() {
   return null;
 }
 
+function buildPageHash(pageName) {
+  const params = new URLSearchParams();
+  if (pageName === "profile" && viewedProfileUserId && viewedProfileUserId !== "me") {
+    params.set("user", viewedProfileUserId);
+  }
+  if (pageName === "detail" && activeDetailPostId != null) {
+    params.set("post", activeDetailPostId);
+  }
+  const query = params.toString();
+  return `#${pageName}${query ? `?${query}` : ""}`;
+}
+
 window.addEventListener("popstate", (event) => {
+  const hashParams = getPageHashParams();
   const targetPage = (event.state && event.state.page)
     ? event.state.page
     : (resolvePageFromHash() || (pageHistory.length > 1 ? pageHistory[pageHistory.length - 2] : "home"));
 
-  if (event.state && event.state.profileUserId) {
+  if (event.state && Object.hasOwn(event.state, "profileUserId")) {
     viewedProfileUserId = event.state.profileUserId;
+  } else if (targetPage === "profile") {
+    viewedProfileUserId = hashParams.get("user") || "me";
+  }
+  if (event.state && Object.hasOwn(event.state, "postId")) {
+    activeDetailPostId = event.state.postId;
+  } else if (targetPage === "detail") {
+    activeDetailPostId = hashParams.get("post");
   }
 
   isHandlingPopState = true;
@@ -1442,6 +1645,7 @@ function guardedNavigate(pageName, options = {}) {
 
 function navigateTo(pageName, options = {}) {
   const { replace = false, fromPopState = false } = options;
+  const pageHash = buildPageHash(pageName);
 
   if (currentPageName !== pageName) {
     clearNonDmInputs();
@@ -1459,30 +1663,41 @@ function navigateTo(pageName, options = {}) {
   if (!fromPopState && !isHandlingPopState) {
     const stateObj = {
       page: pageName,
-      profileUserId: pageName === "profile" ? viewedProfileUserId : null
+      profileUserId: pageName === "profile" ? viewedProfileUserId : null,
+      postId: pageName === "detail" ? activeDetailPostId : null
     };
 
     if (replace) {
       pageHistory[pageHistory.length - 1] = pageName;
-      window.history.replaceState(stateObj, "", `#${pageName}`);
-    } else if (currentPageName !== pageName || pageName === "profile") {
+      window.history.replaceState(stateObj, "", pageHash);
+    } else if (
+      currentPageName !== pageName ||
+      pageName === "profile" ||
+      window.location.hash !== pageHash
+    ) {
       pageHistory.push(pageName);
-      window.history.pushState(stateObj, "", `#${pageName}`);
+      window.history.pushState(stateObj, "", pageHash);
     }
-  } else if (window.location.hash !== `#${pageName}`) {
+  } else if (window.location.hash !== pageHash) {
     window.history.replaceState(
-      { page: pageName, profileUserId: pageName === "profile" ? viewedProfileUserId : null },
+      {
+        page: pageName,
+        profileUserId: pageName === "profile" ? viewedProfileUserId : null,
+        postId: pageName === "detail" ? activeDetailPostId : null
+      },
       "",
-      `#${pageName}`
+      pageHash
     );
   }
 
   currentPageName = pageName;
+  saveStateToStorage();
 
   if (pageName === "gallery") renderGallery();
   if (pageName === "matching") renderMatching(currentUser.area || "");
   if (pageName === "profile") renderProfile();
   if (pageName === "dm") renderDmPage();
+  if (pageName === "detail" && activeDetailPostId != null) renderPostDetail(activeDetailPostId);
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1585,7 +1800,7 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
         return;
       }
 
-      if (data.user) {
+      if (data.user && data.session) {
         await supabaseClient.from("profiles").upsert({
           id: data.user.id,
           name,
@@ -1595,12 +1810,14 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
           avatar_url: ""
         });
         await applyAuthenticatedUser(data.user);
+      } else if (data.user) {
+        showToast(t("signup.confirmEmail"));
+        return;
       } else {
-        isRegistered = true;
-        currentUser = { ...currentUser, name, email, handle: formattedHandle, bio: "" };
-        users.me = currentUser;
-        syncAuthUiState();
-        saveStateToStorage();
+        errorEl.textContent = currentLang === "en"
+          ? "Account registration returned no user. Please try again."
+          : "登録処理からユーザー情報が返されませんでした。もう一度お試しください。";
+        return;
       }
     } else {
       registeredAccounts.push({ name, handle: formattedHandle, email, password });
@@ -1795,13 +2012,10 @@ document.getElementById("gallerySearchInput").addEventListener("input", renderGa
 document.getElementById("gallerySortSelect").addEventListener("change", renderGallery);
 
 // ===== 写真詳細ページ =====
-function openPostDetail(postId) {
-  if (!isRegistered) {
-    navigateTo("signup");
-    return;
-  }
+function renderPostDetail(postId = activeDetailPostId) {
   const post = posts.find(p => String(p.id) === String(postId));
   if (!post) return;
+  activeDetailPostId = post.id;
   const author = users[post.userId] || currentUser;
 
   const mediaTag = post.type === "video"
@@ -1841,6 +2055,15 @@ function openPostDetail(postId) {
       </div>
     </div>
   `;
+}
+
+function openPostDetail(postId) {
+  if (!isRegistered) {
+    navigateTo("signup");
+    return;
+  }
+  activeDetailPostId = postId;
+  renderPostDetail(postId);
   navigateTo("detail");
 }
 
@@ -1869,7 +2092,11 @@ async function toggleLike(postId, refreshDetail = false) {
   }
 
   if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
-    await supabaseClient.from("posts").update({ likes_count: post.likes }).eq("id", post.id);
+    const { error } = await supabaseClient.from("posts").update({ likes_count: post.likes }).eq("id", post.id);
+    if (error) {
+      console.error("Failed to update post likes:", error);
+      showToast(error.message);
+    }
   }
 
   saveStateToStorage();
@@ -1939,14 +2166,23 @@ function renderCommentList() {
   const listEl = document.getElementById("commentList");
   if (!post) return;
 
-  if (post.comments.length === 0) {
-    listEl.innerHTML = `<p style="font-size:0.84rem; color:#767570;">${currentLang === "en" ? "No comments yet." : "まだコメントはありません。"}</p>`;
+  listEl.replaceChildren();
+  if (!post.comments.length) {
+    const empty = document.createElement("p");
+    empty.className = "notification-empty";
+    empty.textContent = currentLang === "en" ? "No comments yet." : "まだコメントはありません。";
+    listEl.appendChild(empty);
     return;
   }
 
-  listEl.innerHTML = post.comments.map(c => `
-    <div class="comment-item"><strong>${c.user}</strong>: ${c.text}</div>
-  `).join("");
+  post.comments.forEach(comment => {
+    const row = document.createElement("div");
+    row.className = "comment-item";
+    const author = document.createElement("strong");
+    author.textContent = comment.user;
+    row.append(author, document.createTextNode(`: ${comment.text}`));
+    listEl.appendChild(row);
+  });
 }
 
 document.getElementById("commentForm").addEventListener("submit", async (e) => {
@@ -1957,11 +2193,30 @@ document.getElementById("commentForm").addEventListener("submit", async (e) => {
 
   const post = posts.find(p => String(p.id) === String(activeCommentPostId));
   if (post) {
-    post.comments.push({ user: currentUser.name, text });
+    const comment = { user: currentUser.name, text };
+    const isRemotePost = supabaseClient && isRegistered &&
+      currentUser.id !== "me" &&
+      typeof post.id === "number" &&
+      post.id < 1000000000000;
+    if (isRemotePost) {
+      const { data, error } = await supabaseClient
+        .from("post_comments")
+        .insert({ post_id: post.id, user_id: currentUser.id, body: text })
+        .select()
+        .single();
+      if (error) {
+        console.error("Failed to post comment:", error);
+        showToast(error.code === "42501" ? t("toast.postPermissionDenied") : error.message);
+        return;
+      }
+      comment.dbId = data.id;
+    }
+
+    post.comments.push(comment);
     if (!isCurrentUserOwner(post.userId) && post.userId) {
       await pushNotificationToRecipient({
         recipientId: post.userId,
-        type: "like",
+        type: "comment",
         postId: post.id,
         postThumb: post.type === "image" ? post.src : null
       });
@@ -2506,6 +2761,10 @@ document.getElementById("extractExifAutoBtn").addEventListener("click", async ()
   const meta = await extractPhotoMetadata(uploadedMediaFile);
   let foundAny = false;
 
+  if (meta.location) {
+    document.getElementById("postLocationInput").value = meta.location;
+    foundAny = true;
+  }
   if (meta.camera) {
     document.getElementById("postCameraInput").value = meta.camera;
     foundAny = true;
@@ -2615,7 +2874,8 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           .single();
 
         if (error) {
-          showToast(error.message);
+          console.error("Failed to create post:", error);
+          showToast(error.code === "42501" ? t("toast.postPermissionDenied") : error.message);
           return;
         }
 
@@ -2836,7 +3096,7 @@ document.getElementById("dmForm").addEventListener("submit", async (e) => {
   dmThreads[activeDmUserId].push(newMsg);
 
   if (supabaseClient && isRegistered && currentUser.id !== "me" && activeDmUserId !== "me") {
-    const { data: inserted } = await supabaseClient
+    const { data: inserted, error } = await supabaseClient
       .from("direct_messages")
       .insert({
         sender_id: currentUser.id,
@@ -2846,8 +3106,19 @@ document.getElementById("dmForm").addEventListener("submit", async (e) => {
       })
       .select()
       .single();
+    if (error) {
+      console.error("Failed to send direct message:", error);
+      dmThreads[activeDmUserId] = dmThreads[activeDmUserId].filter(message => message !== newMsg);
+      showToast(error.message);
+      renderDmPage();
+      return;
+    }
     if (inserted) {
       newMsg.dbId = inserted.id;
+      await pushNotificationToRecipient({
+        recipientId: activeDmUserId,
+        type: "message"
+      });
     }
   }
 
@@ -2907,6 +3178,20 @@ function showToast(msg) {
 loadStateFromStorage();
 applyLanguage(currentLang);
 renderProfile();
-const initialPage = resolvePageFromHash() || "home";
+const initialPage = resolvePageFromHash() || currentPageName || "home";
+const initialHashParams = getPageHashParams();
+const initialHistoryState = window.history.state;
+if (initialPage === "profile") {
+  viewedProfileUserId =
+    initialHashParams.get("user") ||
+    initialHistoryState?.profileUserId ||
+    viewedProfileUserId;
+}
+if (initialPage === "detail") {
+  activeDetailPostId =
+    initialHashParams.get("post") ||
+    initialHistoryState?.postId ||
+    activeDetailPostId;
+}
 navigateTo(initialPage, { replace: true });
 initSupabaseSession();
