@@ -1,3 +1,15 @@
+// ===== Supabase 接続設定（anon キーのみ使用・service_role は書かない） =====
+const SUPABASE_URL = "https://ydydpdodzcfthomicpdu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_m4RCsuaMouF297E9qqDkZA_Uq7-bnwd";
+const STORAGE_BUCKET = "hibi-media";
+
+const supabaseClient =
+  window.supabase &&
+  SUPABASE_URL !== "https://ydydpdodzcfthomicpdu.supabase.co" &&
+  SUPABASE_ANON_KEY !== "sb_publishable_m4RCsuaMouF297E9qqDkZA_Uq7-bnwd"
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
 // ===== 多言語辞書（日本語 / English） =====
 let currentLang = "ja";
 
@@ -169,7 +181,8 @@ const I18N = {
     "toast.imageOnlyForAvatar": "アイコンには現像済みの写真（画像ファイル）を選択してください。",
     "toast.posted": "プロフィールに投稿しました",
     "toast.edited": "投稿を編集しました",
-    "toast.deleted": "投稿を削除しました"
+    "toast.deleted": "投稿を削除しました",
+    "toast.uploadFailed": "メディアのアップロードに失敗しました。Supabaseの設定をご確認ください。"
   },
   en: {
     "header.register": "Sign Up",
@@ -338,7 +351,8 @@ const I18N = {
     "toast.imageOnlyForAvatar": "Please select a developed image file for your profile icon.",
     "toast.posted": "Posted to your profile",
     "toast.edited": "Post updated",
-    "toast.deleted": "Post deleted"
+    "toast.deleted": "Post deleted",
+    "toast.uploadFailed": "Failed to upload media. Please check your Supabase settings."
   }
 };
 
@@ -346,7 +360,7 @@ function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ja[key] || key;
 }
 
-// ===== localStorage 永続化 =====
+// ===== localStorage 永続化（オフライン／フォールバック用） =====
 const STORAGE_KEY = "hibi_app_state_v2";
 
 const DEFAULT_AVATAR =
@@ -388,7 +402,13 @@ let activeCommentPostId = null;
 let activeSharePostId = null;
 let uploadedMediaData = null;
 let uploadedMediaType = "image";
+let uploadedMediaFile = null;
 let uploadedAvatarData = null;
+let uploadedAvatarFile = null;
+
+function isCurrentUserOwner(postUserId) {
+  return postUserId === "me" || (currentUser.id !== "me" && postUserId === currentUser.id);
+}
 
 function saveStateToStorage() {
   try {
@@ -434,6 +454,158 @@ function loadStateFromStorage() {
   } catch (err) {
     // 破損データ時は初期状態で継続
   }
+}
+
+// ===== Supabase 連携関数 =====
+async function initSupabaseSession() {
+  if (!supabaseClient) return;
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (session?.user) {
+    await applyAuthenticatedUser(session.user);
+  }
+
+  supabaseClient.auth.onAuthStateChange(async (_event, nextSession) => {
+    if (nextSession?.user) {
+      await applyAuthenticatedUser(nextSession.user);
+    } else {
+      isRegistered = false;
+      currentUser = {
+        id: "me",
+        name: currentLang === "en" ? "Guest" : "ゲスト",
+        handle: "@hibi_member",
+        email: "",
+        area: "",
+        avatar: DEFAULT_AVATAR,
+        bio: currentLang === "en" ? "Recording everyday light and scenery." : "日々の光と風景を記録しています。",
+        followers: 0,
+        following: 0
+      };
+      users = { me: currentUser };
+      syncAuthUiState();
+      renderProfile();
+      renderAccountPage();
+    }
+  });
+}
+
+async function applyAuthenticatedUser(authUser) {
+  isRegistered = true;
+
+  const { data: profileRow } = await supabaseClient
+    .from("profiles")
+    .select("*")
+    .eq("id", authUser.id)
+    .single();
+
+  currentUser = {
+    id: authUser.id,
+    name: profileRow?.name || authUser.user_metadata?.name || "HIBI Member",
+    handle: profileRow?.handle || authUser.user_metadata?.handle || "@hibi_member",
+    email: authUser.email || "",
+    area: profileRow?.area || "",
+    bio: profileRow?.bio || "",
+    avatar: profileRow?.avatar_url || DEFAULT_AVATAR,
+    followers: profileRow?.followers_count ?? 0,
+    following: profileRow?.following_count ?? 0
+  };
+  users[authUser.id] = currentUser;
+
+  await Promise.all([fetchAllProfiles(), fetchAllPosts()]);
+  syncAuthUiState();
+  saveStateToStorage();
+  renderProfile();
+  renderAccountPage();
+  if (currentPageName === "gallery") renderGallery();
+  if (currentPageName === "matching") renderMatching(currentUser.area || "");
+}
+
+async function fetchAllProfiles() {
+  if (!supabaseClient) return;
+  const { data, error } = await supabaseClient.from("profiles").select("*");
+  if (error || !data) return;
+
+  const nextUsers = {};
+  data.forEach(row => {
+    nextUsers[row.id] = {
+      id: row.id,
+      name: row.name,
+      handle: row.handle,
+      area: row.area || "",
+      bio: row.bio || "",
+      avatar: row.avatar_url || DEFAULT_AVATAR,
+      followers: row.followers_count ?? 0,
+      following: row.following_count ?? 0,
+      isFollowing: false
+    };
+  });
+  if (currentUser.id !== "me") {
+    nextUsers[currentUser.id] = { ...nextUsers[currentUser.id], ...currentUser };
+  }
+  users = { me: currentUser, ...nextUsers };
+}
+
+async function fetchAllPosts() {
+  if (!supabaseClient) return;
+  const { data, error } = await supabaseClient
+    .from("posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return;
+
+  posts = data.map(row => ({
+    id: row.id,
+    userId: row.user_id,
+    type: row.media_type || "image",
+    src: row.media_url,
+    caption: row.caption,
+    location: row.location || "",
+    camera: row.camera || "",
+    focalLength: row.focal_length || "",
+    aperture: row.aperture || "",
+    iso: row.iso || "",
+    situation: row.situation || "",
+    likes: row.likes_count ?? 0,
+    likedByMe: false,
+    shares: row.shares_count ?? 0,
+    comments: []
+  }));
+}
+
+async function uploadMediaToSupabaseStorage(file, folder = "posts") {
+  if (!supabaseClient || !file || !isRegistered || currentUser.id === "me") {
+    return null;
+  }
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const filePath = `${currentUser.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from(STORAGE_BUCKET)
+    .upload(filePath, file, { upsert: false });
+
+  if (uploadError) {
+    throw uploadError;
+  }
+
+  const { data: urlData } = supabaseClient.storage
+    .from(STORAGE_BUCKET)
+    .getPublicUrl(filePath);
+
+  return urlData?.publicUrl || null;
+}
+
+async function syncProfileToSupabase() {
+  if (!supabaseClient || !isRegistered || currentUser.id === "me") return;
+  await supabaseClient.from("profiles").upsert({
+    id: currentUser.id,
+    name: currentUser.name,
+    handle: currentUser.handle,
+    area: currentUser.area || "",
+    bio: currentUser.bio || "",
+    avatar_url: currentUser.avatar && currentUser.avatar.startsWith("data:") ? "" : currentUser.avatar,
+    updated_at: new Date().toISOString()
+  });
 }
 
 function syncAuthUiState() {
@@ -572,7 +744,7 @@ document.getElementById("simulateNotifBtn").addEventListener("click", () => {
     };
   }
 
-  const myPosts = posts.filter(p => p.userId === "me");
+  const myPosts = posts.filter(p => isCurrentUserOwner(p.userId));
   if (myPosts.length > 0 && notifications.length % 2 === 1) {
     const targetPost = myPosts[0];
     addNotification({
@@ -655,7 +827,7 @@ document.querySelectorAll(".lang-choice-btn").forEach(btn => {
   });
 });
 
-// ===== 現像済み写真・動画判定（未現像RAWファイルのみ除外し、現像済みの全形式を許可） =====
+// ===== 現像済み写真・動画判定 =====
 const RAW_EXTENSIONS = [
   "nef", "nrw", "cr2", "cr3", "crw", "arw", "srf", "sr2",
   "dng", "raf", "orf", "rw2", "pef", "srw", "x3f", "3fr", "iiq", "rwl"
@@ -732,7 +904,9 @@ function clearNonDmInputs() {
   if (avatarPreview) avatarPreview.innerHTML = "";
 
   uploadedMediaData = null;
+  uploadedMediaFile = null;
   uploadedAvatarData = null;
+  uploadedAvatarFile = null;
 
   const accountLocInput = document.getElementById("accountLocationInput");
   if (accountLocInput) {
@@ -770,7 +944,7 @@ function goBackPage() {
   }
 }
 
-// ===== パスワード検証（大文字・小文字・記号を含む） =====
+// ===== パスワード検証 =====
 function validatePassword(pw) {
   const hasUpper = /[A-Z]/.test(pw);
   const hasLower = /[a-z]/.test(pw);
@@ -813,7 +987,7 @@ document.querySelectorAll(".nav-item").forEach(item => {
 });
 
 function openMyProfilePage() {
-  viewedProfileUserId = "me";
+  viewedProfileUserId = currentUser.id !== "me" ? currentUser.id : "me";
   navigateTo("profile");
 }
 
@@ -877,10 +1051,10 @@ function navigateTo(pageName, options = {}) {
 }
 
 // ===== 二重押し防止ヘルパー =====
-function withSubmitLock(btn, fn) {
+async function withSubmitLock(btn, fn) {
   if (btn) btn.disabled = true;
   try {
-    fn();
+    await fn();
   } finally {
     setTimeout(() => {
       if (btn) btn.disabled = false;
@@ -888,12 +1062,12 @@ function withSubmitLock(btn, fn) {
   }
 }
 
-// ===== アカウント作成フォーム（同じ名前・メール・パスワード禁止） =====
-document.getElementById("signupForm").addEventListener("submit", (e) => {
+// ===== アカウント作成フォーム（Supabase Auth 対応） =====
+document.getElementById("signupForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const submitBtn = document.getElementById("signupSubmitBtn");
 
-  withSubmitLock(submitBtn, () => {
+  await withSubmitLock(submitBtn, async () => {
     const name = document.getElementById("signupName").value.trim();
     const email = document.getElementById("signupEmail").value.trim();
     const password = document.getElementById("signupPassword").value;
@@ -911,7 +1085,7 @@ document.getElementById("signupForm").addEventListener("submit", (e) => {
 
     const allNames = [
       ...registeredAccounts.map(acc => acc.name.toLowerCase()),
-      ...Object.values(users).filter(u => u.id !== "me").map(u => u.name.toLowerCase())
+      ...Object.values(users).filter(u => u.id !== "me" && u.id !== currentUser.id).map(u => u.name.toLowerCase())
     ];
     if (allNames.includes(name.toLowerCase())) {
       errorEl.textContent = t("signup.errDupName");
@@ -931,27 +1105,56 @@ document.getElementById("signupForm").addEventListener("submit", (e) => {
     }
 
     errorEl.textContent = "";
-    registeredAccounts.push({ name, email, password });
-    isRegistered = true;
-
     const cleanHandle = "@" + name.toLowerCase().replace(/[^a-z0-9_]/g, "") + "_hibi";
-    currentUser = {
-      ...currentUser,
-      name,
-      email,
-      handle: cleanHandle.length > 5 ? cleanHandle : "@hibi_user"
-    };
-    users.me = currentUser;
+    const handle = cleanHandle.length > 5 ? cleanHandle : "@hibi_user";
 
-    syncAuthUiState();
-    saveStateToStorage();
+    if (supabaseClient) {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name, handle }
+        }
+      });
+
+      if (error) {
+        errorEl.textContent = error.message;
+        return;
+      }
+
+      if (data.user) {
+        await supabaseClient.from("profiles").upsert({
+          id: data.user.id,
+          name,
+          handle,
+          area: currentUser.area || "",
+          bio: currentUser.bio || "",
+          avatar_url: ""
+        });
+        await applyAuthenticatedUser(data.user);
+      } else {
+        isRegistered = true;
+        currentUser = { ...currentUser, name, email, handle };
+        users.me = currentUser;
+        syncAuthUiState();
+        saveStateToStorage();
+      }
+    } else {
+      registeredAccounts.push({ name, email, password });
+      isRegistered = true;
+      currentUser = { ...currentUser, name, email, handle };
+      users.me = currentUser;
+      syncAuthUiState();
+      saveStateToStorage();
+    }
+
     showToast(t("toast.registered"));
-    viewedProfileUserId = "me";
+    viewedProfileUserId = currentUser.id;
     navigateTo("gallery");
   });
 });
 
-// ===== ギャラリー描画（絞り込み・並び替え対応） =====
+// ===== ギャラリー描画 =====
 function createPhotoCard(post, allowOptions = false) {
   const author = users[post.userId] || currentUser;
   const card = document.createElement("div");
@@ -961,7 +1164,7 @@ function createPhotoCard(post, allowOptions = false) {
     ? `<video src="${post.src}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
     : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
 
-  const optionBtnHtml = (allowOptions && post.userId === "me")
+  const optionBtnHtml = (allowOptions && isCurrentUserOwner(post.userId))
     ? `<button class="post-option-trigger" type="button" onclick="event.stopPropagation(); openPostOptionModal(${post.id})">※</button>`
     : "";
 
@@ -1006,7 +1209,7 @@ function renderGallery() {
   let filtered = [...posts];
 
   if (sortMode === "mine") {
-    filtered = filtered.filter(p => p.userId === "me");
+    filtered = filtered.filter(p => isCurrentUserOwner(p.userId));
   }
 
   if (query) {
@@ -1096,8 +1299,8 @@ function openPostDetail(postId) {
   navigateTo("detail");
 }
 
-// ===== いいね（1投稿1個まで・もう1回押すと解除・自分の投稿へのいいねも通知に記録） =====
-function toggleLike(postId, refreshDetail = false) {
+// ===== いいね =====
+async function toggleLike(postId, refreshDetail = false) {
   const post = posts.find(p => p.id === postId);
   if (!post) return;
 
@@ -1110,7 +1313,7 @@ function toggleLike(postId, refreshDetail = false) {
     post.likes += 1;
     showToast(t("toast.liked"));
 
-    if (post.userId === "me") {
+    if (isCurrentUserOwner(post.userId)) {
       addNotification({
         type: "like",
         actorId: currentUser.id,
@@ -1120,6 +1323,10 @@ function toggleLike(postId, refreshDetail = false) {
         postThumb: post.type === "image" ? post.src : null
       });
     }
+  }
+
+  if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
+    await supabaseClient.from("posts").update({ likes_count: post.likes }).eq("id", post.id);
   }
 
   saveStateToStorage();
@@ -1132,17 +1339,20 @@ function toggleLike(postId, refreshDetail = false) {
   renderAccountPage();
 }
 
-// ===== シェアポップアップ（LINE / Instagram / メール / リンクコピー） =====
+// ===== シェアポップアップ =====
 function openShareModal(postId) {
   activeSharePostId = postId;
   openModal("shareModal");
 }
 
-function executeShareChannel(channel) {
+async function executeShareChannel(channel) {
   const post = posts.find(p => p.id === activeSharePostId);
   if (!post) return;
 
   post.shares += 1;
+  if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
+    await supabaseClient.from("posts").update({ shares_count: post.shares }).eq("id", post.id);
+  }
   saveStateToStorage();
 
   const shareUrl = `${window.location.origin}${window.location.pathname}#post-${post.id}`;
@@ -1215,7 +1425,7 @@ document.getElementById("commentForm").addEventListener("submit", (e) => {
   }
 });
 
-// ===== 撮影仲間マッチング（居住地設定必須＆Googleマップ世界地図連動） =====
+// ===== 撮影仲間マッチング =====
 function updateGoogleMapEmbed(queryArea) {
   const mapFrame = document.getElementById("googleMapFrame");
   const clean = (queryArea || "").trim();
@@ -1254,7 +1464,7 @@ function renderMatching(areaQuery = "") {
   pinsContainer.innerHTML = "";
   listContainer.innerHTML = "";
 
-  const otherUsers = Object.values(users).filter(u => u.id !== "me" && u.area);
+  const otherUsers = Object.values(users).filter(u => u.id !== "me" && u.id !== currentUser.id && u.area);
   const matched = targetArea
     ? otherUsers.filter(u => u.area.toLowerCase().includes(targetArea.toLowerCase()) || targetArea.toLowerCase().includes(u.area.toLowerCase()))
     : [];
@@ -1311,7 +1521,7 @@ document.getElementById("searchAreaBtn").addEventListener("click", () => {
   renderMatching(val);
 });
 
-// ===== プロフィール画面（自分の通知エリア ＆ フォロー・フォロー解除対応） =====
+// ===== プロフィール画面 =====
 function openUserProfile(userId) {
   if (!isRegistered && userId !== "me") {
     navigateTo("signup");
@@ -1322,14 +1532,15 @@ function openUserProfile(userId) {
 }
 
 function viewMyProfile() {
-  viewedProfileUserId = "me";
+  viewedProfileUserId = currentUser.id !== "me" ? currentUser.id : "me";
   navigateTo("profile");
 }
 
 function renderProfile() {
-  const user = users[viewedProfileUserId] || currentUser;
-  const isMe = user.id === "me";
-  const userPosts = posts.filter(p => p.userId === user.id);
+  const targetId = viewedProfileUserId === "me" && currentUser.id !== "me" ? currentUser.id : viewedProfileUserId;
+  const user = users[targetId] || currentUser;
+  const isMe = user.id === "me" || (currentUser.id !== "me" && user.id === currentUser.id);
+  const userPosts = posts.filter(p => p.userId === user.id || (isMe && isCurrentUserOwner(p.userId)));
 
   document.getElementById("otherUserBackBtn").style.display = isMe ? "none" : "inline-block";
   const avatarEl = document.getElementById("profileAvatar");
@@ -1395,7 +1606,7 @@ function renderProfile() {
   });
 }
 
-// ===== 6. アカウントページ（居住地設定・サインアウト・初期化・いいね一覧） =====
+// ===== 6. アカウントページ =====
 function renderAccountPage() {
   syncAuthUiState();
 
@@ -1422,20 +1633,27 @@ function renderAccountPage() {
   });
 }
 
-document.getElementById("accountLocationForm").addEventListener("submit", (e) => {
+document.getElementById("accountLocationForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("saveLocationBtn");
-  withSubmitLock(btn, () => {
+  await withSubmitLock(btn, async () => {
     const locVal = document.getElementById("accountLocationInput").value.trim();
     currentUser.area = locVal;
-    users.me.area = locVal;
+    users.me = currentUser;
+    if (currentUser.id !== "me" && users[currentUser.id]) {
+      users[currentUser.id].area = locVal;
+    }
+    await syncProfileToSupabase();
     saveStateToStorage();
     renderProfile();
     showToast(t("toast.locationSaved"));
   });
 });
 
-document.getElementById("signOutBtn").addEventListener("click", () => {
+document.getElementById("signOutBtn").addEventListener("click", async () => {
+  if (supabaseClient) {
+    await supabaseClient.auth.signOut();
+  }
   isRegistered = false;
   currentUser = {
     id: "me",
@@ -1448,7 +1666,7 @@ document.getElementById("signOutBtn").addEventListener("click", () => {
     followers: 0,
     following: 0
   };
-  users.me = currentUser;
+  users = { me: currentUser };
   syncAuthUiState();
   saveStateToStorage();
   renderProfile();
@@ -1492,6 +1710,7 @@ document.getElementById("openEditProfileBtn").addEventListener("click", () => {
   document.getElementById("editAvatarInput").value = "";
   document.getElementById("avatarPreviewBox").innerHTML = "";
   uploadedAvatarData = null;
+  uploadedAvatarFile = null;
   openModal("editProfileModal");
 });
 
@@ -1499,27 +1718,22 @@ document.getElementById("editAvatarInput").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) {
     uploadedAvatarData = null;
+    uploadedAvatarFile = null;
     document.getElementById("avatarPreviewBox").innerHTML = "";
     return;
   }
 
   const result = classifyDevelopedMedia(file);
-  if (!result.valid) {
+  if (!result.valid || result.mediaType !== "image") {
     e.target.value = "";
     uploadedAvatarData = null;
+    uploadedAvatarFile = null;
     document.getElementById("avatarPreviewBox").innerHTML = "";
     showToast(result.reason === "raw" ? t("toast.rawNotAllowed") : t("toast.imageOnlyForAvatar"));
     return;
   }
 
-  if (result.mediaType !== "image") {
-    e.target.value = "";
-    uploadedAvatarData = null;
-    document.getElementById("avatarPreviewBox").innerHTML = "";
-    showToast(t("toast.imageOnlyForAvatar"));
-    return;
-  }
-
+  uploadedAvatarFile = file;
   const reader = new FileReader();
   reader.onload = (ev) => {
     uploadedAvatarData = ev.target.result;
@@ -1528,11 +1742,11 @@ document.getElementById("editAvatarInput").addEventListener("change", (e) => {
   reader.readAsDataURL(file);
 });
 
-document.getElementById("editProfileForm").addEventListener("submit", (e) => {
+document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("saveProfileBtn");
 
-  withSubmitLock(btn, () => {
+  await withSubmitLock(btn, async () => {
     const newName = document.getElementById("editNameInput").value.trim() || currentUser.name;
     const rawHandle = document.getElementById("editHandleInput").value.trim();
     const cleanedHandleBody = rawHandle.replace(/^@+/, "").replace(/[^A-Za-z0-9_]/g, "");
@@ -1546,10 +1760,23 @@ document.getElementById("editProfileForm").addEventListener("submit", (e) => {
     currentUser.handle = `@${cleanedHandleBody}`;
     currentUser.bio = document.getElementById("editBioInput").value.trim();
 
-    if (uploadedAvatarData) {
+    if (uploadedAvatarFile && supabaseClient && isRegistered && currentUser.id !== "me") {
+      try {
+        const publicAvatarUrl = await uploadMediaToSupabaseStorage(uploadedAvatarFile, "avatars");
+        if (publicAvatarUrl) currentUser.avatar = publicAvatarUrl;
+      } catch (_err) {
+        if (uploadedAvatarData) currentUser.avatar = uploadedAvatarData;
+      }
+    } else if (uploadedAvatarData) {
       currentUser.avatar = uploadedAvatarData;
     }
 
+    users.me = currentUser;
+    if (currentUser.id !== "me") {
+      users[currentUser.id] = currentUser;
+    }
+
+    await syncProfileToSupabase();
     syncAuthUiState();
     saveStateToStorage();
     renderProfile();
@@ -1568,6 +1795,7 @@ document.getElementById("openNewPostBtn").addEventListener("click", () => {
   document.getElementById("postForm").reset();
   document.getElementById("mediaPreviewBox").innerHTML = "";
   uploadedMediaData = null;
+  uploadedMediaFile = null;
   openModal("postModal");
 });
 
@@ -1575,6 +1803,7 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) {
     uploadedMediaData = null;
+    uploadedMediaFile = null;
     document.getElementById("mediaPreviewBox").innerHTML = "";
     return;
   }
@@ -1583,12 +1812,14 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
   if (!result.valid) {
     e.target.value = "";
     uploadedMediaData = null;
+    uploadedMediaFile = null;
     document.getElementById("mediaPreviewBox").innerHTML = "";
     showToast(result.reason === "raw" ? t("toast.rawNotAllowed") : t("toast.selectMedia"));
     return;
   }
 
   uploadedMediaType = result.mediaType;
+  uploadedMediaFile = file;
   const reader = new FileReader();
   reader.onload = (ev) => {
     uploadedMediaData = ev.target.result;
@@ -1600,11 +1831,11 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
   reader.readAsDataURL(file);
 });
 
-document.getElementById("postForm").addEventListener("submit", (e) => {
+document.getElementById("postForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("postSubmitBtn");
 
-  withSubmitLock(btn, () => {
+  await withSubmitLock(btn, async () => {
     const editId = document.getElementById("editPostId").value;
     const caption = document.getElementById("postCaptionInput").value.trim();
     const location = document.getElementById("postLocationInput").value.trim();
@@ -1615,7 +1846,7 @@ document.getElementById("postForm").addEventListener("submit", (e) => {
     const situation = document.getElementById("postSituationInput").value.trim();
 
     if (editId) {
-      const post = posts.find(p => p.id === Number(editId));
+      const post = posts.find(p => String(p.id) === String(editId));
       if (post) {
         post.caption = caption;
         post.location = location;
@@ -1624,31 +1855,100 @@ document.getElementById("postForm").addEventListener("submit", (e) => {
         post.aperture = aperture;
         post.iso = iso;
         post.situation = situation;
+
+        if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
+          await supabaseClient.from("posts").update({
+            caption,
+            location,
+            camera,
+            focal_length: focalLength,
+            aperture,
+            iso,
+            situation
+          }).eq("id", post.id);
+        }
       }
       saveStateToStorage();
       showToast(t("toast.edited"));
     } else {
-      if (!uploadedMediaData) {
+      if (!uploadedMediaData && !uploadedMediaFile) {
         showToast(t("toast.selectMedia"));
         return;
       }
-      posts.unshift({
-        id: Date.now(),
-        userId: "me",
-        type: uploadedMediaType,
-        src: uploadedMediaData,
-        caption,
-        location,
-        camera,
-        focalLength,
-        aperture,
-        iso,
-        situation,
-        likes: 0,
-        likedByMe: false,
-        shares: 0,
-        comments: []
-      });
+
+      let finalMediaUrl = uploadedMediaData;
+      if (supabaseClient && uploadedMediaFile && isRegistered && currentUser.id !== "me") {
+        try {
+          const uploadedUrl = await uploadMediaToSupabaseStorage(uploadedMediaFile, "posts");
+          if (uploadedUrl) {
+            finalMediaUrl = uploadedUrl;
+          }
+        } catch (_err) {
+          showToast(t("toast.uploadFailed"));
+          return;
+        }
+      }
+
+      if (supabaseClient && isRegistered && currentUser.id !== "me") {
+        const { data: insertedRow, error } = await supabaseClient
+          .from("posts")
+          .insert({
+            user_id: currentUser.id,
+            media_type: uploadedMediaType,
+            media_url: finalMediaUrl,
+            caption,
+            location,
+            camera,
+            focal_length: focalLength,
+            aperture,
+            iso,
+            situation
+          })
+          .select()
+          .single();
+
+        if (error) {
+          showToast(error.message);
+          return;
+        }
+
+        posts.unshift({
+          id: insertedRow.id,
+          userId: insertedRow.user_id,
+          type: insertedRow.media_type,
+          src: insertedRow.media_url,
+          caption: insertedRow.caption,
+          location: insertedRow.location || "",
+          camera: insertedRow.camera || "",
+          focalLength: insertedRow.focal_length || "",
+          aperture: insertedRow.aperture || "",
+          iso: insertedRow.iso || "",
+          situation: insertedRow.situation || "",
+          likes: insertedRow.likes_count ?? 0,
+          likedByMe: false,
+          shares: insertedRow.shares_count ?? 0,
+          comments: []
+        });
+      } else {
+        posts.unshift({
+          id: Date.now(),
+          userId: currentUser.id,
+          type: uploadedMediaType,
+          src: finalMediaUrl,
+          caption,
+          location,
+          camera,
+          focalLength,
+          aperture,
+          iso,
+          situation,
+          likes: 0,
+          likedByMe: false,
+          shares: 0,
+          comments: []
+        });
+      }
+
       saveStateToStorage();
       showToast(t("toast.posted"));
     }
@@ -1667,7 +1967,7 @@ function openPostOptionModal(postId) {
 
 document.getElementById("triggerEditPostBtn").addEventListener("click", () => {
   closeModal("postOptionModal");
-  const post = posts.find(p => p.id === selectedOptionPostId);
+  const post = posts.find(p => String(p.id) === String(selectedOptionPostId));
   if (!post) return;
 
   document.getElementById("postModalTitle").textContent = t("modal.editPostTitle");
@@ -1684,8 +1984,14 @@ document.getElementById("triggerEditPostBtn").addEventListener("click", () => {
   openModal("postModal");
 });
 
-document.getElementById("triggerDeletePostBtn").addEventListener("click", () => {
-  posts = posts.filter(p => p.id !== selectedOptionPostId);
+document.getElementById("triggerDeletePostBtn").addEventListener("click", async () => {
+  const targetPost = posts.find(p => String(p.id) === String(selectedOptionPostId));
+  posts = posts.filter(p => String(p.id) !== String(selectedOptionPostId));
+
+  if (supabaseClient && targetPost && typeof targetPost.id === "number" && targetPost.id < 1000000000000) {
+    await supabaseClient.from("posts").delete().eq("id", targetPost.id);
+  }
+
   saveStateToStorage();
   closeModal("postOptionModal");
   renderProfile();
@@ -1694,7 +2000,7 @@ document.getElementById("triggerDeletePostBtn").addEventListener("click", () => 
   showToast(t("toast.deleted"));
 });
 
-// ===== DM（ダイレクトメッセージ：画面移動しても入力中のテキストを保持・スマホは一覧⇄トーク切替） =====
+// ===== DM（スマホは一覧⇄トーク切替） =====
 function startDmWithUser(userId) {
   if (!isRegistered) {
     navigateTo("signup");
@@ -1805,7 +2111,7 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
   });
 });
 
-// ===== モーダル（背景クリック & Escキー閉じ対応）＆トースト共通関数 =====
+// ===== モーダル＆トースト共通関数 =====
 function openModal(id) {
   const modal = document.getElementById(id);
   if (modal) modal.classList.add("open");
@@ -1842,9 +2148,10 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-// ===== 初期起動（保存済み状態を読み込んで復元） =====
+// ===== 初期起動 =====
 loadStateFromStorage();
 applyLanguage(currentLang);
 renderProfile();
 renderAccountPage();
 navigateTo("home", { replace: true });
+initSupabaseSession();
