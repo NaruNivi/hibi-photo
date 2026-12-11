@@ -5,8 +5,8 @@ const STORAGE_BUCKET = "hibi-media";
 
 const supabaseClient =
   window.supabase &&
-  SUPABASE_URL !== "https://ydydpdodzcfthomicpdu.supabase.co" &&
-  SUPABASE_ANON_KEY !== "sb_publishable_m4RCsuaMouF297E9qqDkZA_Uq7-bnwd"
+  SUPABASE_URL !== "YOUR_SUPABASE_URL" &&
+  SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
 
@@ -405,6 +405,9 @@ let uploadedMediaType = "image";
 let uploadedMediaFile = null;
 let uploadedAvatarData = null;
 let uploadedAvatarFile = null;
+let currentPageName = "home";
+let pageHistory = ["home"];
+let isHandlingPopState = false;
 
 function isCurrentUserOwner(postUserId) {
   return postUserId === "me" || (currentUser.id !== "me" && postUserId === currentUser.id);
@@ -424,7 +427,7 @@ function saveStateToStorage() {
       activeDmUserId
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  } catch (err) {
+  } catch (_err) {
     showToast(t("toast.storageFull"));
   }
 }
@@ -451,7 +454,7 @@ function loadStateFromStorage() {
     if (Array.isArray(saved.notifications)) notifications = saved.notifications;
     if (saved.dmThreads && typeof saved.dmThreads === "object") dmThreads = saved.dmThreads;
     if (saved.activeDmUserId) activeDmUserId = saved.activeDmUserId;
-  } catch (err) {
+  } catch (_err) {
     // 破損データ時は初期状態で継続
   }
 }
@@ -915,10 +918,6 @@ function clearNonDmInputs() {
 }
 
 // ===== ページ履歴管理 =====
-let currentPageName = "home";
-let pageHistory = ["home"];
-let isHandlingPopState = false;
-
 window.addEventListener("popstate", (event) => {
   const targetPage = (event.state && event.state.page)
     ? event.state.page
@@ -1606,7 +1605,7 @@ function renderProfile() {
   });
 }
 
-// ===== 6. アカウントページ =====
+// ===== アカウントページ =====
 function renderAccountPage() {
   syncAuthUiState();
 
