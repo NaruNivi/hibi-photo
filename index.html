@@ -137,28 +137,38 @@
       <!-- 1. ホーム -->
       <section id="page-home" class="page-section active">
         <div class="hero-box">
-          <h1 class="hero-title" data-i18n="home.heroTitle">
-            ここは、写真好きな人たちの集まる場所。
-          </h1>
-          <p class="hero-lead" data-i18n="home.heroLead">
-            何気ない午後の光も、旅先の静かな風も。一枚のフィルムに閉じ込めるように、日々の記憶を分かち合う場所「日々
-            / HIBI」。
-          </p>
-          <div class="hero-cta-group">
-            <button
-              type="button"
-              class="btn-solid-dark"
-              onclick="guardedNavigate('gallery')"
-              data-i18n="home.ctaGallery">
-              みんなのギャラリーを見る
-            </button>
-            <button
-              type="button"
-              class="btn-light-border"
-              onclick="guardedNavigate('matching')"
-              data-i18n="home.ctaMatching">
-              近くの撮影仲間を探す
-            </button>
+          <div class="hero-content">
+            <h1 class="hero-title" data-i18n="home.heroTitle">
+              ここは、写真好きな人たちの集まる場所。
+            </h1>
+            <p class="hero-lead" data-i18n="home.heroLead">
+              何気ない午後の光も、旅先の静かな風も。一枚のフィルムに閉じ込めるように、日々の記憶を分かち合う場所「日々
+              / HIBI」。
+            </p>
+            <div class="hero-cta-group">
+              <button
+                type="button"
+                class="btn-solid-dark"
+                onclick="guardedNavigate('gallery')"
+                data-i18n="home.ctaGallery">
+                みんなのギャラリーを見る
+              </button>
+              <button
+                type="button"
+                class="btn-light-border"
+                onclick="guardedNavigate('matching')"
+                data-i18n="home.ctaMatching">
+                近くの撮影仲間を探す
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-media-frame" aria-label="メインビジュアル">
+            <img
+              id="heroFeaturePhoto"
+              src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80"
+              alt="夕暮れの光と静かな風景"
+              onerror="handleMediaError(this, 'image')" />
           </div>
         </div>
 
@@ -223,6 +233,22 @@
           </div>
 
           <div class="form-group">
+            <label for="signupHandle" data-i18n="signup.handleLabel"
+              >ユーザーネーム（@ID）</label
+            >
+            <input
+              id="signupHandle"
+              type="text"
+              data-i18n-placeholder="signup.handlePh"
+              placeholder="例：haruto_film"
+              required />
+            <p class="form-hint" data-i18n="signup.handleRule">
+              ※
+              半角英数字とアンダースコア（_）のみ使用できます。他の人と同じIDは使えません。
+            </p>
+          </div>
+
+          <div class="form-group">
             <label for="signupEmail" data-i18n="signup.emailLabel"
               >メールアドレス</label
             >
@@ -247,7 +273,7 @@
             <p class="form-hint" data-i18n="signup.pwRule">
               ※
               大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&*
-              など）をすべて含めてください。既に登録済みの名前・メール・パスワードは使用できません。
+              など）をすべて含めてください。既に登録済みの名前・ユーザーネーム・メール・パスワードは使用できません。
             </p>
           </div>
 
@@ -279,13 +305,35 @@
           </p>
         </div>
 
-        <div class="gallery-toolbar">
-          <input
-            id="gallerySearchInput"
-            type="search"
-            class="search-input"
-            data-i18n-placeholder="gallery.searchPh"
-            placeholder="カメラ名・場所・キーワードで検索..." />
+        <form id="gallerySearchForm" class="gallery-toolbar">
+          <div class="search-input-wrap">
+            <input
+              id="gallerySearchInput"
+              type="search"
+              class="search-input"
+              data-i18n-placeholder="gallery.searchPh"
+              placeholder="アカウント名・@ID・カメラ名・場所・キーワードで検索..." />
+            <button
+              id="gallerySearchBtn"
+              type="submit"
+              class="search-icon-btn"
+              aria-label="検索する"
+              title="検索">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+              </svg>
+            </button>
+          </div>
           <select id="gallerySortSelect" class="sort-select">
             <option value="newest" data-i18n="gallery.sortNewest">
               新着順
@@ -297,6 +345,23 @@
               自分の投稿のみ
             </option>
           </select>
+        </form>
+
+        <!-- 検索キーワードに一致したアカウント一覧 -->
+        <div
+          id="galleryUserResultsWrap"
+          class="gallery-user-results-wrap"
+          style="display: none">
+          <h2
+            class="section-heading"
+            style="margin-top: 0"
+            data-i18n="gallery.matchedUsersTitle">
+            一致したアカウント
+          </h2>
+          <div
+            id="galleryMatchedUsersGrid"
+            class="photographer-grid"
+            style="margin-bottom: 24px"></div>
         </div>
 
         <div id="galleryGrid" class="photo-grid"></div>
@@ -343,28 +408,35 @@
 
         <p id="matchingMyLocationBanner" class="location-banner"></p>
 
-        <div class="matching-search-bar">
+        <form id="matchingSearchForm" class="matching-search-bar">
           <input
             id="areaInput"
             type="text"
             class="search-input"
             data-i18n-placeholder="matching.areaPh"
-            placeholder="例：東京、渋谷、京都、大阪、Toronto..." />
+            placeholder="例：東京、渋谷、京都、大阪、Toronto、トロント..." />
           <button
             id="searchAreaBtn"
-            type="button"
+            type="submit"
             class="btn-solid-dark"
             data-i18n="matching.searchBtn">
             探す
           </button>
-        </div>
+        </form>
 
         <div class="map-box">
-          <div
-            id="mapAreaLabel"
-            class="map-label"
-            data-i18n="matching.mapWorld">
-            世界地図（Google Maps）— 地域を検索すると周辺へ移動します
+          <div class="map-top-bar">
+            <div
+              id="mapAreaLabel"
+              class="map-label"
+              data-i18n="matching.mapWorld">
+              世界地図（Google Maps）— 地域を検索すると周辺へ移動します
+            </div>
+            <!-- マップ地名横のピン＆人数バッジ -->
+            <div
+              id="mapCityPinCluster"
+              class="map-city-pin-cluster"
+              style="display: none"></div>
           </div>
           <iframe
             id="googleMapFrame"
@@ -376,13 +448,15 @@
           <div id="mapPinsContainer" class="map-pins"></div>
         </div>
 
-        <h2
-          id="matchingResultTitle"
-          class="section-heading"
-          data-i18n="matching.titleDefault">
-          周辺のフォトグラファー
-        </h2>
-        <div id="photographerList" class="photographer-grid"></div>
+        <div id="matchingResultsSection">
+          <h2
+            id="matchingResultTitle"
+            class="section-heading"
+            data-i18n="matching.titleDefault">
+            周辺のフォトグラファー
+          </h2>
+          <div id="photographerList" class="photographer-grid"></div>
+        </div>
       </section>
 
       <!-- 6. DM -->
@@ -467,10 +541,8 @@
             class="profile-avatar" />
           <div class="profile-meta">
             <h1 id="profileName" class="profile-name">ゲスト</h1>
-            <div id="profileHandle" class="profile-handle">@hibi_member</div>
-            <p id="profileBio" class="profile-bio">
-              日々の光と風景を記録しています。
-            </p>
+            <div id="profileHandle" class="profile-handle"></div>
+            <p id="profileBio" class="profile-bio"></p>
             <p id="profileLocationTag" class="profile-location-tag"></p>
 
             <div class="profile-stats">
@@ -627,7 +699,7 @@
               住んでいる場所（撮影仲間マッチングに必須）
             </label>
             <p class="form-hint" data-i18n="account.locationDesc">
-              マッチング機能を利用するには、お住まいの地域・都市名を設定してください。
+              マッチング機能を利用するには、お住まいの地域・都市名を設定してください。日本語・ひらがな・カタカナ・英語いずれの表記でも同じ都市として認識されます。
             </p>
             <div class="matching-search-bar" style="margin-bottom: 0">
               <input
@@ -635,7 +707,7 @@
                 type="text"
                 class="search-input"
                 data-i18n-placeholder="account.locationPh"
-                placeholder="例：東京、渋谷、京都、大阪、Toronto..." />
+                placeholder="例：東京、渋谷、京都、大阪、Toronto、トロント..." />
               <button
                 id="saveLocationBtn"
                 type="submit"
@@ -792,7 +864,7 @@
             <label for="editBioInput" data-i18n="modal.bioLabel"
               >自己紹介文</label
             >
-            <textarea id="editBioInput" rows="3"></textarea>
+            <textarea id="editBioInput" rows="3" placeholder=""></textarea>
           </div>
           <div class="modal-actions">
             <button

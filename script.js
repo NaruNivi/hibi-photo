@@ -1,4 +1,4 @@
-// ===== Supabase 接続設定（anon キーのみ使用・service_role は書かない） =====
+// ===== Supabase 接続設定（公開キーのみ使用・secret / service_role は書かない） =====
 const SUPABASE_URL = "https://ydydpdodzcfthomicpdu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_m4RCsuaMouF297E9qqDkZA_Uq7-bnwd";
 const STORAGE_BUCKET = "hibi-media";
@@ -9,6 +9,89 @@ const supabaseClient =
   SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
+
+// ===== 都市名の正規化・表記ゆれ統一＆英語先頭大文字化 =====
+const CITY_ALIAS_GROUPS = [
+  { key: "toronto", aliases: ["toronto", "トロント", "とろんと", "多倫多"] },
+  { key: "tokyo", aliases: ["tokyo", "東京", "とうきょう", "トウキョウ"] },
+  { key: "shibuya", aliases: ["shibuya", "渋谷", "しぶや", "シブヤ"] },
+  { key: "shinjuku", aliases: ["shinjuku", "新宿", "しんじゅく", "シンジュク"] },
+  { key: "kyoto", aliases: ["kyoto", "京都", "きょうと", "キョウト"] },
+  { key: "osaka", aliases: ["osaka", "大阪", "おおさか", "オオサカ"] },
+  { key: "yokohama", aliases: ["yokohama", "横浜", "よこはま", "ヨコハマ"] },
+  { key: "nagoya", aliases: ["nagoya", "名古屋", "なごや", "ナゴヤ"] },
+  { key: "sapporo", aliases: ["sapporo", "札幌", "さっぽろ", "サッポロ"] },
+  { key: "fukuoka", aliases: ["fukuoka", "福岡", "ふくおか", "フクオカ"] },
+  { key: "kobe", aliases: ["kobe", "神戸", "こうべ", "コウベ"] },
+  { key: "vancouver", aliases: ["vancouver", "バンクーバー", "ばんくーばー"] },
+  { key: "montreal", aliases: ["montreal", "モントリオール", "もんとりのーる", "もんとりおーる"] },
+  { key: "new york", aliases: ["new york", "newyork", "ny", "ニューヨーク", "にゅーよーく"] },
+  { key: "los angeles", aliases: ["los angeles", "la", "ロサンゼルス", "ろさんぜるす"] },
+  { key: "san francisco", aliases: ["san francisco", "sf", "サンフランシスコ", "さんふらんしすこ"] },
+  { key: "london", aliases: ["london", "ロンドン", "ろんどん"] },
+  { key: "paris", aliases: ["paris", "パリ", "ぱり"] },
+  { key: "rome", aliases: ["rome", "roma", "ローマ", "ろーま"] },
+  { key: "berlin", aliases: ["berlin", "ベルリン", "べるりん"] },
+  { key: "seoul", aliases: ["seoul", "ソウル", "そうる"] },
+  { key: "taipei", aliases: ["taipei", "台北", "たいぺい", "タイペイ"] },
+  { key: "hawaii", aliases: ["hawaii", "honolulu", "ハワイ", "はわい", "ホノルル", "ほのるる"] }
+];
+
+function katakanaToHiragana(str) {
+  return str.replace(/[\u30a1-\u30f6]/g, ch =>
+    String.fromCharCode(ch.charCodeAt(0) - 0x60)
+  );
+}
+
+function formatLocationDisplay(rawLocation) {
+  const trimmed = (rawLocation || "").trim().replace(/\s+/g, " ");
+  if (!trimmed) return "";
+
+  if (/^[A-Za-z\s\-'.]+$/.test(trimmed)) {
+    return trimmed
+      .split(" ")
+      .map(word =>
+        word
+          .split("-")
+          .map(part => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ""))
+          .join("-")
+      )
+      .join(" ");
+  }
+
+  return trimmed;
+}
+
+function normalizeLocationKey(rawLocation) {
+  const trimmed = (rawLocation || "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (!trimmed) return "";
+
+  const hira = katakanaToHiragana(trimmed);
+
+  for (const group of CITY_ALIAS_GROUPS) {
+    for (const alias of group.aliases) {
+      const aliasLower = alias.toLowerCase();
+      const aliasHira = katakanaToHiragana(aliasLower);
+      if (
+        trimmed === aliasLower ||
+        hira === aliasHira ||
+        trimmed.includes(aliasLower) ||
+        hira.includes(aliasHira)
+      ) {
+        return group.key;
+      }
+    }
+  }
+
+  return hira;
+}
+
+function isSameCityArea(areaA, areaB) {
+  const normA = normalizeLocationKey(areaA);
+  const normB = normalizeLocationKey(areaB);
+  if (!normA || !normB) return false;
+  return normA === normB || normA.includes(normB) || normB.includes(normA);
+}
 
 // ===== 多言語辞書（日本語 / English） =====
 let currentLang = "ja";
@@ -40,25 +123,31 @@ const I18N = {
     "signup.subtitle": "ギャラリー・マッチング・DMを見るにはアカウント登録が必要です",
     "signup.nameLabel": "プロフィール名",
     "signup.namePh": "例：ハルト",
+    "signup.handleLabel": "ユーザーネーム（@ID）",
+    "signup.handlePh": "例：haruto_film",
+    "signup.handleRule": "※ 半角英数字とアンダースコア（_）のみ使用できます。他の人と同じIDは使えません。",
     "signup.emailLabel": "メールアドレス",
     "signup.emailPh": "example@hibi-photo.jp",
     "signup.pwLabel": "パスワード",
     "signup.pwPh": "大文字・小文字・記号を含む8文字以上",
-    "signup.pwRule": "※ 大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&* など）をすべて含めてください。既に登録済みの名前・メール・パスワードは使用できません。",
+    "signup.pwRule": "※ 大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&* など）をすべて含めてください。既に登録済みの名前・ユーザーネーム・メール・パスワードは使用できません。",
     "signup.submit": "アカウントを作成する",
-    "signup.errEmpty": "プロフィール名、メールアドレス、パスワードをすべて入力してください。",
+    "signup.errEmpty": "プロフィール名、ユーザーネーム、メールアドレス、パスワードをすべて入力してください。",
+    "signup.errHandle": "ユーザーネームには半角英数字とアンダースコア（_）のみを入力してください。",
     "signup.errPw": "パスワードには大文字アルファベット・小文字アルファベット・記号をすべて含めてください。",
     "signup.errDupName": "このプロフィール名はすでに使われています。別の名前を入力してください。",
+    "signup.errDupHandle": "このユーザーネーム（@ID）はすでに使われています。別のIDを入力してください。",
     "signup.errDupEmail": "このメールアドレスはすでに登録されています。",
     "signup.errDupPw": "このパスワードはすでに他のアカウントで使用されています。別のパスワードを設定してください。",
     "gallery.subtitle": "みんなの「日々」の記録 — 写真をタップすると撮影データが見られます",
-    "gallery.searchPh": "カメラ名・場所・キーワードで検索...",
+    "gallery.searchPh": "アカウント名・@ID・カメラ名・場所・キーワードで検索...",
+    "gallery.matchedUsersTitle": "一致したアカウント",
     "gallery.sortNewest": "新着順",
     "gallery.sortPopular": "いいねが多い順",
     "gallery.sortMine": "自分の投稿のみ",
     "gallery.empty": "表示できる投稿がありません。プロフィールから最初の1枚を投稿してみましょう。",
     "matching.subtitle": "お住まいの地域を入力して、近くの撮影仲間を探しましょう",
-    "matching.areaPh": "例：東京、渋谷、京都、大阪、Toronto...",
+    "matching.areaPh": "例：東京、渋谷、京都、大阪、Toronto、トロント...",
     "matching.searchBtn": "探す",
     "matching.mapWorld": "世界地図（Google Maps）— 地域を検索すると周辺へ移動します",
     "matching.titleDefault": "周辺のフォトグラファー",
@@ -91,8 +180,8 @@ const I18N = {
     "account.langTitle": "表示言語 / Language",
     "account.langDesc": "サイト全体の表示言語を日本語と英語で切り替えます",
     "account.locationLabel": "住んでいる場所（撮影仲間マッチングに必須）",
-    "account.locationDesc": "マッチング機能を利用するには、お住まいの地域・都市名を設定してください。",
-    "account.locationPh": "例：東京、渋谷、京都、大阪、Toronto...",
+    "account.locationDesc": "マッチング機能を利用するには、お住まいの地域・都市名を設定してください。日本語・ひらがな・カタカナ・英語いずれの表記でも同じ都市として認識されます。",
+    "account.locationPh": "例：東京、渋谷、京都、大阪、Toronto、トロント...",
     "account.saveLocationBtn": "場所を保存する",
     "account.sessionTitle": "アカウント管理",
     "account.signOutBtn": "サインアウト",
@@ -163,6 +252,7 @@ const I18N = {
     "toast.needLocation": "マッチングを使うには「アカウント」の設定から住んでいる場所を登録してください",
     "toast.locationSaved": "住んでいる場所を保存しました",
     "toast.registered": "アカウントを作成しました",
+    "toast.signedIn": "サインインしました",
     "toast.signedOut": "サインアウトしました",
     "toast.dataReset": "保存データを初期状態にリセットしました",
     "toast.storageFull": "画像容量が大きいため一部データは現在開いている画面のみ保持されます",
@@ -176,6 +266,7 @@ const I18N = {
     "toast.sharedCopy": "投稿のリンクをコピーしました",
     "toast.profileUpdated": "プロフィールを更新しました",
     "toast.invalidHandle": "ユーザーネームには半角英数字とアンダースコア（_）を入力してください。",
+    "toast.duplicateHandle": "このユーザーネームはすでに他のユーザーに使われています。",
     "toast.selectMedia": "現像済みの写真または動画を選択してください",
     "toast.rawNotAllowed": "未現像のRAWデータは選択できません。現像済みの写真を選んでください。",
     "toast.imageOnlyForAvatar": "アイコンには現像済みの写真（画像ファイル）を選択してください。",
@@ -210,19 +301,25 @@ const I18N = {
     "signup.subtitle": "An account is required to view Gallery, Matching, and DM",
     "signup.nameLabel": "Profile Name",
     "signup.namePh": "e.g. Haruto",
+    "signup.handleLabel": "Username (@ID)",
+    "signup.handlePh": "e.g. haruto_film",
+    "signup.handleRule": "* Letters, numbers, and underscores (_) only. Duplicate usernames are not allowed.",
     "signup.emailLabel": "Email Address",
     "signup.emailPh": "example@hibi-photo.jp",
     "signup.pwLabel": "Password",
     "signup.pwPh": "Uppercase, lowercase & symbol",
-    "signup.pwRule": "* Must include uppercase letters (A-Z), lowercase letters (a-z), and symbols (!@#$%^&*, etc.). Duplicate names, emails, or passwords are not allowed.",
+    "signup.pwRule": "* Must include uppercase letters (A-Z), lowercase letters (a-z), and symbols (!@#$%^&*, etc.). Duplicate names, usernames, emails, or passwords are not allowed.",
     "signup.submit": "Create Account",
-    "signup.errEmpty": "Please enter your profile name, email address, and password.",
+    "signup.errEmpty": "Please enter your profile name, username, email address, and password.",
+    "signup.errHandle": "Username must contain only letters, numbers, or underscores (_).",
     "signup.errPw": "Password must contain uppercase letters, lowercase letters, and at least one symbol.",
     "signup.errDupName": "This profile name is already taken. Please choose another.",
+    "signup.errDupHandle": "This username (@ID) is already taken. Please choose another.",
     "signup.errDupEmail": "This email address is already registered.",
     "signup.errDupPw": "This password is already used by another account. Please choose a different password.",
     "gallery.subtitle": "Everyone's everyday moments — Tap a photo to inspect camera settings",
-    "gallery.searchPh": "Search by camera, location, or keyword...",
+    "gallery.searchPh": "Search accounts, @ID, camera, location, or keyword...",
+    "gallery.matchedUsersTitle": "Matching Accounts",
     "gallery.sortNewest": "Newest First",
     "gallery.sortPopular": "Most Liked",
     "gallery.sortMine": "My Posts Only",
@@ -261,7 +358,7 @@ const I18N = {
     "account.langTitle": "Display Language",
     "account.langDesc": "Switch the site language between Japanese and English",
     "account.locationLabel": "Your Location (Required for Photo Partner Matching)",
-    "account.locationDesc": "Please set your city or region to use the matching feature.",
+    "account.locationDesc": "Please set your city or region to use the matching feature. Japanese, Hiragana, Katakana, and English spellings for the same city are matched automatically.",
     "account.locationPh": "e.g. Tokyo, Shibuya, Kyoto, Osaka, Toronto...",
     "account.saveLocationBtn": "Save Location",
     "account.sessionTitle": "Account Session & Data",
@@ -333,6 +430,7 @@ const I18N = {
     "toast.needLocation": "Please set your location in Account Settings before using Matching",
     "toast.locationSaved": "Your location has been saved",
     "toast.registered": "Account created successfully",
+    "toast.signedIn": "Signed in",
     "toast.signedOut": "Signed out",
     "toast.dataReset": "Saved data has been reset",
     "toast.storageFull": "Media file is large; kept in active session memory",
@@ -346,6 +444,7 @@ const I18N = {
     "toast.sharedCopy": "Post link copied to clipboard",
     "toast.profileUpdated": "Profile updated",
     "toast.invalidHandle": "Please use letters, numbers, or underscores (_) for your username.",
+    "toast.duplicateHandle": "This username is already taken by another user.",
     "toast.selectMedia": "Please select a developed photo or video",
     "toast.rawNotAllowed": "Undeveloped RAW files cannot be uploaded. Please select a developed photo.",
     "toast.imageOnlyForAvatar": "Please select a developed image file for your profile icon.",
@@ -360,8 +459,8 @@ function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ja[key] || key;
 }
 
-// ===== localStorage 永続化（オフライン／フォールバック用） =====
-const STORAGE_KEY = "hibi_app_state_v2";
+// ===== 状態管理 =====
+const STORAGE_KEY = "hibi_app_state_v4";
 
 const DEFAULT_AVATAR =
   "data:image/svg+xml;utf8," +
@@ -379,19 +478,16 @@ let registeredAccounts = [];
 let currentUser = {
   id: "me",
   name: "ゲスト",
-  handle: "@hibi_member",
+  handle: "",
   email: "",
   area: "",
   avatar: DEFAULT_AVATAR,
-  bio: "日々の光と風景を記録しています。",
+  bio: "",
   followers: 0,
   following: 0
 };
 
-let users = {
-  me: currentUser
-};
-
+let users = { me: currentUser };
 let posts = [];
 let notifications = [];
 let dmThreads = {};
@@ -417,7 +513,6 @@ function saveStateToStorage() {
   try {
     const payload = {
       currentLang,
-      isRegistered,
       registeredAccounts,
       currentUser,
       users,
@@ -440,7 +535,6 @@ function loadStateFromStorage() {
     if (!saved) return;
 
     if (saved.currentLang) currentLang = saved.currentLang;
-    if (typeof saved.isRegistered === "boolean") isRegistered = saved.isRegistered;
     if (Array.isArray(saved.registeredAccounts)) registeredAccounts = saved.registeredAccounts;
     if (saved.currentUser) {
       currentUser = { ...currentUser, ...saved.currentUser };
@@ -459,13 +553,18 @@ function loadStateFromStorage() {
   }
 }
 
-// ===== Supabase 連携関数 =====
+// ===== Supabase 連携 =====
 async function initSupabaseSession() {
   if (!supabaseClient) return;
+
+  await fetchAllProfiles();
 
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (session?.user) {
     await applyAuthenticatedUser(session.user);
+  } else {
+    isRegistered = false;
+    syncAuthUiState();
   }
 
   supabaseClient.auth.onAuthStateChange(async (_event, nextSession) => {
@@ -476,15 +575,16 @@ async function initSupabaseSession() {
       currentUser = {
         id: "me",
         name: currentLang === "en" ? "Guest" : "ゲスト",
-        handle: "@hibi_member",
+        handle: "",
         email: "",
         area: "",
         avatar: DEFAULT_AVATAR,
-        bio: currentLang === "en" ? "Recording everyday light and scenery." : "日々の光と風景を記録しています。",
+        bio: "",
         followers: 0,
         following: 0
       };
       users = { me: currentUser };
+      posts = [];
       syncAuthUiState();
       renderProfile();
       renderAccountPage();
@@ -499,12 +599,12 @@ async function applyAuthenticatedUser(authUser) {
     .from("profiles")
     .select("*")
     .eq("id", authUser.id)
-    .single();
+    .maybeSingle();
 
   currentUser = {
     id: authUser.id,
     name: profileRow?.name || authUser.user_metadata?.name || "HIBI Member",
-    handle: profileRow?.handle || authUser.user_metadata?.handle || "@hibi_member",
+    handle: profileRow?.handle || authUser.user_metadata?.handle || "",
     email: authUser.email || "",
     area: profileRow?.area || "",
     bio: profileRow?.bio || "",
@@ -533,7 +633,7 @@ async function fetchAllProfiles() {
     nextUsers[row.id] = {
       id: row.id,
       name: row.name,
-      handle: row.handle,
+      handle: row.handle || "",
       area: row.area || "",
       bio: row.bio || "",
       avatar: row.avatar_url || DEFAULT_AVATAR,
@@ -557,6 +657,9 @@ async function fetchAllPosts() {
 
   if (error || !data) return;
 
+  const prevLikedMap = new Map(posts.map(p => [p.id, !!p.likedByMe]));
+  const prevCommentsMap = new Map(posts.map(p => [p.id, Array.isArray(p.comments) ? p.comments : []]));
+
   posts = data.map(row => ({
     id: row.id,
     userId: row.user_id,
@@ -570,9 +673,9 @@ async function fetchAllPosts() {
     iso: row.iso || "",
     situation: row.situation || "",
     likes: row.likes_count ?? 0,
-    likedByMe: false,
+    likedByMe: prevLikedMap.get(row.id) || false,
     shares: row.shares_count ?? 0,
-    comments: []
+    comments: prevCommentsMap.get(row.id) || []
   }));
 }
 
@@ -603,7 +706,7 @@ async function syncProfileToSupabase() {
   await supabaseClient.from("profiles").upsert({
     id: currentUser.id,
     name: currentUser.name,
-    handle: currentUser.handle,
+    handle: currentUser.handle || "",
     area: currentUser.area || "",
     bio: currentUser.bio || "",
     avatar_url: currentUser.avatar && currentUser.avatar.startsWith("data:") ? "" : currentUser.avatar,
@@ -622,15 +725,16 @@ function syncAuthUiState() {
   if (signOutBtn) signOutBtn.style.display = isRegistered ? "inline-block" : "none";
 
   if (statusText) {
+    const handleSuffix = currentUser.handle ? ` (${currentUser.handle})` : "";
     statusText.textContent = isRegistered
-      ? `${t("account.statusRegistered")}${currentUser.name} (${currentUser.handle})`
+      ? `${t("account.statusRegistered")}${currentUser.name}${handleSuffix}`
       : t("account.statusGuest");
   }
 
   updateNotificationBadges();
 }
 
-// ===== 通知の追加・未読バッジ更新・描画 =====
+// ===== 通知 =====
 function addNotification({ type, actorId, actorName, actorAvatar, postId = null, postThumb = null }) {
   notifications.unshift({
     id: Date.now() + Math.floor(Math.random() * 1000),
@@ -706,7 +810,7 @@ function renderNotifications() {
       item.read = true;
       saveStateToStorage();
       updateNotificationBadges();
-      if (item.type === "like" && item.postId && posts.some(p => p.id === item.postId)) {
+      if (item.type === "like" && item.postId && posts.some(p => String(p.id) === String(item.postId))) {
         openPostDetail(item.postId);
       } else if (item.actorId && users[item.actorId]) {
         openUserProfile(item.actorId);
@@ -772,7 +876,7 @@ document.getElementById("simulateNotifBtn").addEventListener("click", () => {
   showToast(t("toast.notifReceived"));
 });
 
-// ===== メディア読み込みエラー時のフォールバック表示 =====
+// ===== メディアフォールバック =====
 function handleMediaError(el, mediaType = "image") {
   if (!el || !el.parentElement) return;
   const fallback = document.createElement("div");
@@ -809,10 +913,8 @@ function applyLanguage(lang) {
 
   if (!isRegistered && currentUser.name === "ゲスト" && lang === "en") {
     currentUser.name = "Guest";
-    currentUser.bio = "Recording everyday light and scenery.";
   } else if (!isRegistered && currentUser.name === "Guest" && lang === "ja") {
     currentUser.name = "ゲスト";
-    currentUser.bio = "日々の光と風景を記録しています。";
   }
 
   syncAuthUiState();
@@ -863,10 +965,11 @@ function classifyDevelopedMedia(file) {
   return { valid: false, reason: "unsupported" };
 }
 
-// ===== ページ移動時に入力内容を消去（DM入力欄のみ保持） =====
+// ===== ページ移動時の入力クリア =====
 function clearNonDmInputs() {
   const inputIdsToClear = [
     "signupName",
+    "signupHandle",
     "signupEmail",
     "signupPassword",
     "gallerySearchInput",
@@ -943,7 +1046,7 @@ function goBackPage() {
   }
 }
 
-// ===== パスワード検証 =====
+// ===== パスワード＆ユーザーネーム検証 =====
 function validatePassword(pw) {
   const hasUpper = /[A-Z]/.test(pw);
   const hasLower = /[a-z]/.test(pw);
@@ -951,7 +1054,37 @@ function validatePassword(pw) {
   return hasUpper && hasLower && hasSymbol;
 }
 
-// ===== ナビゲーション＆ハンバーガーメニュー =====
+function normalizeHandle(rawHandle) {
+  const trimmed = (rawHandle || "").trim().replace(/^@+/, "");
+  if (!trimmed || !/^[A-Za-z0-9_]+$/.test(trimmed)) {
+    return null;
+  }
+  return `@${trimmed}`;
+}
+
+function isHandleTaken(formattedHandle, excludeUserId = null) {
+  const targetLower = formattedHandle.toLowerCase();
+  const inUsers = Object.values(users).some(
+    u => u && u.id !== excludeUserId && u.handle && u.handle.toLowerCase() === targetLower
+  );
+  const inLocal = registeredAccounts.some(
+    acc => acc.handle && acc.handle.toLowerCase() === targetLower
+  );
+  return inUsers || inLocal;
+}
+
+function isNameTaken(rawName, excludeUserId = null) {
+  const targetLower = rawName.trim().toLowerCase();
+  const inUsers = Object.values(users).some(
+    u => u && u.id !== "me" && u.id !== excludeUserId && u.name && u.name.trim().toLowerCase() === targetLower
+  );
+  const inLocal = registeredAccounts.some(
+    acc => acc.name && acc.name.trim().toLowerCase() === targetLower
+  );
+  return inUsers || inLocal;
+}
+
+// ===== ナビゲーション＆ドロワー =====
 const drawerMenu = document.getElementById("drawerMenu");
 const drawerOverlay = document.getElementById("drawerOverlay");
 
@@ -1049,7 +1182,7 @@ function navigateTo(pageName, options = {}) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// ===== 二重押し防止ヘルパー =====
+// ===== 二重押し防止 =====
 async function withSubmitLock(btn, fn) {
   if (btn) btn.disabled = true;
   try {
@@ -1061,19 +1194,26 @@ async function withSubmitLock(btn, fn) {
   }
 }
 
-// ===== アカウント作成フォーム（Supabase Auth 対応） =====
+// ===== アカウント登録・サインインフォーム =====
 document.getElementById("signupForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const submitBtn = document.getElementById("signupSubmitBtn");
 
   await withSubmitLock(submitBtn, async () => {
     const name = document.getElementById("signupName").value.trim();
+    const rawHandle = document.getElementById("signupHandle").value.trim();
     const email = document.getElementById("signupEmail").value.trim();
     const password = document.getElementById("signupPassword").value;
     const errorEl = document.getElementById("signupError");
 
-    if (!name || !email || !password) {
+    if (!name || !rawHandle || !email || !password) {
       errorEl.textContent = t("signup.errEmpty");
+      return;
+    }
+
+    const formattedHandle = normalizeHandle(rawHandle);
+    if (!formattedHandle) {
+      errorEl.textContent = t("signup.errHandle");
       return;
     }
 
@@ -1082,39 +1222,58 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
       return;
     }
 
-    const allNames = [
-      ...registeredAccounts.map(acc => acc.name.toLowerCase()),
-      ...Object.values(users).filter(u => u.id !== "me" && u.id !== currentUser.id).map(u => u.name.toLowerCase())
-    ];
-    if (allNames.includes(name.toLowerCase())) {
+    if (supabaseClient) {
+      await fetchAllProfiles();
+    }
+
+    if (isNameTaken(name)) {
       errorEl.textContent = t("signup.errDupName");
       return;
     }
 
-    const allEmails = registeredAccounts.map(acc => acc.email.toLowerCase());
-    if (allEmails.includes(email.toLowerCase())) {
+    if (isHandleTaken(formattedHandle)) {
+      errorEl.textContent = t("signup.errDupHandle");
+      return;
+    }
+
+    if (registeredAccounts.some(acc => acc.email.toLowerCase() === email.toLowerCase())) {
       errorEl.textContent = t("signup.errDupEmail");
       return;
     }
 
-    const allPasswords = registeredAccounts.map(acc => acc.password);
-    if (allPasswords.includes(password)) {
+    if (registeredAccounts.some(acc => acc.password === password)) {
       errorEl.textContent = t("signup.errDupPw");
       return;
     }
 
     errorEl.textContent = "";
-    const cleanHandle = "@" + name.toLowerCase().replace(/[^a-z0-9_]/g, "") + "_hibi";
-    const handle = cleanHandle.length > 5 ? cleanHandle : "@hibi_user";
 
     if (supabaseClient) {
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
         options: {
-          data: { name, handle }
+          data: { name, handle: formattedHandle }
         }
       });
+
+      if (error && /already registered|already exists/i.test(error.message)) {
+        const { data: signInData, error: signInErr } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (signInErr) {
+          errorEl.textContent = t("signup.errDupEmail");
+          return;
+        }
+        if (signInData.user) {
+          await applyAuthenticatedUser(signInData.user);
+          showToast(t("toast.signedIn"));
+          viewedProfileUserId = currentUser.id;
+          navigateTo("gallery");
+          return;
+        }
+      }
 
       if (error) {
         errorEl.textContent = error.message;
@@ -1125,23 +1284,23 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
         await supabaseClient.from("profiles").upsert({
           id: data.user.id,
           name,
-          handle,
+          handle: formattedHandle,
           area: currentUser.area || "",
-          bio: currentUser.bio || "",
+          bio: "",
           avatar_url: ""
         });
         await applyAuthenticatedUser(data.user);
       } else {
         isRegistered = true;
-        currentUser = { ...currentUser, name, email, handle };
+        currentUser = { ...currentUser, name, email, handle: formattedHandle, bio: "" };
         users.me = currentUser;
         syncAuthUiState();
         saveStateToStorage();
       }
     } else {
-      registeredAccounts.push({ name, email, password });
+      registeredAccounts.push({ name, handle: formattedHandle, email, password });
       isRegistered = true;
-      currentUser = { ...currentUser, name, email, handle };
+      currentUser = { ...currentUser, name, email, handle: formattedHandle, bio: "" };
       users.me = currentUser;
       syncAuthUiState();
       saveStateToStorage();
@@ -1153,7 +1312,7 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
   });
 });
 
-// ===== ギャラリー描画 =====
+// ===== ギャラリー描画（アカウント検索＋キーワード検索対応） =====
 function createPhotoCard(post, allowOptions = false) {
   const author = users[post.userId] || currentUser;
   const card = document.createElement("div");
@@ -1193,6 +1352,53 @@ function createPhotoCard(post, allowOptions = false) {
   return card;
 }
 
+function renderMatchedUsersInGallery(query) {
+  const wrap = document.getElementById("galleryUserResultsWrap");
+  const grid = document.getElementById("galleryMatchedUsersGrid");
+  if (!wrap || !grid) return;
+
+  const cleanQuery = (query || "").trim().toLowerCase().replace(/^@/, "");
+  if (!cleanQuery) {
+    wrap.style.display = "none";
+    grid.innerHTML = "";
+    return;
+  }
+
+  const allProfiles = Object.values(users).filter(u => u && u.id !== "me");
+  const matchedUsers = allProfiles.filter(u => {
+    const nameMatch = (u.name || "").toLowerCase().includes(cleanQuery);
+    const handleMatch = (u.handle || "").toLowerCase().replace(/^@/, "").includes(cleanQuery);
+    const areaMatch = u.area && isSameCityArea(u.area, cleanQuery);
+    return nameMatch || handleMatch || areaMatch;
+  });
+
+  if (matchedUsers.length === 0) {
+    wrap.style.display = "none";
+    grid.innerHTML = "";
+    return;
+  }
+
+  wrap.style.display = "block";
+  grid.innerHTML = "";
+  matchedUsers.forEach(u => {
+    const card = document.createElement("div");
+    card.className = "photographer-card";
+    card.style.cursor = "pointer";
+    card.onclick = () => openUserProfile(u.id);
+    card.innerHTML = `
+      <div class="photographer-card-top">
+        <img src="${u.avatar || DEFAULT_AVATAR}" alt="${u.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <div>
+          <strong>${u.name}</strong>
+          <div class="photographer-meta">${u.handle || ""} ${u.area ? `・📍 ${u.area}` : ""}</div>
+        </div>
+      </div>
+      ${u.bio ? `<p style="font-size:0.84rem; margin:0;">${u.bio}</p>` : ""}
+    `;
+    grid.appendChild(card);
+  });
+}
+
 function renderGallery() {
   if (!isRegistered) {
     navigateTo("signup", { replace: true });
@@ -1200,9 +1406,11 @@ function renderGallery() {
   }
   const grid = document.getElementById("galleryGrid");
   const emptyMsg = document.getElementById("galleryEmptyMsg");
-  const query = (document.getElementById("gallerySearchInput")?.value || "").trim().toLowerCase();
+  const rawQuery = (document.getElementById("gallerySearchInput")?.value || "").trim();
+  const query = rawQuery.toLowerCase();
   const sortMode = document.getElementById("gallerySortSelect")?.value || "newest";
 
+  renderMatchedUsersInGallery(rawQuery);
   grid.innerHTML = "";
 
   let filtered = [...posts];
@@ -1212,6 +1420,7 @@ function renderGallery() {
   }
 
   if (query) {
+    const cleanHandleQuery = query.replace(/^@/, "");
     filtered = filtered.filter(p => {
       const author = users[p.userId] || currentUser;
       const haystack = [
@@ -1220,19 +1429,26 @@ function renderGallery() {
         p.camera,
         p.focalLength,
         p.situation,
-        author.name
+        author.name,
+        author.handle,
+        author.area
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      return haystack.includes(query);
+      const locNormalizedMatch = p.location && isSameCityArea(p.location, rawQuery);
+      return (
+        haystack.includes(query) ||
+        haystack.includes(cleanHandleQuery) ||
+        locNormalizedMatch
+      );
     });
   }
 
   if (sortMode === "popular") {
     filtered.sort((a, b) => b.likes - a.likes);
   } else {
-    filtered.sort((a, b) => b.id - a.id);
+    filtered.sort((a, b) => Number(b.id) - Number(a.id));
   }
 
   if (filtered.length === 0) {
@@ -1245,6 +1461,14 @@ function renderGallery() {
   });
 }
 
+document.getElementById("gallerySearchForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (supabaseClient) {
+    await Promise.all([fetchAllProfiles(), fetchAllPosts()]);
+  }
+  renderGallery();
+});
+
 document.getElementById("gallerySearchInput").addEventListener("input", renderGallery);
 document.getElementById("gallerySortSelect").addEventListener("change", renderGallery);
 
@@ -1254,7 +1478,7 @@ function openPostDetail(postId) {
     navigateTo("signup");
     return;
   }
-  const post = posts.find(p => p.id === postId);
+  const post = posts.find(p => String(p.id) === String(postId));
   if (!post) return;
   const author = users[post.userId] || currentUser;
 
@@ -1270,7 +1494,7 @@ function openPostDetail(postId) {
         <img src="${author.avatar || DEFAULT_AVATAR}" alt="${author.name}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
           <strong>${author.name}</strong>
-          <div style="font-size:0.8rem; color:#767570;">${author.handle}${t("detail.tapProfile")}</div>
+          <div style="font-size:0.8rem; color:#767570;">${author.handle || ""}${t("detail.tapProfile")}</div>
         </div>
       </div>
       <p class="detail-caption">${post.caption}</p>
@@ -1300,7 +1524,7 @@ function openPostDetail(postId) {
 
 // ===== いいね =====
 async function toggleLike(postId, refreshDetail = false) {
-  const post = posts.find(p => p.id === postId);
+  const post = posts.find(p => String(p.id) === String(postId));
   if (!post) return;
 
   if (post.likedByMe) {
@@ -1345,7 +1569,7 @@ function openShareModal(postId) {
 }
 
 async function executeShareChannel(channel) {
-  const post = posts.find(p => p.id === activeSharePostId);
+  const post = posts.find(p => String(p.id) === String(activeSharePostId));
   if (!post) return;
 
   post.shares += 1;
@@ -1393,7 +1617,7 @@ function openCommentModal(postId) {
 }
 
 function renderCommentList() {
-  const post = posts.find(p => p.id === activeCommentPostId);
+  const post = posts.find(p => String(p.id) === String(activeCommentPostId));
   const listEl = document.getElementById("commentList");
   if (!post) return;
 
@@ -1413,7 +1637,7 @@ document.getElementById("commentForm").addEventListener("submit", (e) => {
   const text = input.value.trim();
   if (!text) return;
 
-  const post = posts.find(p => p.id === activeCommentPostId);
+  const post = posts.find(p => String(p.id) === String(activeCommentPostId));
   if (post) {
     post.comments.push({ user: currentUser.name, text });
     input.value = "";
@@ -1424,7 +1648,7 @@ document.getElementById("commentForm").addEventListener("submit", (e) => {
   }
 });
 
-// ===== 撮影仲間マッチング =====
+// ===== 撮影仲間マッチング（表記ゆれ統一＋ピン＆人数バッジ＋一覧スクロール） =====
 function updateGoogleMapEmbed(queryArea) {
   const mapFrame = document.getElementById("googleMapFrame");
   const clean = (queryArea || "").trim();
@@ -1435,6 +1659,15 @@ function updateGoogleMapEmbed(queryArea) {
   }
 }
 
+function scrollToMatchingResults() {
+  const section = document.getElementById("matchingResultsSection");
+  if (!section) return;
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  section.classList.remove("highlight-flash");
+  void section.offsetWidth;
+  section.classList.add("highlight-flash");
+}
+
 function renderMatching(areaQuery = "") {
   if (!currentUser.area) {
     showToast(t("toast.needLocation"));
@@ -1442,41 +1675,54 @@ function renderMatching(areaQuery = "") {
     return;
   }
 
-  const targetArea = (areaQuery || currentUser.area || "").trim();
+  const rawQuery = (areaQuery || currentUser.area || "").trim();
+  const formattedTargetArea = formatLocationDisplay(rawQuery);
   const bannerEl = document.getElementById("matchingMyLocationBanner");
   bannerEl.textContent = currentLang === "en"
     ? `Your registered location: ${currentUser.area}`
     : `あなたの登録エリア：${currentUser.area}`;
 
-  document.getElementById("mapAreaLabel").textContent = targetArea
-    ? (currentLang === "en" ? `Google Maps: ${targetArea}` : `Googleマップ表示：${targetArea} 周辺`)
+  document.getElementById("mapAreaLabel").textContent = formattedTargetArea
+    ? (currentLang === "en" ? `Google Maps: ${formattedTargetArea}` : `Googleマップ表示：${formattedTargetArea} 周辺`)
     : t("matching.mapWorld");
 
-  document.getElementById("matchingResultTitle").textContent = targetArea
-    ? (currentLang === "en" ? `Photographers near "${targetArea}"` : `「${targetArea}」周辺のフォトグラファー`)
+  document.getElementById("matchingResultTitle").textContent = formattedTargetArea
+    ? (currentLang === "en" ? `Photographers near "${formattedTargetArea}"` : `「${formattedTargetArea}」周辺のフォトグラファー`)
     : t("matching.titleDefault");
 
-  updateGoogleMapEmbed(targetArea);
+  updateGoogleMapEmbed(formattedTargetArea);
 
+  const pinCluster = document.getElementById("mapCityPinCluster");
   const pinsContainer = document.getElementById("mapPinsContainer");
   const listContainer = document.getElementById("photographerList");
+  pinCluster.innerHTML = "";
+  pinCluster.style.display = "none";
   pinsContainer.innerHTML = "";
   listContainer.innerHTML = "";
 
-  const otherUsers = Object.values(users).filter(u => u.id !== "me" && u.id !== currentUser.id && u.area);
-  const matched = targetArea
-    ? otherUsers.filter(u => u.area.toLowerCase().includes(targetArea.toLowerCase()) || targetArea.toLowerCase().includes(u.area.toLowerCase()))
+  const otherUsers = Object.values(users).filter(u => u && u.id !== "me" && u.id !== currentUser.id && u.area);
+  const matched = formattedTargetArea
+    ? otherUsers.filter(u => isSameCityArea(u.area, formattedTargetArea))
     : [];
 
   if (matched.length === 0) {
-    const emptyText = targetArea
+    const emptyText = formattedTargetArea
       ? (currentLang === "en"
-          ? `No registered photo partners found around "${targetArea}" yet.`
-          : `「${targetArea}」周辺に登録されている撮影仲間はまだありません。`)
+          ? `No registered photo partners found around "${formattedTargetArea}" yet.`
+          : `「${formattedTargetArea}」周辺に登録されている撮影仲間はまだありません。`)
       : t("matching.emptyPrompt");
     listContainer.innerHTML = `<p class="empty-state-msg" style="grid-column: 1 / -1;">${emptyText}</p>`;
     return;
   }
+
+  // マップ上の地名横にピン＋人数バッジを立てる（タップで下のアカウント一覧へ移動）
+  pinCluster.style.display = "inline-flex";
+  const cityPinBtn = document.createElement("button");
+  cityPinBtn.type = "button";
+  cityPinBtn.className = "map-city-pin-btn";
+  cityPinBtn.innerHTML = `<span>📍 ${formattedTargetArea}</span><span class="map-city-pin-count">${matched.length}</span>`;
+  cityPinBtn.onclick = scrollToMatchingResults;
+  pinCluster.appendChild(cityPinBtn);
 
   matched.forEach(user => {
     const chip = document.createElement("button");
@@ -1493,10 +1739,10 @@ function renderMatching(areaQuery = "") {
         <img src="${user.avatar || DEFAULT_AVATAR}" alt="${user.name}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
           <strong>${user.name}</strong>
-          <div class="photographer-meta">${currentLang === "en" ? "Area" : "活動エリア"}: ${user.area}</div>
+          <div class="photographer-meta">${user.handle ? `${user.handle} ・ ` : ""}${currentLang === "en" ? "Area" : "活動エリア"}: ${user.area}</div>
         </div>
       </div>
-      <p style="font-size:0.84rem;">${user.bio || ""}</p>
+      ${user.bio ? `<p style="font-size:0.84rem; margin:0;">${user.bio}</p>` : ""}
       <div style="display:flex; gap:8px; margin-top:auto;">
         <button class="btn-light-border" type="button" style="flex:1;" onclick="openUserProfile('${user.id}')">${t("nav.profile")}</button>
         <button class="btn-solid-dark" type="button" style="flex:1;" onclick="startDmWithUser('${user.id}')">${t("profile.msgBtn")}</button>
@@ -1506,7 +1752,8 @@ function renderMatching(areaQuery = "") {
   });
 }
 
-document.getElementById("searchAreaBtn").addEventListener("click", () => {
+document.getElementById("matchingSearchForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
   if (!isRegistered) {
     navigateTo("signup");
     return;
@@ -1516,6 +1763,7 @@ document.getElementById("searchAreaBtn").addEventListener("click", () => {
     navigateTo("account");
     return;
   }
+  await fetchAllProfiles();
   const val = document.getElementById("areaInput").value.trim() || currentUser.area;
   renderMatching(val);
 });
@@ -1547,8 +1795,13 @@ function renderProfile() {
   avatarEl.onerror = () => { avatarEl.src = DEFAULT_AVATAR; };
 
   document.getElementById("profileName").textContent = user.name;
-  document.getElementById("profileHandle").textContent = user.handle;
-  document.getElementById("profileBio").textContent = user.bio;
+  const handleEl = document.getElementById("profileHandle");
+  handleEl.textContent = user.handle || "";
+  handleEl.style.display = user.handle ? "block" : "none";
+
+  const bioEl = document.getElementById("profileBio");
+  bioEl.textContent = user.bio || "";
+  bioEl.style.display = user.bio ? "block" : "none";
 
   const locTag = document.getElementById("profileLocationTag");
   locTag.textContent = user.area
@@ -1605,7 +1858,7 @@ function renderProfile() {
   });
 }
 
-// ===== アカウントページ =====
+// ===== アカウントページ（居住地の英語タイトルケース自動整形） =====
 function renderAccountPage() {
   syncAuthUiState();
 
@@ -1636,11 +1889,14 @@ document.getElementById("accountLocationForm").addEventListener("submit", async 
   e.preventDefault();
   const btn = document.getElementById("saveLocationBtn");
   await withSubmitLock(btn, async () => {
-    const locVal = document.getElementById("accountLocationInput").value.trim();
-    currentUser.area = locVal;
+    const rawLocVal = document.getElementById("accountLocationInput").value.trim();
+    const formattedLocVal = formatLocationDisplay(rawLocVal);
+    document.getElementById("accountLocationInput").value = formattedLocVal;
+
+    currentUser.area = formattedLocVal;
     users.me = currentUser;
     if (currentUser.id !== "me" && users[currentUser.id]) {
-      users[currentUser.id].area = locVal;
+      users[currentUser.id].area = formattedLocVal;
     }
     await syncProfileToSupabase();
     saveStateToStorage();
@@ -1657,15 +1913,16 @@ document.getElementById("signOutBtn").addEventListener("click", async () => {
   currentUser = {
     id: "me",
     name: currentLang === "en" ? "Guest" : "ゲスト",
-    handle: "@hibi_member",
+    handle: "",
     email: "",
     area: "",
     avatar: DEFAULT_AVATAR,
-    bio: currentLang === "en" ? "Recording everyday light and scenery." : "日々の光と風景を記録しています。",
+    bio: "",
     followers: 0,
     following: 0
   };
   users = { me: currentUser };
+  posts = [];
   syncAuthUiState();
   saveStateToStorage();
   renderProfile();
@@ -1685,11 +1942,11 @@ document.getElementById("resetAllDataBtn").addEventListener("click", () => {
   currentUser = {
     id: "me",
     name: currentLang === "en" ? "Guest" : "ゲスト",
-    handle: "@hibi_member",
+    handle: "",
     email: "",
     area: "",
     avatar: DEFAULT_AVATAR,
-    bio: currentLang === "en" ? "Recording everyday light and scenery." : "日々の光と風景を記録しています。",
+    bio: "",
     followers: 0,
     following: 0
   };
@@ -1701,11 +1958,11 @@ document.getElementById("resetAllDataBtn").addEventListener("click", () => {
   navigateTo("home");
 });
 
-// ===== プロフィール設定ポップアップ =====
+// ===== プロフィール設定モーダル（初期値は設定済みの値のみ、未設定なら空白） =====
 document.getElementById("openEditProfileBtn").addEventListener("click", () => {
-  document.getElementById("editNameInput").value = currentUser.name;
-  document.getElementById("editHandleInput").value = currentUser.handle;
-  document.getElementById("editBioInput").value = currentUser.bio;
+  document.getElementById("editNameInput").value = currentUser.name || "";
+  document.getElementById("editHandleInput").value = currentUser.handle || "";
+  document.getElementById("editBioInput").value = currentUser.bio || "";
   document.getElementById("editAvatarInput").value = "";
   document.getElementById("avatarPreviewBox").innerHTML = "";
   uploadedAvatarData = null;
@@ -1748,15 +2005,20 @@ document.getElementById("editProfileForm").addEventListener("submit", async (e) 
   await withSubmitLock(btn, async () => {
     const newName = document.getElementById("editNameInput").value.trim() || currentUser.name;
     const rawHandle = document.getElementById("editHandleInput").value.trim();
-    const cleanedHandleBody = rawHandle.replace(/^@+/, "").replace(/[^A-Za-z0-9_]/g, "");
+    const formattedHandle = normalizeHandle(rawHandle);
 
-    if (!cleanedHandleBody) {
+    if (!formattedHandle) {
       showToast(t("toast.invalidHandle"));
       return;
     }
 
+    if (isHandleTaken(formattedHandle, currentUser.id)) {
+      showToast(t("toast.duplicateHandle"));
+      return;
+    }
+
     currentUser.name = newName;
-    currentUser.handle = `@${cleanedHandleBody}`;
+    currentUser.handle = formattedHandle;
     currentUser.bio = document.getElementById("editBioInput").value.trim();
 
     if (uploadedAvatarFile && supabaseClient && isRegistered && currentUser.id !== "me") {
@@ -1785,7 +2047,7 @@ document.getElementById("editProfileForm").addEventListener("submit", async (e) 
   });
 });
 
-// ===== 新規投稿＆編集ポップアップ =====
+// ===== 新規投稿＆編集モーダル =====
 document.getElementById("openNewPostBtn").addEventListener("click", () => {
   document.getElementById("postModalTitle").textContent = t("modal.newPostTitle");
   document.getElementById("postSubmitBtn").textContent = t("modal.submitPost");
@@ -1837,7 +2099,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
   await withSubmitLock(btn, async () => {
     const editId = document.getElementById("editPostId").value;
     const caption = document.getElementById("postCaptionInput").value.trim();
-    const location = document.getElementById("postLocationInput").value.trim();
+    const location = formatLocationDisplay(document.getElementById("postLocationInput").value.trim());
     const camera = document.getElementById("postCameraInput").value.trim();
     const focalLength = document.getElementById("postFocalInput").value.trim();
     const aperture = document.getElementById("postApertureInput").value.trim();
@@ -1958,7 +2220,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
   });
 });
 
-// ===== 投稿の「※」メニュー（編集・削除） =====
+// ===== 投稿の「※」メニュー =====
 function openPostOptionModal(postId) {
   selectedOptionPostId = postId;
   openModal("postOptionModal");
@@ -1999,7 +2261,7 @@ document.getElementById("triggerDeletePostBtn").addEventListener("click", async 
   showToast(t("toast.deleted"));
 });
 
-// ===== DM（スマホは一覧⇄トーク切替） =====
+// ===== DM =====
 function startDmWithUser(userId) {
   if (!isRegistered) {
     navigateTo("signup");
@@ -2075,7 +2337,7 @@ function renderDmPage() {
   });
 
   const activeUser = users[activeDmUserId];
-  headerEl.textContent = activeUser ? `${activeUser.name} (${activeUser.handle})` : "DM";
+  headerEl.textContent = activeUser ? `${activeUser.name}${activeUser.handle ? ` (${activeUser.handle})` : ""}` : "DM";
   const msgs = dmThreads[activeDmUserId] || [];
   messagesBox.innerHTML = msgs.map(m => `
     <div class="dm-bubble ${m.sender}">${m.text}</div>
@@ -2110,7 +2372,7 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
   });
 });
 
-// ===== モーダル＆トースト共通関数 =====
+// ===== モーダル＆トースト =====
 function openModal(id) {
   const modal = document.getElementById(id);
   if (modal) modal.classList.add("open");
