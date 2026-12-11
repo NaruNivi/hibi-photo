@@ -1,0 +1,1801 @@
+/* ベース設定：白基調・フィルムカメラのような落ち着いた質感 */
+:root {
+    --bg-main: #fdfdfc;
+    --bg-subtle: #f5f4f0;
+    --text-main: #232321;
+    --text-muted: #767570;
+    --border-color: #e4e2dc;
+    --accent-color: #262624;
+    --heart-color: #c85a53;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    line-height: 1.75;
+    letter-spacing: 0.04em;
+    overflow-x: hidden;
+}
+
+/* ===== ヘッダー（PC基準） ===== */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 36px;
+    background-color: rgba(253, 253, 252, 0.95);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.logo {
+    text-decoration: none;
+    color: var(--text-main);
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+}
+
+.logo-sub {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-left: 6px;
+    font-weight: 400;
+}
+
+.header-right-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.register-btn {
+    background-color: #fff;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.register-btn:hover {
+    background-color: var(--bg-subtle);
+    border-color: #b5b2a8;
+}
+
+.hamburger-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 32px;
+    height: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px;
+    flex-shrink: 0;
+}
+
+.hamburger-btn span {
+    display: block;
+    width: 100%;
+    height: 1.5px;
+    background-color: var(--text-main);
+    transition: 0.25s;
+}
+
+/* 右側スライドドロワー */
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.25s;
+    z-index: 200;
+}
+
+.drawer-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.drawer-menu {
+    position: fixed;
+    top: 0;
+    right: -290px;
+    width: 270px;
+    max-width: 85vw;
+    height: 100vh;
+    background-color: var(--bg-main);
+    border-left: 1px solid var(--border-color);
+    padding: 24px;
+    transition: right 0.28s ease;
+    z-index: 210;
+}
+
+.drawer-menu.open {
+    right: 0;
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.drawer-title {
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+}
+
+.drawer-close {
+    background: none;
+    border: none;
+    font-size: 1.6rem;
+    cursor: pointer;
+    color: var(--text-main);
+    line-height: 1;
+}
+
+.drawer-nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-main);
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.nav-item:hover {
+    background-color: var(--bg-subtle);
+}
+
+.nav-item.active {
+    background-color: #eceae3;
+    border: 1px solid #8a8880;
+    font-weight: 600;
+    border-radius: 2px;
+}
+
+.nav-badge {
+    background-color: var(--accent-color);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 1px 7px;
+    border-radius: 10px;
+}
+
+/* メイン領域 */
+.main-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 24px 72px;
+}
+
+.page-section {
+    display: none;
+}
+
+.page-section.active {
+    display: block;
+    animation: fadeIn 0.28s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.section-header h1 {
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    margin-bottom: 6px;
+}
+
+.section-header p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+/* ===== 1. ホーム（PCは元のまま） ===== */
+.hero-banner {
+    position: relative;
+    width: 100%;
+    height: 460px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    margin-bottom: 72px;
+}
+
+.hero-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.68) contrast(1.04);
+}
+
+.hero-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(18, 18, 17, 0.72) 0%, rgba(18, 18, 17, 0.35) 65%, rgba(18, 18, 17, 0.15) 100%);
+    display: flex;
+    align-items: center;
+    padding: 0 56px;
+}
+
+.hero-banner-inner {
+    max-width: 780px;
+    color: #ffffff;
+}
+
+.hero-kicker {
+    font-size: 0.74rem;
+    letter-spacing: 0.28em;
+    color: rgba(255, 255, 255, 0.82);
+    margin-bottom: 12px;
+}
+
+.hero-main-title {
+    font-size: 2.35rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+}
+
+.hero-lead {
+    font-size: 0.92rem;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 660px;
+}
+
+.philosophy-section {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.philosophy-sub {
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.philosophy-heading {
+    font-size: 1.65rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    margin-bottom: 40px;
+}
+
+/* PCでは横3列のまま */
+.philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    text-align: left;
+    margin-bottom: 44px;
+}
+
+.philosophy-card {
+    background-color: #f8f7f4;
+    border: 1px solid var(--border-color);
+    padding: 28px 26px 24px;
+    display: flex;
+    flex-direction: column;
+}
+
+.philosophy-num {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.philosophy-card h3 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    color: var(--text-main);
+}
+
+.philosophy-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.85;
+    flex: 1;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.philosophy-tag {
+    margin-top: 14px;
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    color: #96948c;
+}
+
+.home-cta-group {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* ボタン類 */
+.btn-solid-dark {
+    background-color: var(--accent-color);
+    color: #fff;
+    border: 1px solid var(--accent-color);
+    padding: 12px 26px;
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 0.2s;
+}
+
+.btn-solid-dark:hover:not(:disabled) {
+    opacity: 0.88;
+}
+
+.btn-solid-dark:disabled,
+.btn-light-border:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-light-border {
+    background-color: #fff;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 12px 26px;
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background-color 0.2s;
+}
+
+.btn-light-border:hover:not(:disabled) {
+    background-color: var(--bg-subtle);
+}
+
+.btn-light-border.following {
+    background-color: var(--bg-subtle);
+    border-color: var(--accent-color);
+    font-weight: 600;
+}
+
+.btn-danger-outline {
+    color: #b83b35;
+    border-color: #e6c6c4;
+}
+
+.btn-text-subtle {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+}
+
+.btn-text-subtle:hover {
+    background-color: var(--bg-subtle);
+    color: var(--text-main);
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* アカウント登録・お問い合わせフォーム */
+.signup-form,
+.contact-form {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    padding: 32px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.84rem;
+    margin-bottom: 6px;
+    color: var(--text-main);
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: var(--bg-main);
+}
+
+.password-rule {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.form-error {
+    font-size: 0.84rem;
+    color: #b83b35;
+    margin-bottom: 14px;
+    min-height: 1.2em;
+}
+
+.form-feedback {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: #3d6b4c;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* ===== 2. ギャラリー（PCは横4列のまま） ===== */
+.gallery-toolbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.gallery-toolbar input {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    font-size: 0.88rem;
+    background: #fff;
+}
+
+.gallery-toolbar select {
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    font-size: 0.86rem;
+    background: #fff;
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.photo-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.empty-state-msg {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    padding: 48px 16px;
+    border: 1px dashed var(--border-color);
+    background: #fff;
+}
+
+.photo-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    padding: 10px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.photo-thumb-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background-color: var(--bg-subtle);
+    cursor: pointer;
+}
+
+.photo-thumb-wrap img,
+.photo-thumb-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.photo-thumb-wrap:hover img,
+.photo-thumb-wrap:hover video {
+    transform: scale(1.03);
+}
+
+.media-fallback-box {
+    width: 100%;
+    height: 100%;
+    min-height: 140px;
+    background-color: #f2f0ea;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    font-size: 0.76rem;
+    gap: 6px;
+}
+
+.post-option-trigger {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border-color);
+    width: 28px;
+    height: 28px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+    z-index: 5;
+}
+
+.photo-card-footer {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.card-author-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--text-main);
+    cursor: pointer;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-author-link:hover {
+    text-decoration: underline;
+}
+
+.card-author-mini-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    padding: 2px 0;
+}
+
+.action-btn.liked {
+    color: var(--heart-color);
+    font-weight: 600;
+}
+
+/* 戻るボタン */
+.back-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: var(--text-main);
+    margin-bottom: 24px;
+    transition: background-color 0.2s;
+}
+
+.back-btn:hover {
+    background-color: var(--bg-subtle);
+}
+
+.profile-nav-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.detail-container {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 36px;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    padding: 28px;
+}
+
+.detail-media img,
+.detail-media video {
+    width: 100%;
+    max-height: 620px;
+    object-fit: contain;
+    background: var(--bg-subtle);
+}
+
+.detail-author-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 18px;
+    cursor: pointer;
+}
+
+.detail-author-box img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.detail-caption {
+    font-size: 1rem;
+    margin-bottom: 16px;
+}
+
+.detail-location {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+}
+
+.exif-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-bottom: 24px;
+}
+
+.exif-table th,
+.exif-table td {
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px 8px;
+    text-align: left;
+}
+
+.exif-table th {
+    width: 34%;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* ===== 3. マッチング（PCは元のまま） ===== */
+.matching-notice-bar {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+.matching-search-box {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.matching-search-box input {
+    width: 340px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    font-size: 0.92rem;
+    background: #fff;
+}
+
+.map-wrapper {
+    margin-bottom: 36px;
+}
+
+.google-map-box {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-subtle);
+    overflow: hidden;
+}
+
+.google-map-box iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.map-area-label {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    z-index: 4;
+}
+
+.map-pins-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.map-pin-chip {
+    background: var(--accent-color);
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.matching-results-header h2 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 18px;
+}
+
+.photographer-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.photographer-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.photographer-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.photographer-card-top img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.photographer-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* ===== 4. DM（PCは左一覧＋右チャットの2列のまま） ===== */
+.dm-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    border: 1px solid var(--border-color);
+    background: #fff;
+    min-height: 440px;
+}
+
+.dm-sidebar {
+    border-right: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+}
+
+.dm-thread-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+.dm-thread-item.active {
+    background: #fff;
+}
+
+.dm-thread-item img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.dm-thread-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.dm-thread-preview {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 175px;
+}
+
+.dm-chat-area {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dm-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.dm-mobile-back-btn {
+    display: none;
+    background: none;
+    border: 1px solid var(--border-color);
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    color: var(--text-main);
+}
+
+.dm-messages {
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.dm-bubble {
+    max-width: 72%;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.dm-bubble.theirs {
+    align-self: flex-start;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.dm-bubble.mine {
+    align-self: flex-end;
+    background: var(--accent-color);
+    color: #fff;
+}
+
+.dm-input-form {
+    display: flex;
+    border-top: 1px solid var(--border-color);
+    padding: 12px;
+    gap: 10px;
+}
+
+.dm-input-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+}
+
+/* ===== 5. プロフィール ＆ 通知パネル（PCは元のまま） ===== */
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 24px;
+}
+
+.profile-avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+    flex-shrink: 0;
+    background-color: var(--bg-subtle);
+}
+
+.profile-name-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.profile-name-row h1 {
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+.profile-handle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.profile-bio {
+    font-size: 0.9rem;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    max-width: 620px;
+}
+
+.profile-location-tag {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 22px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+
+.profile-stats strong {
+    color: var(--text-main);
+}
+
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.notification-panel {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    padding: 20px 24px;
+    margin-bottom: 32px;
+}
+
+.notification-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.notification-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.notification-title-group h2 {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+}
+
+.notif-unread-pill {
+    background-color: var(--accent-color);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 1px 8px;
+    border-radius: 10px;
+}
+
+.notification-header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.notification-item:hover {
+    background-color: var(--bg-subtle);
+}
+
+.notification-item.unread {
+    background-color: #f4f2eb;
+    border-left: 3px solid var(--accent-color);
+}
+
+.notification-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.notification-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.notification-text {
+    font-size: 0.85rem;
+    color: var(--text-main);
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.notification-time {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.notification-thumb {
+    width: 38px;
+    height: 38px;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.notification-empty {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding: 12px 4px;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin-bottom: 28px;
+}
+
+.my-gallery-header h2 {
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    letter-spacing: 0.08em;
+}
+
+/* ===== 6. アカウント（PCは元のまま） ===== */
+.account-settings-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    padding: 28px 32px;
+    margin-bottom: 44px;
+}
+
+.account-block-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+}
+
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.settings-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.lang-toggle-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.lang-choice-btn {
+    background-color: #fff;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.lang-choice-btn.active {
+    background-color: var(--accent-color);
+    color: #fff;
+    border-color: var(--accent-color);
+}
+
+.divider-light {
+    border: none;
+    border-top: 1px solid var(--border-color);
+    margin: 22px 0;
+}
+
+.location-input-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.location-input-row input {
+    flex: 1;
+    min-width: 240px;
+}
+
+.account-liked-section {
+    margin-top: 12px;
+}
+
+/* シェアモーダル */
+.share-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.share-option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.share-channel-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    text-align: left;
+    transition: background-color 0.2s;
+}
+
+.share-channel-btn:hover {
+    background-color: var(--bg-subtle);
+}
+
+.share-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 26px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    border-radius: 2px;
+    background-color: #eceae3;
+    color: var(--text-main);
+    flex-shrink: 0;
+}
+
+.share-line .share-icon {
+    background-color: #e4f3e7;
+    color: #1f7a34;
+}
+
+.share-instagram .share-icon {
+    background-color: #f6e7ee;
+    color: #9b2c64;
+}
+
+.share-email .share-icon {
+    background-color: #e6ecf5;
+    color: #2b4c7e;
+}
+
+/* 全ページ共通フッター */
+.site-footer {
+    border-top: 1px solid var(--border-color);
+    background-color: #faf9f6;
+    padding: 44px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.footer-logo-ja {
+    font-size: 1.35rem;
+    letter-spacing: 0.1em;
+    color: var(--text-main);
+}
+
+.footer-logo-en {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    color: #96948c;
+    line-height: 1.6;
+}
+
+.footer-nav-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-nav-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.footer-nav-row a {
+    text-decoration: none;
+    color: #6f6e68;
+    font-size: 0.84rem;
+}
+
+.footer-nav-row a:hover {
+    color: var(--text-main);
+}
+
+.footer-copy {
+    font-size: 0.72rem;
+    color: #a3a199;
+    line-height: 1.65;
+    text-align: left;
+}
+
+/* モーダル */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    padding: 16px;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal-card {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+}
+
+.modal-small {
+    max-width: 340px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h3 {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.media-preview-box img,
+.media-preview-box video {
+    margin-top: 10px;
+    max-height: 180px;
+    width: 100%;
+    object-fit: cover;
+    border: 1px solid var(--border-color);
+}
+
+.option-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.option-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--bg-main);
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.option-danger {
+    color: #b83b35;
+}
+
+.comment-list {
+    max-height: 240px;
+    overflow-y: auto;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comment-item {
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    background: var(--bg-subtle);
+}
+
+.comment-form {
+    display: flex;
+    gap: 8px;
+}
+
+.comment-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+}
+
+/* トースト通知 */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent-color);
+    color: #fff;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 400;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+/* =====================================================================
+   スマホ画面専用レイアウト（幅 768px 以下のみ適用・PC画面は一切変更しない）
+   ===================================================================== */
+@media (max-width: 768px) {
+    .site-header {
+        padding: 14px 16px;
+    }
+
+    .logo {
+        font-size: 1.15rem;
+        letter-spacing: 0.1em;
+    }
+
+    .logo-sub {
+        font-size: 0.72rem;
+        margin-left: 4px;
+    }
+
+    .register-btn {
+        padding: 5px 11px;
+        font-size: 0.78rem;
+    }
+
+    .main-container {
+        padding: 20px 14px 52px;
+    }
+
+    .section-header {
+        margin-bottom: 24px;
+    }
+
+    .section-header h1 {
+        font-size: 1.25rem;
+    }
+
+    .section-header p {
+        font-size: 0.8rem;
+    }
+
+    /* 1. ホーム：大きな画像をギュッと圧縮し、「日々を味わう3つのこと」は縦並び */
+    .hero-banner {
+        height: 230px;
+        margin-bottom: 34px;
+    }
+
+    .hero-banner-overlay {
+        padding: 0 18px;
+        background: linear-gradient(90deg, rgba(18, 18, 17, 0.8) 0%, rgba(18, 18, 17, 0.45) 100%);
+    }
+
+    .hero-kicker {
+        font-size: 0.62rem;
+        letter-spacing: 0.18em;
+        margin-bottom: 6px;
+    }
+
+    .hero-main-title {
+        font-size: 1.2rem;
+        line-height: 1.4;
+        margin-bottom: 8px;
+    }
+
+    .hero-lead {
+        font-size: 0.78rem;
+        line-height: 1.6;
+    }
+
+    .philosophy-heading {
+        font-size: 1.25rem;
+        margin-bottom: 20px;
+    }
+
+    .philosophy-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .philosophy-card {
+        padding: 18px 16px;
+    }
+
+    .philosophy-num {
+        margin-bottom: 6px;
+    }
+
+    .philosophy-card h3 {
+        font-size: 0.96rem;
+        margin-bottom: 8px;
+    }
+
+    .philosophy-card p {
+        font-size: 0.8rem;
+        line-height: 1.7;
+        padding-bottom: 12px;
+    }
+
+    .home-cta-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* 2. ギャラリー ＆ 5. プロフィール：横最大3列の並列 */
+    .gallery-toolbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .gallery-toolbar input {
+        min-width: 0;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+    }
+
+    .gallery-toolbar select {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+
+    .photo-grid-4 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .photo-card {
+        padding: 5px 5px 7px;
+    }
+
+    .photo-card-footer {
+        margin-top: 6px;
+        gap: 4px;
+    }
+
+    .card-author-link {
+        font-size: 0.7rem;
+        gap: 4px;
+    }
+
+    .card-author-mini-avatar {
+        width: 15px;
+        height: 15px;
+    }
+
+    .card-actions {
+        gap: 6px;
+        justify-content: space-between;
+    }
+
+    .action-btn {
+        font-size: 0.68rem;
+        gap: 2px;
+    }
+
+    .post-option-trigger {
+        width: 22px;
+        height: 22px;
+        font-size: 0.75rem;
+        top: 4px;
+        right: 4px;
+    }
+
+    /* 写真詳細 */
+    .detail-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 16px;
+    }
+
+    /* 3. マッチング：ギュッとコンパクトにし、周辺フォトグラファーも見やすく */
+    .matching-search-box {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .matching-search-box input {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+    }
+
+    .google-map-box {
+        height: 240px;
+    }
+
+    .map-wrapper {
+        margin-bottom: 24px;
+    }
+
+    .photographer-list {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .photographer-card {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    /* 4. DM：トーク一覧とトーク画面が切り替わるInstagram/LINE風 */
+    .dm-layout {
+        grid-template-columns: 1fr;
+        min-height: 420px;
+    }
+
+    .dm-sidebar {
+        border-right: none;
+        min-height: 360px;
+    }
+
+    .dm-chat-area {
+        display: none;
+        min-height: 420px;
+    }
+
+    .dm-layout.mobile-chat-open .dm-sidebar {
+        display: none;
+    }
+
+    .dm-layout.mobile-chat-open .dm-chat-area {
+        display: flex;
+    }
+
+    .dm-mobile-back-btn {
+        display: inline-block;
+    }
+
+    .dm-thread-preview {
+        max-width: calc(100vw - 120px);
+    }
+
+    /* 5. プロフィール上部 ＆ 通知 */
+    .profile-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+    }
+
+    .profile-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .notification-panel {
+        padding: 14px;
+    }
+
+    /* 6. アカウント ＆ 7. お問い合わせ・登録フォーム */
+    .account-settings-card,
+    .signup-form,
+    .contact-form {
+        padding: 18px 16px;
+    }
+
+    .location-input-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+    }
+
+    .location-input-row input {
+        min-width: 0;
+    }
+
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+
+    /* フッター */
+    .site-footer {
+        padding: 28px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .footer-nav-wrap {
+        align-items: flex-start;
+    }
+
+    .footer-nav-row {
+        justify-content: flex-start;
+        gap: 12px 16px;
+    }
+}

@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>日々 | HIBI - 写真好きな人たちの集まる場所</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ヘッダー -->
+    <header class="site-header">
+      <a
+        href="#"
+        class="logo"
+        onclick="
+          navigateTo('home');
+          return false;
+        ">
+        日々 <span class="logo-sub">HIBI</span>
+      </a>
+      <div class="header-right-group">
+        <!-- 未登録・サインアウト時のみ表示される「登録」ボタン -->
+        <button
+          class="register-btn"
+          id="headerRegisterBtn"
+          type="button"
+          data-i18n="header.register">
+          登録
+        </button>
+
+        <!-- ハンバーガーボタン -->
+        <button
+          class="hamburger-btn"
+          id="menuOpenBtn"
+          type="button"
+          aria-label="メニューを開く">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 右側ドロワーメニュー -->
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <nav class="drawer-menu" id="drawerMenu">
+      <div class="drawer-header">
+        <span class="drawer-title">MENU</span>
+        <button
+          class="drawer-close"
+          id="menuCloseBtn"
+          type="button"
+          aria-label="メニューを閉じる">
+          &times;
+        </button>
+      </div>
+      <ul class="drawer-nav-list">
+        <li>
+          <a href="#" class="nav-item" data-page="home" data-i18n="nav.home"
+            >ホーム</a
+          >
+        </li>
+        <li>
+          <a
+            href="#"
+            class="nav-item"
+            data-page="gallery"
+            data-i18n="nav.gallery"
+            >ギャラリー</a
+          >
+        </li>
+        <li>
+          <a
+            href="#"
+            class="nav-item"
+            data-page="matching"
+            data-i18n="nav.matching"
+            >撮影仲間マッチング</a
+          >
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-page="dm"
+            ><span data-i18n="nav.dm">DM</span>
+            <span id="dmBadge" class="nav-badge" style="display: none"
+              >0</span
+            ></a
+          >
+        </li>
+        <li>
+          <a href="#" class="nav-item" data-page="profile"
+            ><span data-i18n="nav.profile">プロフィール</span>
+            <span id="navNotifBadge" class="nav-badge" style="display: none"
+              >0</span
+            ></a
+          >
+        </li>
+        <li>
+          <a
+            href="#"
+            class="nav-item"
+            data-page="account"
+            data-i18n="nav.account"
+            >アカウント</a
+          >
+        </li>
+        <li>
+          <a
+            href="#"
+            class="nav-item"
+            data-page="contact"
+            data-i18n="nav.contact"
+            >お問い合わせ</a
+          >
+        </li>
+        <li id="drawerSignupItem">
+          <a href="#" class="nav-item" data-page="signup" data-i18n="nav.signup"
+            >アカウント登録</a
+          >
+        </li>
+      </ul>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="main-container">
+      <!-- 1. ホーム -->
+      <section id="page-home" class="page-section active">
+        <div class="hero-banner">
+          <img
+            src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1600&q=85"
+            alt="街角でカメラを構える風景"
+            class="hero-banner-img"
+            onerror="handleMediaError(this, 'image')" />
+          <div class="hero-banner-overlay">
+            <div class="hero-banner-inner">
+              <p class="hero-kicker">
+                A QUIET GATHERING FOR PHOTOGRAPHY LOVERS
+              </p>
+              <h1 class="hero-main-title" data-i18n="home.heroTitle">
+                ここは、写真好きな人たちの集まる場所。
+              </h1>
+              <p class="hero-lead" data-i18n="home.heroLead">
+                何気ない午後の光も、旅先の静かな風も。一枚のフィルムに閉じ込めるように、日々の記憶を分かち合う場所「日々
+                / HIBI」。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="philosophy-section">
+          <p class="philosophy-sub">PHILOSOPHY</p>
+          <h2 class="philosophy-heading" data-i18n="home.philHeading">
+            日々を味わう、三つのこと
+          </h2>
+
+          <div class="philosophy-grid">
+            <article class="philosophy-card">
+              <span class="philosophy-num">01</span>
+              <h3 data-i18n="home.card1Title">
+                日常の光を、フィルムのように残す
+              </h3>
+              <p data-i18n="home.card1Body">
+                派手な加工や数字の競争ではなく、シャッターを切った瞬間の空気感や温度をそのまま大切に保管できる静かなギャラリーです。写真も動画も、あなたのペースで綴れます。
+              </p>
+              <span class="philosophy-tag">STILLNESS &amp; LIGHT</span>
+            </article>
+
+            <article class="philosophy-card">
+              <span class="philosophy-num">02</span>
+              <h3 data-i18n="home.card2Title">
+                機材や設定のこだわりを分かち合う
+              </h3>
+              <p data-i18n="home.card2Body">
+                「どのカメラで、どんな焦点距離とF値、ISO感度で撮ったのか」。一枚の写真の背景にある撮影データやその時の状況を記録し、写真好き同士で学び合えます。
+              </p>
+              <span class="philosophy-tag">CAMERA &amp; EXIF ARCHIVE</span>
+            </article>
+
+            <article class="philosophy-card">
+              <span class="philosophy-num">03</span>
+              <h3 data-i18n="home.card3Title">
+                同じ街でシャッターを切る仲間と出会う
+              </h3>
+              <p data-i18n="home.card3Body">
+                住んでいる地域から、近くのフォトグラファーやカメラ好きを地図上で見つけることができます。週末のフォトウォークや撮影スポットの情報交換をはじめましょう。
+              </p>
+              <span class="philosophy-tag">LOCAL PHOTOWALK</span>
+            </article>
+          </div>
+
+          <div class="home-cta-group">
+            <button
+              class="btn-solid-dark"
+              type="button"
+              onclick="guardedNavigate('gallery')"
+              data-i18n="home.ctaGallery">
+              みんなのギャラリーを見る
+            </button>
+            <button
+              class="btn-light-border"
+              type="button"
+              onclick="guardedNavigate('matching')"
+              data-i18n="home.ctaMatching">
+              近くの撮影仲間を探す
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- アカウント作成ページ（ブラウザ AutoFill 対応・重複禁止） -->
+      <section id="page-signup" class="page-section">
+        <button
+          class="back-btn"
+          type="button"
+          onclick="goBackPage()"
+          data-i18n="common.back">
+          &larr; 前のページへ戻る
+        </button>
+        <div class="section-header">
+          <h1>SIGN UP</h1>
+          <p id="signupSubtitle" data-i18n="signup.subtitle">
+            ギャラリー・マッチング・DMを見るにはアカウント登録が必要です
+          </p>
+        </div>
+
+        <form
+          class="signup-form"
+          id="signupForm"
+          action="#signup"
+          method="post"
+          autocomplete="on">
+          <div class="form-group">
+            <label for="signupName" data-i18n="signup.nameLabel"
+              >プロフィール名</label
+            >
+            <input
+              type="text"
+              id="signupName"
+              name="name"
+              autocomplete="name"
+              required
+              placeholder="例：ハルト"
+              data-i18n-placeholder="signup.namePh" />
+          </div>
+          <div class="form-group">
+            <label for="signupEmail" data-i18n="signup.emailLabel"
+              >メールアドレス</label
+            >
+            <input
+              type="email"
+              id="signupEmail"
+              name="email"
+              autocomplete="email"
+              required
+              placeholder="example@hibi-photo.jp"
+              data-i18n-placeholder="signup.emailPh" />
+          </div>
+          <div class="form-group">
+            <label for="signupPassword" data-i18n="signup.pwLabel"
+              >パスワード</label
+            >
+            <input
+              type="password"
+              id="signupPassword"
+              name="password"
+              autocomplete="new-password"
+              required
+              placeholder="大文字・小文字・記号を含む8文字以上"
+              data-i18n-placeholder="signup.pwPh" />
+            <p class="password-rule" data-i18n="signup.pwRule">
+              ※
+              大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&amp;*
+              など）をすべて含めてください。既に登録済みの名前・メール・パスワードは使用できません。
+            </p>
+          </div>
+          <p class="form-error" id="signupError"></p>
+          <button
+            type="submit"
+            id="signupSubmitBtn"
+            class="btn-solid-dark full-width"
+            data-i18n="signup.submit">
+            アカウントを作成する
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. ギャラリー（絞り込み・並び替え付き） -->
+      <section id="page-gallery" class="page-section">
+        <button
+          class="back-btn"
+          type="button"
+          onclick="goBackPage()"
+          data-i18n="common.back">
+          &larr; 前のページへ戻る
+        </button>
+        <div class="section-header">
+          <h1>GALLERY</h1>
+          <p data-i18n="gallery.subtitle">
+            みんなの「日々」の記録 — 写真をタップすると撮影データが見られます
+          </p>
+        </div>
+
+        <div class="gallery-toolbar">
+          <input
+            type="text"
+            id="gallerySearchInput"
+            placeholder="カメラ名・場所・キーワードで検索..."
+            data-i18n-placeholder="gallery.searchPh" />
+          <select id="gallerySortSelect" aria-label="並び替え">
+            <option value="newest" data-i18n="gallery.sortNewest">
+              新着順
+            </option>
+            <option value="popular" data-i18n="gallery.sortPopular">
+              いいねが多い順
+            </option>
+            <option value="mine" data-i18n="gallery.sortMine">
+              自分の投稿のみ
+            </option>
+          </select>
+        </div>
+
+        <div class="photo-grid-4" id="galleryGrid"></div>
+        <p
+          class="empty-state-msg"
+          id="galleryEmptyMsg"
+          style="display: none"
+          data-i18n="gallery.empty">
+          まだ投稿がありません。プロフィールから最初の1枚を投稿してみましょう。
+        </p>
+      </section>
+
+      <!-- 2-2. 写真詳細ページ -->
+      <section id="page-detail" class="page-section">
+        <button
+          class="back-btn"
+          type="button"
+          onclick="goBackPage()"
+          data-i18n="common.back">
+          &larr; 前のページへ戻る
+        </button>
+        <div class="detail-container" id="detailContainer"></div>
+      </section>
+
+      <!-- 3. 撮影仲間マッチング（Googleマップ世界地図連携） -->
+      <section id="page-matching" class="page-section">
+        <button
+          class="back-btn"
+          type="button"
+          onclick="goBackPage()"
+          data-i18n="common.back">
+          &larr; 前のページへ戻る
+        </button>
+        <div class="section-header">
+          <h1>MATCHING</h1>
+          <p data-i18n="matching.subtitle">
+            お住まいの地域を入力して、近くの撮影仲間を探しましょう
+          </p>
+        </div>
+
+        <div class="matching-notice-bar" id="matchingMyLocationBanner"></div>
+
+        <div class="matching-search-box">
+          <input
+            type="text"
+            id="areaInput"
+            placeholder="例：東京、渋谷、京都、大阪、Toronto..."
+            data-i18n-placeholder="matching.areaPh" />
+          <button
+            class="btn-solid-dark"
+            id="searchAreaBtn"
+            type="button"
+            data-i18n="matching.searchBtn">
+            探す
+          </button>
+        </div>
+
+        <div class="map-wrapper">
+          <div class="google-map-box">
+            <div class="map-area-label" id="mapAreaLabel"></div>
+            <iframe
+              id="googleMapFrame"
+              title="World Map - Google Maps"
+              src="https://maps.google.com/maps?q=World&t=&z=2&ie=UTF8&iwloc=&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+          <div class="map-pins-bar" id="mapPinsContainer"></div>
+        </div>
+
+        <div class="matching-results-header">
+          <h2 id="matchingResultTitle"></h2>
+        </div>
+        <div class="photographer-list" id="photographerList"></div>
+      </section>
+
+      <!-- 4. DM（ダイレクトメッセージ：画面移動しても入力中の文字は消えない・スマホは一覧⇄トーク切替） -->
+      <section id="page-dm" class="page-section">
+        <button
+          class="back-btn"
+          type="button"
+          onclick="goBackPage()"
+          data-i18n="common.back">
+          &larr; 前のページへ戻る
+        </button>
+        <div class="section-header">
+          <h1>DIRECT MESSAGE</h1>
+          <p data-i18n="dm.subtitle">撮影仲間との個人メッセージ</p>
+        </div>
+
+        <div class="dm-layout" id="dmLayout">
+          <div class="dm-sidebar" id="dmThreadList"></div>
+          <div class="dm-chat-area">
+            <div class="dm-chat-header">
+              <button
+                type="button"
+                class="dm-mobile-back-btn"
+                id="dmMobileBackBtn"
+                data-i18n="dm.backToList">
+                &larr; 一覧
+              </button>
+              <span id="dmChatHeader"></span>
+            </div>
+            <div class="dm-messages" id="dmMessagesBox"></div>
+            <form class="dm-input-form" id="dmForm">
+              <input
+                type="text"
+                id="dmInput"
+                placeholder="メッセージを入力..."
+                data-i18n-placeholder="dm.inputPh"
+                autocomplete="off" />
+              <button
+                type="submit"
+                class="btn-solid-dark"
+                data-i18n="dm.sendBtn">
+                送信
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. プロフィール（通知ボックス：フォロー＆投稿へのいいね通知付き） -->
+      <section id="page-profile" class="page-section">
+        <div class="profile-nav-bar">
+          <button
+            class="back-btn"
+            type="button"
+            onclick="goBackPage()"
+            data-i18n="common.back">
+            &larr; 前のページへ戻る
+          </button>
+          <button
+            class="back-btn"
+            id="otherUserBackBtn"
+            type="button"
+            style="display: none"
+            onclick="viewMyProfile()"
+            data-i18n="profile.toMyProfile">
+            自分のプロフィールへ
+          </button>
+        </div>
+
+        <div class="profile-top">
+          <img
+            src=""
+            alt="プロフィールアイコン"
+            class="profile-avatar"
+            id="profileAvatar" />
+          <div class="profile-info">
+            <div class="profile-name-row">
+              <h1 id="profileName"></h1>
+              <span class="profile-handle" id="profileHandle"></span>
+            </div>
+            <p class="profile-bio" id="profileBio"></p>
+            <p class="profile-location-tag" id="profileLocationTag"></p>
+            <div class="profile-stats">
+              <span
+                ><span data-i18n="profile.posts">投稿</span>
+                <strong id="profilePostCount">0</strong></span
+              >
+              <span
+                ><span data-i18n="profile.followers">フォロワー</span>
+                <strong id="profileFollowerCount">0</strong></span
+              >
+              <span
+                ><span data-i18n="profile.following">フォロー中</span>
+                <strong id="profileFollowingCount">0</strong></span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-actions" id="myProfileActions">
+          <button
+            class="btn-light-border"
+            id="openEditProfileBtn"
+            type="button"
+            data-i18n="profile.editBtn">
+            プロフィール設定
+          </button>
+          <button
+            class="btn-solid-dark"
+            id="openNewPostBtn"
+            type="button"
+            data-i18n="profile.postBtn">
+            投稿する
+          </button>
+        </div>
+
+        <div
+          class="profile-actions"
+          id="otherProfileActions"
+          style="display: none">
+          <button class="btn-light-border" id="followUserBtn" type="button">
+            フォローする
+          </button>
+          <button
+            class="btn-solid-dark"
+            id="messageUserBtn"
+            type="button"
+            data-i18n="profile.msgBtn">
+            メッセージを送る
+          </button>
+        </div>
+
+        <!-- 自分のプロフィール専用：通知エリア（フォロー・いいね通知） -->
+        <div class="notification-panel" id="profileNotificationPanel">
+          <div class="notification-panel-header">
+            <div class="notification-title-group">
+              <h2 data-i18n="notif.title">通知</h2>
+              <span
+                class="notif-unread-pill"
+                id="notifUnreadCountBadge"
+                style="display: none"
+                >0</span
+              >
+            </div>
+            <div class="notification-header-actions">
+              <button
+                type="button"
+                class="btn-text-subtle"
+                id="simulateNotifBtn"
+                data-i18n="notif.testBtn">
+                テスト通知を受信
+              </button>
+              <button
+                type="button"
+                class="btn-text-subtle"
+                id="markAllReadBtn"
+                data-i18n="notif.markAllRead">
+                すべて既読にする
+              </button>
+            </div>
+          </div>
+          <div class="notification-list" id="notificationList"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="my-gallery-header">
+          <h2 id="profileGalleryTitle">マイフォトギャラリー</h2>
+        </div>
+        <div class="photo-grid-4" id="profilePhotoGrid"></div>
+        <p
+          class="empty-state-msg"
+          id="profileEmptyMsg"
+          style="display: none"
+          data-i18n="profile.empty">
+          まだ投稿がありません。「投稿する」ボタンから写真や動画を追加してください。
+        </p>
+      </section>
+
+      <!-- 6. アカウント（設定：住んでいる場所・言語切替・サインアウト ＆ いいねした投稿一覧） -->
+      <section id="page-account" class="page-section">
+        <button
+          class="back-btn"
+          type="button"
+          onclick="goBackPage()"
+          data-i18n="common.back">
+          &larr; 前のページへ戻る
+        </button>
+        <div class="section-header">
+          <h1>ACCOUNT</h1>
+          <p data-i18n="account.subtitle">
+            アカウント設定（居住地・言語）といいねした投稿の管理
+          </p>
+        </div>
+
+        <div class="account-settings-card">
+          <h2 class="account-block-title" data-i18n="account.settingsTitle">
+            設定
+          </h2>
+
+          <!-- 言語切り替え -->
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="account.langTitle">表示言語 / Language</strong>
+              <p class="settings-desc" data-i18n="account.langDesc">
+                サイト全体の表示言語を日本語と英語で切り替えます
+              </p>
+            </div>
+            <div class="lang-toggle-group">
+              <button
+                type="button"
+                class="lang-choice-btn active"
+                data-lang="ja">
+                日本語
+              </button>
+              <button type="button" class="lang-choice-btn" data-lang="en">
+                English
+              </button>
+            </div>
+          </div>
+
+          <hr class="divider-light" />
+
+          <!-- 住んでいる場所の設定 -->
+          <form id="accountLocationForm" class="settings-location-form">
+            <div class="form-group" style="margin-bottom: 0">
+              <label
+                for="accountLocationInput"
+                data-i18n="account.locationLabel"
+                >住んでいる場所（撮影仲間マッチングに必須）</label
+              >
+              <p
+                class="settings-desc"
+                style="margin-bottom: 8px"
+                data-i18n="account.locationDesc">
+                マッチング機能を利用するには、お住まいの地域・都市名を設定してください。
+              </p>
+              <div class="location-input-row">
+                <input
+                  type="text"
+                  id="accountLocationInput"
+                  placeholder="例：東京、渋谷、京都、大阪、Toronto..."
+                  data-i18n-placeholder="account.locationPh" />
+                <button
+                  type="submit"
+                  id="saveLocationBtn"
+                  class="btn-solid-dark"
+                  data-i18n="account.saveLocationBtn">
+                  場所を保存する
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <hr class="divider-light" />
+
+          <!-- アカウント状態操作（サインアウト・データリセット） -->
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="account.sessionTitle">アカウント管理</strong>
+              <p class="settings-desc" id="accountStatusText"></p>
+            </div>
+            <div class="lang-toggle-group">
+              <button
+                type="button"
+                id="signOutBtn"
+                class="btn-light-border"
+                style="display: none"
+                data-i18n="account.signOutBtn">
+                サインアウト
+              </button>
+              <button
+                type="button"
+                id="resetAllDataBtn"
+                class="btn-light-border btn-danger-outline"
+                data-i18n="account.resetBtn">
+                保存データを初期化
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 今までいいねした投稿一覧 -->
+        <div class="account-liked-section">
+          <h2 class="account-block-title" data-i18n="account.likedTitle">
+            今までいいねした投稿
+          </h2>
+          <div class="photo-grid-4" id="accountLikedGrid"></div>
+          <p
+            class="empty-state-msg"
+            id="accountLikedEmptyMsg"
+            style="display: none"
+            data-i18n="account.likedEmpty">
+            まだいいねした投稿はありません。
+          </p>
+        </div>
+      </section>
+
+      <!-- 7. お問い合わせ -->
+      <section id="page-contact" class="page-section">
+        <button
+          class="back-btn"
+          type="button"
+          onclick="goBackPage()"
+          data-i18n="common.back">
+          &larr; 前のページへ戻る
+        </button>
+        <div class="section-header">
+          <h1>CONTACT</h1>
+          <p data-i18n="contact.subtitle">
+            「日々 / HIBI」へのご質問・ご要望はこちら
+          </p>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <div class="form-group">
+            <label for="contactName" data-i18n="contact.nameLabel"
+              >お名前</label
+            >
+            <input
+              type="text"
+              id="contactName"
+              name="name"
+              autocomplete="name"
+              required
+              placeholder="山田 太郎"
+              data-i18n-placeholder="contact.namePh" />
+          </div>
+          <div class="form-group">
+            <label for="contactEmail" data-i18n="contact.emailLabel"
+              >メールアドレス</label
+            >
+            <input
+              type="email"
+              id="contactEmail"
+              name="email"
+              autocomplete="email"
+              required
+              placeholder="example@hibi-photo.jp"
+              data-i18n-placeholder="contact.emailPh" />
+          </div>
+          <div class="form-group">
+            <label for="contactMessage" data-i18n="contact.msgLabel"
+              >お問い合わせ内容</label
+            >
+            <textarea
+              id="contactMessage"
+              rows="5"
+              required
+              placeholder="ご自由にご記入ください"
+              data-i18n-placeholder="contact.msgPh"></textarea>
+          </div>
+          <button
+            type="submit"
+            id="contactSubmitBtn"
+            class="btn-solid-dark"
+            data-i18n="contact.submit">
+            送信する
+          </button>
+          <p class="form-feedback" id="contactFeedback"></p>
+        </form>
+      </section>
+    </main>
+
+    <!-- 全ページ共通フッターバー -->
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="footer-logo-ja">日々</span>
+        <span class="footer-logo-en">HIBI PHOTOGRAPHY<br />COMMUNITY</span>
+      </div>
+
+      <div class="footer-nav-wrap">
+        <div class="footer-nav-row">
+          <a
+            href="#"
+            onclick="
+              navigateTo('home');
+              return false;
+            "
+            data-i18n="nav.home"
+            >ホーム</a
+          >
+          <a
+            href="#"
+            onclick="
+              guardedNavigate('gallery');
+              return false;
+            "
+            data-i18n="nav.gallery"
+            >ギャラリー</a
+          >
+          <a
+            href="#"
+            onclick="
+              guardedNavigate('matching');
+              return false;
+            "
+            data-i18n="nav.matching"
+            >撮影仲間マッチング</a
+          >
+          <a
+            href="#"
+            onclick="
+              openMyProfilePage();
+              return false;
+            "
+            data-i18n="nav.profile"
+            >プロフィール</a
+          >
+          <a
+            href="#"
+            onclick="
+              guardedNavigate('dm');
+              return false;
+            "
+            data-i18n="nav.dm"
+            >DM</a
+          >
+          <a
+            href="#"
+            onclick="
+              navigateTo('account');
+              return false;
+            "
+            data-i18n="nav.account"
+            >アカウント</a
+          >
+        </div>
+        <div class="footer-nav-row footer-nav-sub">
+          <a
+            href="#"
+            onclick="
+              navigateTo('contact');
+              return false;
+            "
+            data-i18n="nav.contact"
+            >お問い合わせ</a
+          >
+        </div>
+      </div>
+
+      <div class="footer-copy">&copy; 2026 HIBI. All Rights<br />Reserved.</div>
+    </footer>
+
+    <!-- ポップアップ1：プロフィール設定モーダル -->
+    <div class="modal-backdrop" id="editProfileModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 data-i18n="modal.editProfileTitle">プロフィール設定</h3>
+          <button
+            class="modal-close"
+            type="button"
+            onclick="closeModal('editProfileModal')">
+            &times;
+          </button>
+        </div>
+        <form id="editProfileForm" autocomplete="on">
+          <div class="form-group">
+            <label for="editAvatarInput" data-i18n="modal.avatarLabel"
+              >アイコン画像を変更（現像済みの写真であれば全形式対応）</label
+            >
+            <input
+              type="file"
+              id="editAvatarInput"
+              accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif" />
+            <div id="avatarPreviewBox" class="media-preview-box"></div>
+          </div>
+          <div class="form-group">
+            <label for="editNameInput" data-i18n="modal.nameLabel">名前</label>
+            <input
+              type="text"
+              id="editNameInput"
+              name="name"
+              autocomplete="name"
+              required />
+          </div>
+          <div class="form-group">
+            <label for="editHandleInput" data-i18n="modal.handleLabel"
+              >ユーザーネーム（@ID）</label
+            >
+            <input
+              type="text"
+              id="editHandleInput"
+              name="username"
+              autocomplete="username"
+              placeholder="@haruto_film"
+              data-i18n-placeholder="modal.handlePh"
+              required />
+          </div>
+          <div class="form-group">
+            <label for="editBioInput" data-i18n="modal.bioLabel"
+              >自己紹介文</label
+            >
+            <textarea id="editBioInput" rows="3"></textarea>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn-light-border"
+              onclick="closeModal('editProfileModal')"
+              data-i18n="common.cancel">
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              id="saveProfileBtn"
+              class="btn-solid-dark"
+              data-i18n="modal.saveProfile">
+              設定する
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ポップアップ2：新規投稿・編集モーダル -->
+    <div class="modal-backdrop" id="postModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="postModalTitle" data-i18n="modal.newPostTitle">
+            新しい日々を投稿する
+          </h3>
+          <button
+            class="modal-close"
+            type="button"
+            onclick="closeModal('postModal')">
+            &times;
+          </button>
+        </div>
+        <form id="postForm">
+          <input type="hidden" id="editPostId" value="" />
+          <div class="form-group" id="fileSelectGroup">
+            <label for="postMediaInput" data-i18n="modal.mediaLabel"
+              >カメラフォルダから現像済みの写真・動画を選択</label
+            >
+            <input
+              type="file"
+              id="postMediaInput"
+              accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif,.mp4,.mov,.webm,.m4v" />
+            <div id="mediaPreviewBox" class="media-preview-box"></div>
+          </div>
+          <div class="form-group">
+            <label for="postCaptionInput" data-i18n="modal.captionLabel"
+              >写真の説明文</label
+            >
+            <textarea
+              id="postCaptionInput"
+              rows="2"
+              placeholder="どんな瞬間の写真ですか？"
+              data-i18n-placeholder="modal.captionPh"
+              required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="postLocationInput" data-i18n="modal.locationLabel"
+              >どこで撮ったか（撮影場所）</label
+            >
+            <input
+              type="text"
+              id="postLocationInput"
+              placeholder="例：東京都世田谷区の路地裏"
+              data-i18n-placeholder="modal.locationPh" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="postCameraInput" data-i18n="modal.cameraLabel"
+                >使用カメラ</label
+              >
+              <input
+                type="text"
+                id="postCameraInput"
+                placeholder="例：Nikon FM2 / Z5II"
+                data-i18n-placeholder="modal.cameraPh" />
+            </div>
+            <div class="form-group">
+              <label for="postFocalInput" data-i18n="modal.focalLabel"
+                >焦点距離</label
+              >
+              <input
+                type="text"
+                id="postFocalInput"
+                placeholder="例：50mm"
+                data-i18n-placeholder="modal.focalPh" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="postApertureInput" data-i18n="modal.apertureLabel"
+                >F値</label
+              >
+              <input
+                type="text"
+                id="postApertureInput"
+                placeholder="例：f/2.0"
+                data-i18n-placeholder="modal.aperturePh" />
+            </div>
+            <div class="form-group">
+              <label for="postIsoInput" data-i18n="modal.isoLabel"
+                >ISO感度</label
+              >
+              <input
+                type="text"
+                id="postIsoInput"
+                placeholder="例：ISO 400"
+                data-i18n-placeholder="modal.isoPh" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="postSituationInput" data-i18n="modal.situationLabel"
+              >撮影状況・メモ</label
+            >
+            <input
+              type="text"
+              id="postSituationInput"
+              placeholder="例：夕方17時頃、西日が差し込むタイミング"
+              data-i18n-placeholder="modal.situationPh" />
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn-light-border"
+              onclick="closeModal('postModal')"
+              data-i18n="common.cancel">
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              class="btn-solid-dark"
+              id="postSubmitBtn"
+              data-i18n="modal.submitPost">
+              投稿する
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ポップアップ3：投稿の「※」メニュー（編集・削除） -->
+    <div class="modal-backdrop" id="postOptionModal">
+      <div class="modal-card modal-small">
+        <div class="modal-header">
+          <h3 data-i18n="modal.postMenuTitle">投稿メニュー</h3>
+          <button
+            class="modal-close"
+            type="button"
+            onclick="closeModal('postOptionModal')">
+            &times;
+          </button>
+        </div>
+        <div class="option-list">
+          <button
+            class="option-btn"
+            id="triggerEditPostBtn"
+            type="button"
+            data-i18n="modal.editPost">
+            編集する
+          </button>
+          <button
+            class="option-btn option-danger"
+            id="triggerDeletePostBtn"
+            type="button"
+            data-i18n="modal.deletePost">
+            投稿を削除する
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ポップアップ4：コメントモーダル -->
+    <div class="modal-backdrop" id="commentModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 data-i18n="modal.commentTitle">コメント</h3>
+          <button
+            class="modal-close"
+            type="button"
+            onclick="closeModal('commentModal')">
+            &times;
+          </button>
+        </div>
+        <div class="comment-list" id="commentList"></div>
+        <form id="commentForm" class="comment-form">
+          <input
+            type="text"
+            id="commentInput"
+            placeholder="コメントを入力..."
+            data-i18n-placeholder="modal.commentPh"
+            required />
+          <button type="submit" class="btn-solid-dark" data-i18n="dm.sendBtn">
+            送信
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ポップアップ5：シェア先選択モーダル（LINE / Instagram / メール / リンクコピー） -->
+    <div class="modal-backdrop" id="shareModal">
+      <div class="modal-card modal-small">
+        <div class="modal-header">
+          <h3 data-i18n="modal.shareTitle">投稿をシェアする</h3>
+          <button
+            class="modal-close"
+            type="button"
+            onclick="closeModal('shareModal')">
+            &times;
+          </button>
+        </div>
+        <p class="share-desc" data-i18n="modal.shareDesc">
+          送る方法・アプリを選択してください
+        </p>
+        <div class="share-option-list">
+          <button
+            type="button"
+            class="share-channel-btn share-line"
+            onclick="executeShareChannel('line')">
+            <span class="share-icon">LINE</span>
+            <span data-i18n="share.line">LINEで送る</span>
+          </button>
+          <button
+            type="button"
+            class="share-channel-btn share-instagram"
+            onclick="executeShareChannel('instagram')">
+            <span class="share-icon">IG</span>
+            <span data-i18n="share.instagram">Instagramでシェア</span>
+          </button>
+          <button
+            type="button"
+            class="share-channel-btn share-email"
+            onclick="executeShareChannel('email')">
+            <span class="share-icon">MAIL</span>
+            <span data-i18n="share.email">メールで送る</span>
+          </button>
+          <button
+            type="button"
+            class="share-channel-btn share-copy"
+            onclick="executeShareChannel('copy')">
+            <span class="share-icon">URL</span>
+            <span data-i18n="share.copy">リンクをコピーする</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

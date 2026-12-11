@@ -1,0 +1,1850 @@
+// ===== 多言語辞書（日本語 / English） =====
+let currentLang = "ja";
+
+const I18N = {
+  ja: {
+    "header.register": "登録",
+    "nav.home": "ホーム",
+    "nav.gallery": "ギャラリー",
+    "nav.matching": "撮影仲間マッチング",
+    "nav.dm": "DM",
+    "nav.profile": "プロフィール",
+    "nav.account": "アカウント",
+    "nav.contact": "お問い合わせ",
+    "nav.signup": "アカウント登録",
+    "common.back": "← 前のページへ戻る",
+    "common.cancel": "キャンセル",
+    "home.heroTitle": "ここは、写真好きな人たちの集まる場所。",
+    "home.heroLead": "何気ない午後の光も、旅先の静かな風も。一枚のフィルムに閉じ込めるように、日々の記憶を分かち合う場所「日々 / HIBI」。",
+    "home.philHeading": "日々を味わう、三つのこと",
+    "home.card1Title": "日常の光を、フィルムのように残す",
+    "home.card1Body": "派手な加工や数字の競争ではなく、シャッターを切った瞬間の空気感や温度をそのまま大切に保管できる静かなギャラリーです。写真も動画も、あなたのペースで綴れます。",
+    "home.card2Title": "機材や設定のこだわりを分かち合う",
+    "home.card2Body": "「どのカメラで、どんな焦点距離とF値、ISO感度で撮ったのか」。一枚の写真の背景にある撮影データやその時の状況を記録し、写真好き同士で学び合えます。",
+    "home.card3Title": "同じ街でシャッターを切る仲間と出会う",
+    "home.card3Body": "住んでいる地域から、近くのフォトグラファーやカメラ好きを地図上で見つけることができます。週末のフォトウォークや撮影スポットの情報交換をはじめましょう。",
+    "home.ctaGallery": "みんなのギャラリーを見る",
+    "home.ctaMatching": "近くの撮影仲間を探す",
+    "signup.subtitle": "ギャラリー・マッチング・DMを見るにはアカウント登録が必要です",
+    "signup.nameLabel": "プロフィール名",
+    "signup.namePh": "例：ハルト",
+    "signup.emailLabel": "メールアドレス",
+    "signup.emailPh": "example@hibi-photo.jp",
+    "signup.pwLabel": "パスワード",
+    "signup.pwPh": "大文字・小文字・記号を含む8文字以上",
+    "signup.pwRule": "※ 大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&* など）をすべて含めてください。既に登録済みの名前・メール・パスワードは使用できません。",
+    "signup.submit": "アカウントを作成する",
+    "signup.errEmpty": "プロフィール名、メールアドレス、パスワードをすべて入力してください。",
+    "signup.errPw": "パスワードには大文字アルファベット・小文字アルファベット・記号をすべて含めてください。",
+    "signup.errDupName": "このプロフィール名はすでに使われています。別の名前を入力してください。",
+    "signup.errDupEmail": "このメールアドレスはすでに登録されています。",
+    "signup.errDupPw": "このパスワードはすでに他のアカウントで使用されています。別のパスワードを設定してください。",
+    "gallery.subtitle": "みんなの「日々」の記録 — 写真をタップすると撮影データが見られます",
+    "gallery.searchPh": "カメラ名・場所・キーワードで検索...",
+    "gallery.sortNewest": "新着順",
+    "gallery.sortPopular": "いいねが多い順",
+    "gallery.sortMine": "自分の投稿のみ",
+    "gallery.empty": "表示できる投稿がありません。プロフィールから最初の1枚を投稿してみましょう。",
+    "matching.subtitle": "お住まいの地域を入力して、近くの撮影仲間を探しましょう",
+    "matching.areaPh": "例：東京、渋谷、京都、大阪、Toronto...",
+    "matching.searchBtn": "探す",
+    "matching.mapWorld": "世界地図（Google Maps）— 地域を検索すると周辺へ移動します",
+    "matching.titleDefault": "周辺のフォトグラファー",
+    "matching.emptyPrompt": "地域名を入力して「探す」ボタンを押してください。",
+    "dm.subtitle": "撮影仲間との個人メッセージ",
+    "dm.backToList": "← 一覧",
+    "dm.inputPh": "メッセージを入力...",
+    "dm.sendBtn": "送信",
+    "dm.emptyThreads": "メッセージ履歴はありません。",
+    "dm.selectPrompt": "メッセージ相手を選択してください",
+    "profile.toMyProfile": "自分のプロフィールへ",
+    "profile.posts": "投稿",
+    "profile.followers": "フォロワー",
+    "profile.following": "フォロー中",
+    "profile.editBtn": "プロフィール設定",
+    "profile.postBtn": "投稿する",
+    "profile.msgBtn": "メッセージを送る",
+    "profile.follow": "フォローする",
+    "profile.followingState": "フォロー中",
+    "profile.myGallery": "マイフォトギャラリー",
+    "profile.empty": "まだ投稿がありません。「投稿する」ボタンから写真や動画を追加してください。",
+    "notif.title": "通知",
+    "notif.testBtn": "テスト通知を受信",
+    "notif.markAllRead": "すべて既読にする",
+    "notif.empty": "新しい通知はありません（フォローや投稿へのいいねが届くとここに表示されます）。",
+    "notif.followedYou": "さんがあなたをフォローしました",
+    "notif.likedYourPost": "さんがあなたの投稿にいいねしました",
+    "account.subtitle": "アカウント設定（居住地・言語）といいねした投稿の管理",
+    "account.settingsTitle": "設定",
+    "account.langTitle": "表示言語 / Language",
+    "account.langDesc": "サイト全体の表示言語を日本語と英語で切り替えます",
+    "account.locationLabel": "住んでいる場所（撮影仲間マッチングに必須）",
+    "account.locationDesc": "マッチング機能を利用するには、お住まいの地域・都市名を設定してください。",
+    "account.locationPh": "例：東京、渋谷、京都、大阪、Toronto...",
+    "account.saveLocationBtn": "場所を保存する",
+    "account.sessionTitle": "アカウント管理",
+    "account.signOutBtn": "サインアウト",
+    "account.resetBtn": "保存データを初期化",
+    "account.statusRegistered": "登録済みアカウント：",
+    "account.statusGuest": "未登録（ゲスト状態）",
+    "account.likedTitle": "今までいいねした投稿",
+    "account.likedEmpty": "まだいいねした投稿はありません。",
+    "contact.subtitle": "「日々 / HIBI」へのご質問・ご要望はこちら",
+    "contact.nameLabel": "お名前",
+    "contact.namePh": "山田 太郎",
+    "contact.emailLabel": "メールアドレス",
+    "contact.emailPh": "example@hibi-photo.jp",
+    "contact.msgLabel": "お問い合わせ内容",
+    "contact.msgPh": "ご自由にご記入ください",
+    "contact.submit": "送信する",
+    "contact.sent": "お問い合わせを受け付けました。ご連絡ありがとうございます。",
+    "modal.editProfileTitle": "プロフィール設定",
+    "modal.avatarLabel": "アイコン画像を変更（現像済みの写真であれば全形式対応）",
+    "modal.nameLabel": "名前",
+    "modal.handleLabel": "ユーザーネーム（@ID）",
+    "modal.handlePh": "例：@haruto_film",
+    "modal.bioLabel": "自己紹介文",
+    "modal.saveProfile": "設定する",
+    "modal.newPostTitle": "新しい日々を投稿する",
+    "modal.editPostTitle": "投稿を編集する",
+    "modal.mediaLabel": "カメラフォルダから現像済みの写真・動画を選択",
+    "modal.captionLabel": "写真の説明文",
+    "modal.captionPh": "どんな瞬間の写真ですか？",
+    "modal.locationLabel": "どこで撮ったか（撮影場所）",
+    "modal.locationPh": "例：東京都世田谷区の路地裏",
+    "modal.cameraLabel": "使用カメラ",
+    "modal.cameraPh": "例：Nikon FM2 / Z5II",
+    "modal.focalLabel": "焦点距離",
+    "modal.focalPh": "例：50mm",
+    "modal.apertureLabel": "F値",
+    "modal.aperturePh": "例：f/2.0",
+    "modal.isoLabel": "ISO感度",
+    "modal.isoPh": "例：ISO 400",
+    "modal.situationLabel": "撮影状況・メモ",
+    "modal.situationPh": "例：夕方17時頃、西日が差し込むタイミング",
+    "modal.submitPost": "投稿する",
+    "modal.savePost": "保存する",
+    "modal.postMenuTitle": "投稿メニュー",
+    "modal.editPost": "編集する",
+    "modal.deletePost": "投稿を削除する",
+    "modal.commentTitle": "コメント",
+    "modal.commentPh": "コメントを入力...",
+    "modal.shareTitle": "投稿をシェアする",
+    "modal.shareDesc": "送る方法・アプリを選択してください",
+    "share.line": "LINEで送る",
+    "share.instagram": "Instagramでシェア",
+    "share.email": "メールで送る",
+    "share.copy": "リンクをコピーする",
+    "detail.tapProfile": "（タップでプロフィールへ）",
+    "detail.location": "撮影場所",
+    "detail.unset": "未設定",
+    "detail.camera": "使用カメラ",
+    "detail.focal": "焦点距離",
+    "detail.aperture": "F値",
+    "detail.iso": "ISO感度",
+    "detail.situation": "撮影状況",
+    "detail.like": "いいね",
+    "detail.liked": "いいね済み",
+    "detail.comment": "コメント",
+    "detail.share": "シェア",
+    "toast.needSignup": "閲覧するにはアカウント作成が必要です",
+    "toast.needLocation": "マッチングを使うには「アカウント」の設定から住んでいる場所を登録してください",
+    "toast.locationSaved": "住んでいる場所を保存しました",
+    "toast.registered": "アカウントを作成しました",
+    "toast.signedOut": "サインアウトしました",
+    "toast.dataReset": "保存データを初期状態にリセットしました",
+    "toast.storageFull": "画像容量が大きいため一部データは現在開いている画面のみ保持されます",
+    "toast.liked": "いいねしました",
+    "toast.unliked": "いいねを解除しました",
+    "toast.notifReceived": "新しい通知が届きました",
+    "toast.notifAllRead": "すべての通知を既読にしました",
+    "toast.sharedLine": "LINEの共有画面を開きました",
+    "toast.sharedInsta": "リンクをコピーしてInstagramを開きました",
+    "toast.sharedEmail": "メール作成画面を開きました",
+    "toast.sharedCopy": "投稿のリンクをコピーしました",
+    "toast.profileUpdated": "プロフィールを更新しました",
+    "toast.invalidHandle": "ユーザーネームには半角英数字とアンダースコア（_）を入力してください。",
+    "toast.selectMedia": "現像済みの写真または動画を選択してください",
+    "toast.rawNotAllowed": "未現像のRAWデータは選択できません。現像済みの写真を選んでください。",
+    "toast.imageOnlyForAvatar": "アイコンには現像済みの写真（画像ファイル）を選択してください。",
+    "toast.posted": "プロフィールに投稿しました",
+    "toast.edited": "投稿を編集しました",
+    "toast.deleted": "投稿を削除しました"
+  },
+  en: {
+    "header.register": "Sign Up",
+    "nav.home": "Home",
+    "nav.gallery": "Gallery",
+    "nav.matching": "Photo Partners",
+    "nav.dm": "DM",
+    "nav.profile": "Profile",
+    "nav.account": "Account",
+    "nav.contact": "Contact",
+    "nav.signup": "Create Account",
+    "common.back": "← Back to Previous Page",
+    "common.cancel": "Cancel",
+    "home.heroTitle": "A quiet gathering place for photography lovers.",
+    "home.heroLead": "Gentle afternoon light and calm winds on a journey. Share your everyday memories as if sealing them inside a single roll of film — HIBI.",
+    "home.philHeading": "Three Ways to Savor Your Days",
+    "home.card1Title": "Preserve everyday light like film",
+    "home.card1Body": "Free from heavy edits or number competition, this calm gallery keeps the atmosphere and warmth of the moment you pressed the shutter. Share photos and videos at your own pace.",
+    "home.card2Title": "Share your gear and camera settings",
+    "home.card2Body": "Record which camera, focal length, aperture, and ISO you used, along with the story behind the shot, and learn together with fellow photography enthusiasts.",
+    "home.card3Title": "Meet photographers shooting in your town",
+    "home.card3Body": "Find nearby photographers and camera lovers on the map from your area. Start weekend photowalks and exchange local shooting spots.",
+    "home.ctaGallery": "Explore Everyone's Gallery",
+    "home.ctaMatching": "Find Nearby Photo Partners",
+    "signup.subtitle": "An account is required to view Gallery, Matching, and DM",
+    "signup.nameLabel": "Profile Name",
+    "signup.namePh": "e.g. Haruto",
+    "signup.emailLabel": "Email Address",
+    "signup.emailPh": "example@hibi-photo.jp",
+    "signup.pwLabel": "Password",
+    "signup.pwPh": "Uppercase, lowercase & symbol",
+    "signup.pwRule": "* Must include uppercase letters (A-Z), lowercase letters (a-z), and symbols (!@#$%^&*, etc.). Duplicate names, emails, or passwords are not allowed.",
+    "signup.submit": "Create Account",
+    "signup.errEmpty": "Please enter your profile name, email address, and password.",
+    "signup.errPw": "Password must contain uppercase letters, lowercase letters, and at least one symbol.",
+    "signup.errDupName": "This profile name is already taken. Please choose another.",
+    "signup.errDupEmail": "This email address is already registered.",
+    "signup.errDupPw": "This password is already used by another account. Please choose a different password.",
+    "gallery.subtitle": "Everyone's everyday moments — Tap a photo to inspect camera settings",
+    "gallery.searchPh": "Search by camera, location, or keyword...",
+    "gallery.sortNewest": "Newest First",
+    "gallery.sortPopular": "Most Liked",
+    "gallery.sortMine": "My Posts Only",
+    "gallery.empty": "No posts found. Share your first shot from your Profile page.",
+    "matching.subtitle": "Enter your area to find photography partners nearby",
+    "matching.areaPh": "e.g. Tokyo, Shibuya, Kyoto, Osaka, Toronto...",
+    "matching.searchBtn": "Search",
+    "matching.mapWorld": "World Map (Google Maps) — Search a region to zoom in",
+    "matching.titleDefault": "Photographers Nearby",
+    "matching.emptyPrompt": "Enter an area name and press Search.",
+    "dm.subtitle": "Direct messages with photography partners",
+    "dm.backToList": "← Chats",
+    "dm.inputPh": "Write a message...",
+    "dm.sendBtn": "Send",
+    "dm.emptyThreads": "No message history yet.",
+    "dm.selectPrompt": "Select a conversation",
+    "profile.toMyProfile": "My Profile",
+    "profile.posts": "Posts",
+    "profile.followers": "Followers",
+    "profile.following": "Following",
+    "profile.editBtn": "Edit Profile",
+    "profile.postBtn": "New Post",
+    "profile.msgBtn": "Send Message",
+    "profile.follow": "Follow",
+    "profile.followingState": "Following",
+    "profile.myGallery": "My Photo Gallery",
+    "profile.empty": "No posts yet. Tap 'New Post' to upload a photo or video.",
+    "notif.title": "Notifications",
+    "notif.testBtn": "Simulate Notification",
+    "notif.markAllRead": "Mark all read",
+    "notif.empty": "No notifications yet. Follows and likes on your posts will appear here.",
+    "notif.followedYou": " followed you",
+    "notif.likedYourPost": " liked your post",
+    "account.subtitle": "Manage your location, language settings, and liked posts",
+    "account.settingsTitle": "Settings",
+    "account.langTitle": "Display Language",
+    "account.langDesc": "Switch the site language between Japanese and English",
+    "account.locationLabel": "Your Location (Required for Photo Partner Matching)",
+    "account.locationDesc": "Please set your city or region to use the matching feature.",
+    "account.locationPh": "e.g. Tokyo, Shibuya, Kyoto, Osaka, Toronto...",
+    "account.saveLocationBtn": "Save Location",
+    "account.sessionTitle": "Account Session & Data",
+    "account.signOutBtn": "Sign Out",
+    "account.resetBtn": "Reset Saved Data",
+    "account.statusRegistered": "Signed in as: ",
+    "account.statusGuest": "Not signed in (Guest)",
+    "account.likedTitle": "Posts You Liked",
+    "account.likedEmpty": "You haven't liked any posts yet.",
+    "contact.subtitle": "Questions or feedback about HIBI",
+    "contact.nameLabel": "Name",
+    "contact.namePh": "Taro Yamada",
+    "contact.emailLabel": "Email Address",
+    "contact.emailPh": "example@hibi-photo.jp",
+    "contact.msgLabel": "Message",
+    "contact.msgPh": "Write your message here",
+    "contact.submit": "Send Message",
+    "contact.sent": "Your inquiry has been received. Thank you for reaching out.",
+    "modal.editProfileTitle": "Edit Profile",
+    "modal.avatarLabel": "Change Profile Icon (Any developed photo format)",
+    "modal.nameLabel": "Name",
+    "modal.handleLabel": "Username (@ID)",
+    "modal.handlePh": "e.g. @haruto_film",
+    "modal.bioLabel": "Bio",
+    "modal.saveProfile": "Save Changes",
+    "modal.newPostTitle": "Post a New Moment",
+    "modal.editPostTitle": "Edit Post",
+    "modal.mediaLabel": "Select Developed Photo or Video from Camera Folder",
+    "modal.captionLabel": "Caption",
+    "modal.captionPh": "Tell the story behind this moment...",
+    "modal.locationLabel": "Location Taken",
+    "modal.locationPh": "e.g. Backstreet in Setagaya, Tokyo",
+    "modal.cameraLabel": "Camera",
+    "modal.cameraPh": "e.g. Nikon FM2 / Z5II",
+    "modal.focalLabel": "Focal Length",
+    "modal.focalPh": "e.g. 50mm",
+    "modal.apertureLabel": "Aperture",
+    "modal.aperturePh": "e.g. f/2.0",
+    "modal.isoLabel": "ISO",
+    "modal.isoPh": "e.g. ISO 400",
+    "modal.situationLabel": "Shooting Conditions / Notes",
+    "modal.situationPh": "e.g. Around 5 PM with warm golden-hour backlight",
+    "modal.submitPost": "Post",
+    "modal.savePost": "Save",
+    "modal.postMenuTitle": "Post Options",
+    "modal.editPost": "Edit Post",
+    "modal.deletePost": "Delete Post",
+    "modal.commentTitle": "Comments",
+    "modal.commentPh": "Add a comment...",
+    "modal.shareTitle": "Share This Post",
+    "modal.shareDesc": "Choose how or where you want to send it",
+    "share.line": "Send via LINE",
+    "share.instagram": "Share on Instagram",
+    "share.email": "Send via Email",
+    "share.copy": "Copy Link",
+    "detail.tapProfile": " (Tap to view profile)",
+    "detail.location": "Location",
+    "detail.unset": "Not set",
+    "detail.camera": "Camera",
+    "detail.focal": "Focal Length",
+    "detail.aperture": "Aperture",
+    "detail.iso": "ISO",
+    "detail.situation": "Shooting Notes",
+    "detail.like": "Like",
+    "detail.liked": "Liked",
+    "detail.comment": "Comment",
+    "detail.share": "Share",
+    "toast.needSignup": "Please create an account to view this page",
+    "toast.needLocation": "Please set your location in Account Settings before using Matching",
+    "toast.locationSaved": "Your location has been saved",
+    "toast.registered": "Account created successfully",
+    "toast.signedOut": "Signed out",
+    "toast.dataReset": "Saved data has been reset",
+    "toast.storageFull": "Media file is large; kept in active session memory",
+    "toast.liked": "Liked post",
+    "toast.unliked": "Like removed",
+    "toast.notifReceived": "New notification received",
+    "toast.notifAllRead": "All notifications marked as read",
+    "toast.sharedLine": "Opened LINE share screen",
+    "toast.sharedInsta": "Link copied & opened Instagram",
+    "toast.sharedEmail": "Opened email composer",
+    "toast.sharedCopy": "Post link copied to clipboard",
+    "toast.profileUpdated": "Profile updated",
+    "toast.invalidHandle": "Please use letters, numbers, or underscores (_) for your username.",
+    "toast.selectMedia": "Please select a developed photo or video",
+    "toast.rawNotAllowed": "Undeveloped RAW files cannot be uploaded. Please select a developed photo.",
+    "toast.imageOnlyForAvatar": "Please select a developed image file for your profile icon.",
+    "toast.posted": "Posted to your profile",
+    "toast.edited": "Post updated",
+    "toast.deleted": "Post deleted"
+  }
+};
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ja[key] || key;
+}
+
+// ===== localStorage 永続化 =====
+const STORAGE_KEY = "hibi_app_state_v2";
+
+const DEFAULT_AVATAR =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="#eceae3"/>
+      <circle cx="100" cy="78" r="34" fill="#a8a69e"/>
+      <path d="M36 184 C36 142, 164 142, 164 184" fill="#a8a69e"/>
+    </svg>`
+  );
+
+let isRegistered = false;
+let registeredAccounts = [];
+
+let currentUser = {
+  id: "me",
+  name: "ゲスト",
+  handle: "@hibi_member",
+  email: "",
+  area: "",
+  avatar: DEFAULT_AVATAR,
+  bio: "日々の光と風景を記録しています。",
+  followers: 0,
+  following: 0
+};
+
+let users = {
+  me: currentUser
+};
+
+let posts = [];
+let notifications = [];
+let dmThreads = {};
+let activeDmUserId = null;
+let viewedProfileUserId = "me";
+let selectedOptionPostId = null;
+let activeCommentPostId = null;
+let activeSharePostId = null;
+let uploadedMediaData = null;
+let uploadedMediaType = "image";
+let uploadedAvatarData = null;
+
+function saveStateToStorage() {
+  try {
+    const payload = {
+      currentLang,
+      isRegistered,
+      registeredAccounts,
+      currentUser,
+      users,
+      posts,
+      notifications,
+      dmThreads,
+      activeDmUserId
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (err) {
+    showToast(t("toast.storageFull"));
+  }
+}
+
+function loadStateFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved) return;
+
+    if (saved.currentLang) currentLang = saved.currentLang;
+    if (typeof saved.isRegistered === "boolean") isRegistered = saved.isRegistered;
+    if (Array.isArray(saved.registeredAccounts)) registeredAccounts = saved.registeredAccounts;
+    if (saved.currentUser) {
+      currentUser = { ...currentUser, ...saved.currentUser };
+    }
+    if (saved.users) {
+      users = { ...saved.users, me: currentUser };
+    } else {
+      users = { me: currentUser };
+    }
+    if (Array.isArray(saved.posts)) posts = saved.posts;
+    if (Array.isArray(saved.notifications)) notifications = saved.notifications;
+    if (saved.dmThreads && typeof saved.dmThreads === "object") dmThreads = saved.dmThreads;
+    if (saved.activeDmUserId) activeDmUserId = saved.activeDmUserId;
+  } catch (err) {
+    // 破損データ時は初期状態で継続
+  }
+}
+
+function syncAuthUiState() {
+  const regBtn = document.getElementById("headerRegisterBtn");
+  const drawerSignupItem = document.getElementById("drawerSignupItem");
+  const signOutBtn = document.getElementById("signOutBtn");
+  const statusText = document.getElementById("accountStatusText");
+
+  if (regBtn) regBtn.style.display = isRegistered ? "none" : "inline-block";
+  if (drawerSignupItem) drawerSignupItem.style.display = isRegistered ? "none" : "block";
+  if (signOutBtn) signOutBtn.style.display = isRegistered ? "inline-block" : "none";
+
+  if (statusText) {
+    statusText.textContent = isRegistered
+      ? `${t("account.statusRegistered")}${currentUser.name} (${currentUser.handle})`
+      : t("account.statusGuest");
+  }
+
+  updateNotificationBadges();
+}
+
+// ===== 通知の追加・未読バッジ更新・描画 =====
+function addNotification({ type, actorId, actorName, actorAvatar, postId = null, postThumb = null }) {
+  notifications.unshift({
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    type,
+    actorId: actorId || "me",
+    actorName,
+    actorAvatar: actorAvatar || DEFAULT_AVATAR,
+    postId,
+    postThumb,
+    createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    read: false
+  });
+  updateNotificationBadges();
+  saveStateToStorage();
+  if (currentPageName === "profile") {
+    renderNotifications();
+  }
+}
+
+function updateNotificationBadges() {
+  const unreadCount = notifications.filter(n => !n.read).length;
+  const navBadge = document.getElementById("navNotifBadge");
+  const panelBadge = document.getElementById("notifUnreadCountBadge");
+
+  if (navBadge) {
+    navBadge.textContent = unreadCount;
+    navBadge.style.display = unreadCount > 0 ? "inline-block" : "none";
+  }
+  if (panelBadge) {
+    panelBadge.textContent = unreadCount;
+    panelBadge.style.display = unreadCount > 0 ? "inline-block" : "none";
+  }
+}
+
+function renderNotifications() {
+  const listEl = document.getElementById("notificationList");
+  if (!listEl) return;
+
+  updateNotificationBadges();
+
+  if (notifications.length === 0) {
+    listEl.innerHTML = `<p class="notification-empty">${t("notif.empty")}</p>`;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  notifications.forEach(item => {
+    const row = document.createElement("div");
+    row.className = `notification-item ${item.read ? "" : "unread"}`;
+
+    const actionText = item.type === "follow"
+      ? t("notif.followedYou")
+      : t("notif.likedYourPost");
+
+    const thumbHtml = (item.type === "like" && item.postThumb)
+      ? `<img src="${item.postThumb}" alt="" class="notification-thumb" onerror="this.style.display='none'">`
+      : "";
+
+    row.innerHTML = `
+      <div class="notification-item-left">
+        <img src="${item.actorAvatar || DEFAULT_AVATAR}" alt="${item.actorName}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <div class="notification-text">
+          <strong>${item.actorName}</strong>${actionText}
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        ${thumbHtml}
+        <span class="notification-time">${item.createdAt || ""}</span>
+      </div>
+    `;
+
+    row.onclick = () => {
+      item.read = true;
+      saveStateToStorage();
+      updateNotificationBadges();
+      if (item.type === "like" && item.postId && posts.some(p => p.id === item.postId)) {
+        openPostDetail(item.postId);
+      } else if (item.actorId && users[item.actorId]) {
+        openUserProfile(item.actorId);
+      } else {
+        renderNotifications();
+      }
+    };
+
+    listEl.appendChild(row);
+  });
+}
+
+document.getElementById("markAllReadBtn").addEventListener("click", () => {
+  notifications.forEach(n => { n.read = true; });
+  saveStateToStorage();
+  renderNotifications();
+  showToast(t("toast.notifAllRead"));
+});
+
+document.getElementById("simulateNotifBtn").addEventListener("click", () => {
+  const sampleActors = [
+    { id: "sample_aoi", name: currentLang === "en" ? "Aoi" : "アオイ", handle: "@aoi_35mm", bio: "35mm film & street snapshots." },
+    { id: "sample_kenji", name: currentLang === "en" ? "Kenji" : "ケンジ", handle: "@kenji_mono", bio: "Monochrome & night walks." }
+  ];
+  const pick = sampleActors[notifications.length % sampleActors.length];
+
+  if (!users[pick.id]) {
+    users[pick.id] = {
+      id: pick.id,
+      name: pick.name,
+      handle: pick.handle,
+      area: currentUser.area || (currentLang === "en" ? "Tokyo" : "東京"),
+      avatar: DEFAULT_AVATAR,
+      bio: pick.bio,
+      followers: 12,
+      following: 8,
+      isFollowing: false
+    };
+  }
+
+  const myPosts = posts.filter(p => p.userId === "me");
+  if (myPosts.length > 0 && notifications.length % 2 === 1) {
+    const targetPost = myPosts[0];
+    addNotification({
+      type: "like",
+      actorId: pick.id,
+      actorName: pick.name,
+      actorAvatar: DEFAULT_AVATAR,
+      postId: targetPost.id,
+      postThumb: targetPost.type === "image" ? targetPost.src : null
+    });
+  } else {
+    currentUser.followers += 1;
+    addNotification({
+      type: "follow",
+      actorId: pick.id,
+      actorName: pick.name,
+      actorAvatar: DEFAULT_AVATAR
+    });
+    renderProfile();
+  }
+
+  showToast(t("toast.notifReceived"));
+});
+
+// ===== メディア読み込みエラー時のフォールバック表示 =====
+function handleMediaError(el, mediaType = "image") {
+  if (!el || !el.parentElement) return;
+  const fallback = document.createElement("div");
+  fallback.className = "media-fallback-box";
+  fallback.innerHTML =
+    mediaType === "video"
+      ? `<span>🎞️</span><span>${currentLang === "en" ? "Video preview unavailable" : "動画をプレビューできませんでした"}</span>`
+      : `<span>📷</span><span>${currentLang === "en" ? "Photo unavailable" : "写真を読み込めませんでした"}</span>`;
+  el.replaceWith(fallback);
+}
+
+// ===== 言語適用 =====
+function applyLanguage(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll(".lang-choice-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === lang);
+  });
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (I18N[lang][key]) {
+      el.textContent = I18N[lang][key];
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (I18N[lang][key]) {
+      el.setAttribute("placeholder", I18N[lang][key]);
+    }
+  });
+
+  if (!isRegistered && currentUser.name === "ゲスト" && lang === "en") {
+    currentUser.name = "Guest";
+    currentUser.bio = "Recording everyday light and scenery.";
+  } else if (!isRegistered && currentUser.name === "Guest" && lang === "ja") {
+    currentUser.name = "ゲスト";
+    currentUser.bio = "日々の光と風景を記録しています。";
+  }
+
+  syncAuthUiState();
+  renderProfile();
+  renderAccountPage();
+  if (currentPageName === "gallery") renderGallery();
+  if (currentPageName === "matching") renderMatching(document.getElementById("areaInput").value);
+  if (currentPageName === "dm") renderDmPage();
+  saveStateToStorage();
+}
+
+document.querySelectorAll(".lang-choice-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    applyLanguage(btn.dataset.lang);
+  });
+});
+
+// ===== 現像済み写真・動画判定（未現像RAWファイルのみ除外し、現像済みの全形式を許可） =====
+const RAW_EXTENSIONS = [
+  "nef", "nrw", "cr2", "cr3", "crw", "arw", "srf", "sr2",
+  "dng", "raf", "orf", "rw2", "pef", "srw", "x3f", "3fr", "iiq", "rwl"
+];
+
+const DEVELOPED_IMAGE_EXTS = [
+  "jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff", "heic", "heif", "avif", "svg"
+];
+
+const VIDEO_EXTS = [
+  "mp4", "mov", "webm", "m4v", "avi", "mkv", "ogv"
+];
+
+function classifyDevelopedMedia(file) {
+  if (!file) return { valid: false, reason: "empty" };
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+
+  if (RAW_EXTENSIONS.includes(ext)) {
+    return { valid: false, reason: "raw" };
+  }
+
+  if (file.type.startsWith("video/") || VIDEO_EXTS.includes(ext)) {
+    return { valid: true, mediaType: "video" };
+  }
+
+  if (file.type.startsWith("image/") || DEVELOPED_IMAGE_EXTS.includes(ext)) {
+    return { valid: true, mediaType: "image" };
+  }
+
+  return { valid: false, reason: "unsupported" };
+}
+
+// ===== ページ移動時に入力内容を消去（DM入力欄のみ保持） =====
+function clearNonDmInputs() {
+  const inputIdsToClear = [
+    "signupName",
+    "signupEmail",
+    "signupPassword",
+    "gallerySearchInput",
+    "areaInput",
+    "contactName",
+    "contactEmail",
+    "contactMessage",
+    "editAvatarInput",
+    "editNameInput",
+    "editHandleInput",
+    "editBioInput",
+    "postMediaInput",
+    "postCaptionInput",
+    "postLocationInput",
+    "postCameraInput",
+    "postFocalInput",
+    "postApertureInput",
+    "postIsoInput",
+    "postSituationInput",
+    "commentInput"
+  ];
+
+  inputIdsToClear.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+
+  const signupError = document.getElementById("signupError");
+  if (signupError) signupError.textContent = "";
+
+  const contactFeedback = document.getElementById("contactFeedback");
+  if (contactFeedback) contactFeedback.textContent = "";
+
+  const mediaPreview = document.getElementById("mediaPreviewBox");
+  if (mediaPreview) mediaPreview.innerHTML = "";
+
+  const avatarPreview = document.getElementById("avatarPreviewBox");
+  if (avatarPreview) avatarPreview.innerHTML = "";
+
+  uploadedMediaData = null;
+  uploadedAvatarData = null;
+
+  const accountLocInput = document.getElementById("accountLocationInput");
+  if (accountLocInput) {
+    accountLocInput.value = currentUser.area || "";
+  }
+}
+
+// ===== ページ履歴管理 =====
+let currentPageName = "home";
+let pageHistory = ["home"];
+let isHandlingPopState = false;
+
+window.addEventListener("popstate", (event) => {
+  const targetPage = (event.state && event.state.page)
+    ? event.state.page
+    : (pageHistory.length > 1 ? pageHistory[pageHistory.length - 2] : "home");
+
+  if (event.state && event.state.profileUserId) {
+    viewedProfileUserId = event.state.profileUserId;
+  }
+
+  isHandlingPopState = true;
+  if (pageHistory.length > 1) {
+    pageHistory.pop();
+  }
+  guardedNavigate(targetPage, { fromPopState: true });
+  isHandlingPopState = false;
+});
+
+function goBackPage() {
+  if (pageHistory.length > 1) {
+    window.history.back();
+  } else {
+    navigateTo("home", { replace: true });
+  }
+}
+
+// ===== パスワード検証（大文字・小文字・記号を含む） =====
+function validatePassword(pw) {
+  const hasUpper = /[A-Z]/.test(pw);
+  const hasLower = /[a-z]/.test(pw);
+  const hasSymbol = /[^A-Za-z0-9]/.test(pw);
+  return hasUpper && hasLower && hasSymbol;
+}
+
+// ===== ナビゲーション＆ハンバーガーメニュー =====
+const drawerMenu = document.getElementById("drawerMenu");
+const drawerOverlay = document.getElementById("drawerOverlay");
+
+document.getElementById("menuOpenBtn").addEventListener("click", () => {
+  drawerMenu.classList.add("open");
+  drawerOverlay.classList.add("open");
+});
+
+function closeDrawer() {
+  drawerMenu.classList.remove("open");
+  drawerOverlay.classList.remove("open");
+}
+
+document.getElementById("menuCloseBtn").addEventListener("click", closeDrawer);
+drawerOverlay.addEventListener("click", closeDrawer);
+
+document.getElementById("headerRegisterBtn").addEventListener("click", () => {
+  navigateTo("signup");
+});
+
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", (e) => {
+    e.preventDefault();
+    const targetPage = item.dataset.page;
+    closeDrawer();
+    if (targetPage === "profile") {
+      openMyProfilePage();
+      return;
+    }
+    guardedNavigate(targetPage);
+  });
+});
+
+function openMyProfilePage() {
+  viewedProfileUserId = "me";
+  navigateTo("profile");
+}
+
+function guardedNavigate(pageName, options = {}) {
+  const requiresRegistration = ["gallery", "detail", "matching", "dm"];
+  if (!isRegistered && requiresRegistration.includes(pageName)) {
+    showToast(t("toast.needSignup"));
+    navigateTo("signup", { replace: options.fromPopState });
+    return;
+  }
+
+  if (pageName === "matching" && !currentUser.area) {
+    showToast(t("toast.needLocation"));
+    navigateTo("account", { replace: options.fromPopState });
+    return;
+  }
+
+  navigateTo(pageName, options);
+}
+
+function navigateTo(pageName, options = {}) {
+  const { replace = false, fromPopState = false } = options;
+
+  if (currentPageName !== pageName) {
+    clearNonDmInputs();
+  }
+
+  document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+  const target = document.getElementById(`page-${pageName}`);
+  if (target) target.classList.add("active");
+
+  const highlightKey = pageName === "detail" ? "gallery" : pageName;
+  document.querySelectorAll(".nav-item").forEach(nav => {
+    nav.classList.toggle("active", nav.dataset.page === highlightKey);
+  });
+
+  if (!fromPopState && !isHandlingPopState) {
+    const stateObj = {
+      page: pageName,
+      profileUserId: pageName === "profile" ? viewedProfileUserId : null
+    };
+
+    if (replace) {
+      pageHistory[pageHistory.length - 1] = pageName;
+      window.history.replaceState(stateObj, "", `#${pageName}`);
+    } else if (currentPageName !== pageName || pageName === "profile") {
+      pageHistory.push(pageName);
+      window.history.pushState(stateObj, "", `#${pageName}`);
+    }
+  }
+
+  currentPageName = pageName;
+
+  if (pageName === "gallery") renderGallery();
+  if (pageName === "matching") renderMatching(currentUser.area || "");
+  if (pageName === "profile") renderProfile();
+  if (pageName === "account") renderAccountPage();
+  if (pageName === "dm") renderDmPage();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ===== 二重押し防止ヘルパー =====
+function withSubmitLock(btn, fn) {
+  if (btn) btn.disabled = true;
+  try {
+    fn();
+  } finally {
+    setTimeout(() => {
+      if (btn) btn.disabled = false;
+    }, 350);
+  }
+}
+
+// ===== アカウント作成フォーム（同じ名前・メール・パスワード禁止） =====
+document.getElementById("signupForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const submitBtn = document.getElementById("signupSubmitBtn");
+
+  withSubmitLock(submitBtn, () => {
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+    const errorEl = document.getElementById("signupError");
+
+    if (!name || !email || !password) {
+      errorEl.textContent = t("signup.errEmpty");
+      return;
+    }
+
+    if (!validatePassword(password)) {
+      errorEl.textContent = t("signup.errPw");
+      return;
+    }
+
+    const allNames = [
+      ...registeredAccounts.map(acc => acc.name.toLowerCase()),
+      ...Object.values(users).filter(u => u.id !== "me").map(u => u.name.toLowerCase())
+    ];
+    if (allNames.includes(name.toLowerCase())) {
+      errorEl.textContent = t("signup.errDupName");
+      return;
+    }
+
+    const allEmails = registeredAccounts.map(acc => acc.email.toLowerCase());
+    if (allEmails.includes(email.toLowerCase())) {
+      errorEl.textContent = t("signup.errDupEmail");
+      return;
+    }
+
+    const allPasswords = registeredAccounts.map(acc => acc.password);
+    if (allPasswords.includes(password)) {
+      errorEl.textContent = t("signup.errDupPw");
+      return;
+    }
+
+    errorEl.textContent = "";
+    registeredAccounts.push({ name, email, password });
+    isRegistered = true;
+
+    const cleanHandle = "@" + name.toLowerCase().replace(/[^a-z0-9_]/g, "") + "_hibi";
+    currentUser = {
+      ...currentUser,
+      name,
+      email,
+      handle: cleanHandle.length > 5 ? cleanHandle : "@hibi_user"
+    };
+    users.me = currentUser;
+
+    syncAuthUiState();
+    saveStateToStorage();
+    showToast(t("toast.registered"));
+    viewedProfileUserId = "me";
+    navigateTo("gallery");
+  });
+});
+
+// ===== ギャラリー描画（絞り込み・並び替え対応） =====
+function createPhotoCard(post, allowOptions = false) {
+  const author = users[post.userId] || currentUser;
+  const card = document.createElement("div");
+  card.className = "photo-card";
+
+  const mediaHtml = post.type === "video"
+    ? `<video src="${post.src}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
+    : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
+
+  const optionBtnHtml = (allowOptions && post.userId === "me")
+    ? `<button class="post-option-trigger" type="button" onclick="event.stopPropagation(); openPostOptionModal(${post.id})">※</button>`
+    : "";
+
+  card.innerHTML = `
+    <div class="photo-thumb-wrap" onclick="openPostDetail(${post.id})">
+      ${mediaHtml}
+      ${optionBtnHtml}
+    </div>
+    <div class="photo-card-footer">
+      <div class="card-author-link" onclick="openUserProfile('${author.id}')">
+        <img src="${author.avatar || DEFAULT_AVATAR}" alt="${author.name}" class="card-author-mini-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <span>${author.name}</span>
+      </div>
+      <div class="card-actions">
+        <button class="action-btn ${post.likedByMe ? "liked" : ""}" type="button" onclick="toggleLike(${post.id})">
+          ${post.likedByMe ? "♥" : "♡"} <span>${post.likes}</span>
+        </button>
+        <button class="action-btn" type="button" onclick="openCommentModal(${post.id})">
+          💬 <span>${post.comments.length}</span>
+        </button>
+        <button class="action-btn" type="button" onclick="openShareModal(${post.id})">
+          ↗ <span>${post.shares}</span>
+        </button>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function renderGallery() {
+  if (!isRegistered) {
+    navigateTo("signup", { replace: true });
+    return;
+  }
+  const grid = document.getElementById("galleryGrid");
+  const emptyMsg = document.getElementById("galleryEmptyMsg");
+  const query = (document.getElementById("gallerySearchInput")?.value || "").trim().toLowerCase();
+  const sortMode = document.getElementById("gallerySortSelect")?.value || "newest";
+
+  grid.innerHTML = "";
+
+  let filtered = [...posts];
+
+  if (sortMode === "mine") {
+    filtered = filtered.filter(p => p.userId === "me");
+  }
+
+  if (query) {
+    filtered = filtered.filter(p => {
+      const author = users[p.userId] || currentUser;
+      const haystack = [
+        p.caption,
+        p.location,
+        p.camera,
+        p.focalLength,
+        p.situation,
+        author.name
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+  }
+
+  if (sortMode === "popular") {
+    filtered.sort((a, b) => b.likes - a.likes);
+  } else {
+    filtered.sort((a, b) => b.id - a.id);
+  }
+
+  if (filtered.length === 0) {
+    emptyMsg.style.display = "block";
+    return;
+  }
+  emptyMsg.style.display = "none";
+  filtered.forEach(post => {
+    grid.appendChild(createPhotoCard(post, false));
+  });
+}
+
+document.getElementById("gallerySearchInput").addEventListener("input", renderGallery);
+document.getElementById("gallerySortSelect").addEventListener("change", renderGallery);
+
+// ===== 写真詳細ページ =====
+function openPostDetail(postId) {
+  if (!isRegistered) {
+    navigateTo("signup");
+    return;
+  }
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+  const author = users[post.userId] || currentUser;
+
+  const mediaTag = post.type === "video"
+    ? `<video src="${post.src}" controls autoplay loop onerror="handleMediaError(this, 'video')"></video>`
+    : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
+
+  const container = document.getElementById("detailContainer");
+  container.innerHTML = `
+    <div class="detail-media">${mediaTag}</div>
+    <div class="detail-info">
+      <div class="detail-author-box" onclick="openUserProfile('${author.id}')">
+        <img src="${author.avatar || DEFAULT_AVATAR}" alt="${author.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <div>
+          <strong>${author.name}</strong>
+          <div style="font-size:0.8rem; color:#767570;">${author.handle}${t("detail.tapProfile")}</div>
+        </div>
+      </div>
+      <p class="detail-caption">${post.caption}</p>
+      <p class="detail-location">📍 ${t("detail.location")}: ${post.location || t("detail.unset")}</p>
+      <table class="exif-table">
+        <tr><th>${t("detail.camera")}</th><td>${post.camera || t("detail.unset")}</td></tr>
+        <tr><th>${t("detail.focal")}</th><td>${post.focalLength || t("detail.unset")}</td></tr>
+        <tr><th>${t("detail.aperture")}</th><td>${post.aperture || t("detail.unset")}</td></tr>
+        <tr><th>${t("detail.iso")}</th><td>${post.iso || t("detail.unset")}</td></tr>
+        <tr><th>${t("detail.situation")}</th><td>${post.situation || t("detail.unset")}</td></tr>
+      </table>
+      <div class="card-actions">
+        <button class="action-btn ${post.likedByMe ? "liked" : ""}" type="button" onclick="toggleLike(${post.id}, true)">
+          ${post.likedByMe ? `♥ ${t("detail.liked")}` : `♡ ${t("detail.like")}`} (${post.likes})
+        </button>
+        <button class="action-btn" type="button" onclick="openCommentModal(${post.id})">
+          💬 ${t("detail.comment")} (${post.comments.length})
+        </button>
+        <button class="action-btn" type="button" onclick="openShareModal(${post.id})">
+          ↗ ${t("detail.share")} (${post.shares})
+        </button>
+      </div>
+    </div>
+  `;
+  navigateTo("detail");
+}
+
+// ===== いいね（1投稿1個まで・もう1回押すと解除・自分の投稿へのいいねも通知に記録） =====
+function toggleLike(postId, refreshDetail = false) {
+  const post = posts.find(p => p.id === postId);
+  if (!post) return;
+
+  if (post.likedByMe) {
+    post.likedByMe = false;
+    post.likes = Math.max(0, post.likes - 1);
+    showToast(t("toast.unliked"));
+  } else {
+    post.likedByMe = true;
+    post.likes += 1;
+    showToast(t("toast.liked"));
+
+    if (post.userId === "me") {
+      addNotification({
+        type: "like",
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        actorAvatar: currentUser.avatar,
+        postId: post.id,
+        postThumb: post.type === "image" ? post.src : null
+      });
+    }
+  }
+
+  saveStateToStorage();
+
+  if (refreshDetail || currentPageName === "detail") {
+    openPostDetail(postId);
+  }
+  renderGallery();
+  renderProfile();
+  renderAccountPage();
+}
+
+// ===== シェアポップアップ（LINE / Instagram / メール / リンクコピー） =====
+function openShareModal(postId) {
+  activeSharePostId = postId;
+  openModal("shareModal");
+}
+
+function executeShareChannel(channel) {
+  const post = posts.find(p => p.id === activeSharePostId);
+  if (!post) return;
+
+  post.shares += 1;
+  saveStateToStorage();
+
+  const shareUrl = `${window.location.origin}${window.location.pathname}#post-${post.id}`;
+  const shareText = `${post.caption} - 日々 / HIBI`;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(`${shareText} ${shareUrl}`).catch(() => {});
+  }
+
+  if (channel === "line") {
+    const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+    window.open(lineUrl, "_blank", "noopener");
+    showToast(t("toast.sharedLine"));
+  } else if (channel === "instagram") {
+    window.open("https://www.instagram.com/", "_blank", "noopener");
+    showToast(t("toast.sharedInsta"));
+  } else if (channel === "email") {
+    const mailtoUrl = `mailto:?subject=${encodeURIComponent("日々 / HIBI - 写真のシェア")}&body=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
+    window.location.href = mailtoUrl;
+    showToast(t("toast.sharedEmail"));
+  } else {
+    showToast(t("toast.sharedCopy"));
+  }
+
+  closeModal("shareModal");
+  if (currentPageName === "detail") {
+    openPostDetail(post.id);
+  }
+  renderGallery();
+  renderProfile();
+  renderAccountPage();
+}
+
+// ===== コメントモーダル =====
+function openCommentModal(postId) {
+  activeCommentPostId = postId;
+  renderCommentList();
+  openModal("commentModal");
+}
+
+function renderCommentList() {
+  const post = posts.find(p => p.id === activeCommentPostId);
+  const listEl = document.getElementById("commentList");
+  if (!post) return;
+
+  if (post.comments.length === 0) {
+    listEl.innerHTML = `<p style="font-size:0.84rem; color:#767570;">${currentLang === "en" ? "No comments yet." : "まだコメントはありません。"}</p>`;
+    return;
+  }
+
+  listEl.innerHTML = post.comments.map(c => `
+    <div class="comment-item"><strong>${c.user}</strong>: ${c.text}</div>
+  `).join("");
+}
+
+document.getElementById("commentForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("commentInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const post = posts.find(p => p.id === activeCommentPostId);
+  if (post) {
+    post.comments.push({ user: currentUser.name, text });
+    input.value = "";
+    saveStateToStorage();
+    renderCommentList();
+    renderGallery();
+    renderProfile();
+  }
+});
+
+// ===== 撮影仲間マッチング（居住地設定必須＆Googleマップ世界地図連動） =====
+function updateGoogleMapEmbed(queryArea) {
+  const mapFrame = document.getElementById("googleMapFrame");
+  const clean = (queryArea || "").trim();
+  if (!clean) {
+    mapFrame.src = "https://maps.google.com/maps?q=World&t=&z=2&ie=UTF8&iwloc=&output=embed";
+  } else {
+    mapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(clean)}&t=&z=11&ie=UTF8&iwloc=&output=embed`;
+  }
+}
+
+function renderMatching(areaQuery = "") {
+  if (!currentUser.area) {
+    showToast(t("toast.needLocation"));
+    navigateTo("account", { replace: true });
+    return;
+  }
+
+  const targetArea = (areaQuery || currentUser.area || "").trim();
+  const bannerEl = document.getElementById("matchingMyLocationBanner");
+  bannerEl.textContent = currentLang === "en"
+    ? `Your registered location: ${currentUser.area}`
+    : `あなたの登録エリア：${currentUser.area}`;
+
+  document.getElementById("mapAreaLabel").textContent = targetArea
+    ? (currentLang === "en" ? `Google Maps: ${targetArea}` : `Googleマップ表示：${targetArea} 周辺`)
+    : t("matching.mapWorld");
+
+  document.getElementById("matchingResultTitle").textContent = targetArea
+    ? (currentLang === "en" ? `Photographers near "${targetArea}"` : `「${targetArea}」周辺のフォトグラファー`)
+    : t("matching.titleDefault");
+
+  updateGoogleMapEmbed(targetArea);
+
+  const pinsContainer = document.getElementById("mapPinsContainer");
+  const listContainer = document.getElementById("photographerList");
+  pinsContainer.innerHTML = "";
+  listContainer.innerHTML = "";
+
+  const otherUsers = Object.values(users).filter(u => u.id !== "me" && u.area);
+  const matched = targetArea
+    ? otherUsers.filter(u => u.area.toLowerCase().includes(targetArea.toLowerCase()) || targetArea.toLowerCase().includes(u.area.toLowerCase()))
+    : [];
+
+  if (matched.length === 0) {
+    const emptyText = targetArea
+      ? (currentLang === "en"
+          ? `No registered photo partners found around "${targetArea}" yet.`
+          : `「${targetArea}」周辺に登録されている撮影仲間はまだありません。`)
+      : t("matching.emptyPrompt");
+    listContainer.innerHTML = `<p class="empty-state-msg" style="grid-column: 1 / -1;">${emptyText}</p>`;
+    return;
+  }
+
+  matched.forEach(user => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "map-pin-chip";
+    chip.textContent = `📍 ${user.name} (${user.area})`;
+    chip.onclick = () => openUserProfile(user.id);
+    pinsContainer.appendChild(chip);
+
+    const card = document.createElement("div");
+    card.className = "photographer-card";
+    card.innerHTML = `
+      <div class="photographer-card-top">
+        <img src="${user.avatar || DEFAULT_AVATAR}" alt="${user.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <div>
+          <strong>${user.name}</strong>
+          <div class="photographer-meta">${currentLang === "en" ? "Area" : "活動エリア"}: ${user.area}</div>
+        </div>
+      </div>
+      <p style="font-size:0.84rem;">${user.bio || ""}</p>
+      <div style="display:flex; gap:8px; margin-top:auto;">
+        <button class="btn-light-border" type="button" style="flex:1;" onclick="openUserProfile('${user.id}')">${t("nav.profile")}</button>
+        <button class="btn-solid-dark" type="button" style="flex:1;" onclick="startDmWithUser('${user.id}')">${t("profile.msgBtn")}</button>
+      </div>
+    `;
+    listContainer.appendChild(card);
+  });
+}
+
+document.getElementById("searchAreaBtn").addEventListener("click", () => {
+  if (!isRegistered) {
+    navigateTo("signup");
+    return;
+  }
+  if (!currentUser.area) {
+    showToast(t("toast.needLocation"));
+    navigateTo("account");
+    return;
+  }
+  const val = document.getElementById("areaInput").value.trim() || currentUser.area;
+  renderMatching(val);
+});
+
+// ===== プロフィール画面（自分の通知エリア ＆ フォロー・フォロー解除対応） =====
+function openUserProfile(userId) {
+  if (!isRegistered && userId !== "me") {
+    navigateTo("signup");
+    return;
+  }
+  viewedProfileUserId = userId;
+  navigateTo("profile");
+}
+
+function viewMyProfile() {
+  viewedProfileUserId = "me";
+  navigateTo("profile");
+}
+
+function renderProfile() {
+  const user = users[viewedProfileUserId] || currentUser;
+  const isMe = user.id === "me";
+  const userPosts = posts.filter(p => p.userId === user.id);
+
+  document.getElementById("otherUserBackBtn").style.display = isMe ? "none" : "inline-block";
+  const avatarEl = document.getElementById("profileAvatar");
+  avatarEl.src = user.avatar || DEFAULT_AVATAR;
+  avatarEl.onerror = () => { avatarEl.src = DEFAULT_AVATAR; };
+
+  document.getElementById("profileName").textContent = user.name;
+  document.getElementById("profileHandle").textContent = user.handle;
+  document.getElementById("profileBio").textContent = user.bio;
+
+  const locTag = document.getElementById("profileLocationTag");
+  locTag.textContent = user.area
+    ? `📍 ${currentLang === "en" ? "Area" : "活動エリア"}: ${user.area}`
+    : "";
+
+  document.getElementById("profilePostCount").textContent = userPosts.length;
+  document.getElementById("profileFollowerCount").textContent = user.followers;
+  document.getElementById("profileFollowingCount").textContent = user.following;
+
+  document.getElementById("myProfileActions").style.display = isMe ? "flex" : "none";
+  document.getElementById("otherProfileActions").style.display = isMe ? "none" : "flex";
+
+  const notifPanel = document.getElementById("profileNotificationPanel");
+  if (notifPanel) {
+    notifPanel.style.display = isMe ? "block" : "none";
+  }
+  if (isMe) {
+    renderNotifications();
+  }
+
+  document.getElementById("profileGalleryTitle").textContent = isMe
+    ? t("profile.myGallery")
+    : (currentLang === "en" ? `${user.name}'s Photo Gallery` : `${user.name}のフォトギャラリー`);
+
+  if (!isMe) {
+    const followBtn = document.getElementById("followUserBtn");
+    followBtn.textContent = user.isFollowing ? t("profile.followingState") : t("profile.follow");
+    followBtn.classList.toggle("following", !!user.isFollowing);
+    followBtn.onclick = () => {
+      user.isFollowing = !user.isFollowing;
+      user.followers = Math.max(0, user.followers + (user.isFollowing ? 1 : -1));
+      currentUser.following = Math.max(0, currentUser.following + (user.isFollowing ? 1 : -1));
+      saveStateToStorage();
+      renderProfile();
+    };
+
+    document.getElementById("messageUserBtn").onclick = () => {
+      startDmWithUser(user.id);
+    };
+  }
+
+  const grid = document.getElementById("profilePhotoGrid");
+  const emptyMsg = document.getElementById("profileEmptyMsg");
+  grid.innerHTML = "";
+
+  if (userPosts.length === 0) {
+    emptyMsg.style.display = "block";
+    return;
+  }
+  emptyMsg.style.display = "none";
+  userPosts.forEach(post => {
+    grid.appendChild(createPhotoCard(post, isMe));
+  });
+}
+
+// ===== 6. アカウントページ（居住地設定・サインアウト・初期化・いいね一覧） =====
+function renderAccountPage() {
+  syncAuthUiState();
+
+  const locInput = document.getElementById("accountLocationInput");
+  if (locInput) {
+    locInput.value = currentUser.area || "";
+  }
+
+  const likedGrid = document.getElementById("accountLikedGrid");
+  const likedEmpty = document.getElementById("accountLikedEmptyMsg");
+  if (!likedGrid || !likedEmpty) return;
+
+  likedGrid.innerHTML = "";
+  const likedPosts = posts.filter(p => p.likedByMe);
+
+  if (likedPosts.length === 0) {
+    likedEmpty.style.display = "block";
+    return;
+  }
+
+  likedEmpty.style.display = "none";
+  likedPosts.forEach(post => {
+    likedGrid.appendChild(createPhotoCard(post, false));
+  });
+}
+
+document.getElementById("accountLocationForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("saveLocationBtn");
+  withSubmitLock(btn, () => {
+    const locVal = document.getElementById("accountLocationInput").value.trim();
+    currentUser.area = locVal;
+    users.me.area = locVal;
+    saveStateToStorage();
+    renderProfile();
+    showToast(t("toast.locationSaved"));
+  });
+});
+
+document.getElementById("signOutBtn").addEventListener("click", () => {
+  isRegistered = false;
+  currentUser = {
+    id: "me",
+    name: currentLang === "en" ? "Guest" : "ゲスト",
+    handle: "@hibi_member",
+    email: "",
+    area: "",
+    avatar: DEFAULT_AVATAR,
+    bio: currentLang === "en" ? "Recording everyday light and scenery." : "日々の光と風景を記録しています。",
+    followers: 0,
+    following: 0
+  };
+  users.me = currentUser;
+  syncAuthUiState();
+  saveStateToStorage();
+  renderProfile();
+  renderAccountPage();
+  showToast(t("toast.signedOut"));
+  navigateTo("home");
+});
+
+document.getElementById("resetAllDataBtn").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  isRegistered = false;
+  registeredAccounts = [];
+  posts = [];
+  notifications = [];
+  dmThreads = {};
+  activeDmUserId = null;
+  currentUser = {
+    id: "me",
+    name: currentLang === "en" ? "Guest" : "ゲスト",
+    handle: "@hibi_member",
+    email: "",
+    area: "",
+    avatar: DEFAULT_AVATAR,
+    bio: currentLang === "en" ? "Recording everyday light and scenery." : "日々の光と風景を記録しています。",
+    followers: 0,
+    following: 0
+  };
+  users = { me: currentUser };
+  syncAuthUiState();
+  renderProfile();
+  renderAccountPage();
+  showToast(t("toast.dataReset"));
+  navigateTo("home");
+});
+
+// ===== プロフィール設定ポップアップ =====
+document.getElementById("openEditProfileBtn").addEventListener("click", () => {
+  document.getElementById("editNameInput").value = currentUser.name;
+  document.getElementById("editHandleInput").value = currentUser.handle;
+  document.getElementById("editBioInput").value = currentUser.bio;
+  document.getElementById("editAvatarInput").value = "";
+  document.getElementById("avatarPreviewBox").innerHTML = "";
+  uploadedAvatarData = null;
+  openModal("editProfileModal");
+});
+
+document.getElementById("editAvatarInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) {
+    uploadedAvatarData = null;
+    document.getElementById("avatarPreviewBox").innerHTML = "";
+    return;
+  }
+
+  const result = classifyDevelopedMedia(file);
+  if (!result.valid) {
+    e.target.value = "";
+    uploadedAvatarData = null;
+    document.getElementById("avatarPreviewBox").innerHTML = "";
+    showToast(result.reason === "raw" ? t("toast.rawNotAllowed") : t("toast.imageOnlyForAvatar"));
+    return;
+  }
+
+  if (result.mediaType !== "image") {
+    e.target.value = "";
+    uploadedAvatarData = null;
+    document.getElementById("avatarPreviewBox").innerHTML = "";
+    showToast(t("toast.imageOnlyForAvatar"));
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    uploadedAvatarData = ev.target.result;
+    document.getElementById("avatarPreviewBox").innerHTML = `<img src="${uploadedAvatarData}" alt="Avatar Preview">`;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("editProfileForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("saveProfileBtn");
+
+  withSubmitLock(btn, () => {
+    const newName = document.getElementById("editNameInput").value.trim() || currentUser.name;
+    const rawHandle = document.getElementById("editHandleInput").value.trim();
+    const cleanedHandleBody = rawHandle.replace(/^@+/, "").replace(/[^A-Za-z0-9_]/g, "");
+
+    if (!cleanedHandleBody) {
+      showToast(t("toast.invalidHandle"));
+      return;
+    }
+
+    currentUser.name = newName;
+    currentUser.handle = `@${cleanedHandleBody}`;
+    currentUser.bio = document.getElementById("editBioInput").value.trim();
+
+    if (uploadedAvatarData) {
+      currentUser.avatar = uploadedAvatarData;
+    }
+
+    syncAuthUiState();
+    saveStateToStorage();
+    renderProfile();
+    if (isRegistered) renderGallery();
+    closeModal("editProfileModal");
+    showToast(t("toast.profileUpdated"));
+  });
+});
+
+// ===== 新規投稿＆編集ポップアップ =====
+document.getElementById("openNewPostBtn").addEventListener("click", () => {
+  document.getElementById("postModalTitle").textContent = t("modal.newPostTitle");
+  document.getElementById("postSubmitBtn").textContent = t("modal.submitPost");
+  document.getElementById("editPostId").value = "";
+  document.getElementById("fileSelectGroup").style.display = "block";
+  document.getElementById("postForm").reset();
+  document.getElementById("mediaPreviewBox").innerHTML = "";
+  uploadedMediaData = null;
+  openModal("postModal");
+});
+
+document.getElementById("postMediaInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) {
+    uploadedMediaData = null;
+    document.getElementById("mediaPreviewBox").innerHTML = "";
+    return;
+  }
+
+  const result = classifyDevelopedMedia(file);
+  if (!result.valid) {
+    e.target.value = "";
+    uploadedMediaData = null;
+    document.getElementById("mediaPreviewBox").innerHTML = "";
+    showToast(result.reason === "raw" ? t("toast.rawNotAllowed") : t("toast.selectMedia"));
+    return;
+  }
+
+  uploadedMediaType = result.mediaType;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    uploadedMediaData = ev.target.result;
+    const previewBox = document.getElementById("mediaPreviewBox");
+    previewBox.innerHTML = uploadedMediaType === "video"
+      ? `<video src="${uploadedMediaData}" controls onerror="handleMediaError(this, 'video')"></video>`
+      : `<img src="${uploadedMediaData}" alt="Preview" onerror="handleMediaError(this, 'image')">`;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("postForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("postSubmitBtn");
+
+  withSubmitLock(btn, () => {
+    const editId = document.getElementById("editPostId").value;
+    const caption = document.getElementById("postCaptionInput").value.trim();
+    const location = document.getElementById("postLocationInput").value.trim();
+    const camera = document.getElementById("postCameraInput").value.trim();
+    const focalLength = document.getElementById("postFocalInput").value.trim();
+    const aperture = document.getElementById("postApertureInput").value.trim();
+    const iso = document.getElementById("postIsoInput").value.trim();
+    const situation = document.getElementById("postSituationInput").value.trim();
+
+    if (editId) {
+      const post = posts.find(p => p.id === Number(editId));
+      if (post) {
+        post.caption = caption;
+        post.location = location;
+        post.camera = camera;
+        post.focalLength = focalLength;
+        post.aperture = aperture;
+        post.iso = iso;
+        post.situation = situation;
+      }
+      saveStateToStorage();
+      showToast(t("toast.edited"));
+    } else {
+      if (!uploadedMediaData) {
+        showToast(t("toast.selectMedia"));
+        return;
+      }
+      posts.unshift({
+        id: Date.now(),
+        userId: "me",
+        type: uploadedMediaType,
+        src: uploadedMediaData,
+        caption,
+        location,
+        camera,
+        focalLength,
+        aperture,
+        iso,
+        situation,
+        likes: 0,
+        likedByMe: false,
+        shares: 0,
+        comments: []
+      });
+      saveStateToStorage();
+      showToast(t("toast.posted"));
+    }
+
+    closeModal("postModal");
+    renderProfile();
+    if (isRegistered) renderGallery();
+  });
+});
+
+// ===== 投稿の「※」メニュー（編集・削除） =====
+function openPostOptionModal(postId) {
+  selectedOptionPostId = postId;
+  openModal("postOptionModal");
+}
+
+document.getElementById("triggerEditPostBtn").addEventListener("click", () => {
+  closeModal("postOptionModal");
+  const post = posts.find(p => p.id === selectedOptionPostId);
+  if (!post) return;
+
+  document.getElementById("postModalTitle").textContent = t("modal.editPostTitle");
+  document.getElementById("postSubmitBtn").textContent = t("modal.savePost");
+  document.getElementById("editPostId").value = post.id;
+  document.getElementById("fileSelectGroup").style.display = "none";
+  document.getElementById("postCaptionInput").value = post.caption;
+  document.getElementById("postLocationInput").value = post.location || "";
+  document.getElementById("postCameraInput").value = post.camera || "";
+  document.getElementById("postFocalInput").value = post.focalLength || "";
+  document.getElementById("postApertureInput").value = post.aperture || "";
+  document.getElementById("postIsoInput").value = post.iso || "";
+  document.getElementById("postSituationInput").value = post.situation || "";
+  openModal("postModal");
+});
+
+document.getElementById("triggerDeletePostBtn").addEventListener("click", () => {
+  posts = posts.filter(p => p.id !== selectedOptionPostId);
+  saveStateToStorage();
+  closeModal("postOptionModal");
+  renderProfile();
+  renderAccountPage();
+  if (isRegistered) renderGallery();
+  showToast(t("toast.deleted"));
+});
+
+// ===== DM（ダイレクトメッセージ：画面移動しても入力中のテキストを保持・スマホは一覧⇄トーク切替） =====
+function startDmWithUser(userId) {
+  if (!isRegistered) {
+    navigateTo("signup");
+    return;
+  }
+  if (!dmThreads[userId]) {
+    dmThreads[userId] = [];
+  }
+  activeDmUserId = userId;
+  saveStateToStorage();
+  const dmLayout = document.getElementById("dmLayout");
+  if (dmLayout && window.innerWidth <= 768) {
+    dmLayout.classList.add("mobile-chat-open");
+  }
+  navigateTo("dm");
+}
+
+const dmMobileBackBtn = document.getElementById("dmMobileBackBtn");
+if (dmMobileBackBtn) {
+  dmMobileBackBtn.addEventListener("click", () => {
+    const dmLayout = document.getElementById("dmLayout");
+    if (dmLayout) dmLayout.classList.remove("mobile-chat-open");
+  });
+}
+
+function renderDmPage() {
+  if (!isRegistered) {
+    navigateTo("signup", { replace: true });
+    return;
+  }
+  const threadListEl = document.getElementById("dmThreadList");
+  const headerEl = document.getElementById("dmChatHeader");
+  const messagesBox = document.getElementById("dmMessagesBox");
+  const dmLayout = document.getElementById("dmLayout");
+  threadListEl.innerHTML = "";
+
+  const threadIds = Object.keys(dmThreads);
+  if (threadIds.length === 0) {
+    if (dmLayout) dmLayout.classList.remove("mobile-chat-open");
+    threadListEl.innerHTML = `<p style="padding:16px; font-size:0.82rem; color:#767570;">${t("dm.emptyThreads")}</p>`;
+    headerEl.textContent = t("dm.selectPrompt");
+    messagesBox.innerHTML = "";
+    return;
+  }
+
+  if (!activeDmUserId || !dmThreads[activeDmUserId]) {
+    activeDmUserId = threadIds[0];
+  }
+
+  threadIds.forEach(uid => {
+    const user = users[uid];
+    if (!user) return;
+    const msgs = dmThreads[uid];
+    const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1].text : "";
+
+    const item = document.createElement("div");
+    item.className = `dm-thread-item ${uid === activeDmUserId ? "active" : ""}`;
+    item.innerHTML = `
+      <img src="${user.avatar || DEFAULT_AVATAR}" alt="${user.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+      <div>
+        <div class="dm-thread-name">${user.name}</div>
+        <div class="dm-thread-preview">${lastMsg}</div>
+      </div>
+    `;
+    item.onclick = () => {
+      activeDmUserId = uid;
+      if (dmLayout && window.innerWidth <= 768) {
+        dmLayout.classList.add("mobile-chat-open");
+      }
+      renderDmPage();
+    };
+    threadListEl.appendChild(item);
+  });
+
+  const activeUser = users[activeDmUserId];
+  headerEl.textContent = activeUser ? `${activeUser.name} (${activeUser.handle})` : "DM";
+  const msgs = dmThreads[activeDmUserId] || [];
+  messagesBox.innerHTML = msgs.map(m => `
+    <div class="dm-bubble ${m.sender}">${m.text}</div>
+  `).join("");
+  messagesBox.scrollTop = messagesBox.scrollHeight;
+}
+
+document.getElementById("dmForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!isRegistered) {
+    navigateTo("signup");
+    return;
+  }
+  const input = document.getElementById("dmInput");
+  const text = input.value.trim();
+  if (!text || !activeDmUserId) return;
+
+  if (!dmThreads[activeDmUserId]) dmThreads[activeDmUserId] = [];
+  dmThreads[activeDmUserId].push({ sender: "mine", text });
+  input.value = "";
+  saveStateToStorage();
+  renderDmPage();
+});
+
+// ===== お問い合わせ =====
+document.getElementById("contactForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("contactSubmitBtn");
+  withSubmitLock(btn, () => {
+    document.getElementById("contactFeedback").textContent = t("contact.sent");
+    e.target.reset();
+  });
+});
+
+// ===== モーダル（背景クリック & Escキー閉じ対応）＆トースト共通関数 =====
+function openModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.add("open");
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) modal.classList.remove("open");
+}
+
+function closeAllModals() {
+  document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+}
+
+document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) {
+      backdrop.classList.remove("open");
+    }
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeAllModals();
+    closeDrawer();
+  }
+});
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+// ===== 初期起動（保存済み状態を読み込んで復元） =====
+loadStateFromStorage();
+applyLanguage(currentLang);
+renderProfile();
+renderAccountPage();
+navigateTo("home", { replace: true });
