@@ -60,7 +60,7 @@
         </button>
       </div>
       <nav class="drawer-nav">
-        <ul>
+        <ul class="drawer-main-list">
           <li>
             <a
               href="#home"
@@ -103,15 +103,6 @@
           </li>
           <li>
             <a
-              href="#account"
-              class="nav-item"
-              data-page="account"
-              data-i18n="nav.account"
-              >アカウント</a
-            >
-          </li>
-          <li>
-            <a
               href="#contact"
               class="nav-item"
               data-page="contact"
@@ -129,6 +120,17 @@
             >
           </li>
         </ul>
+
+        <!-- お問い合わせから離れた最下部の「設定（アカウント管理）」 -->
+        <div class="drawer-bottom-settings">
+          <a
+            href="#settings"
+            class="nav-item drawer-settings-link"
+            data-page="settings"
+            data-i18n="nav.settings"
+            >設定</a
+          >
+        </div>
       </nav>
     </aside>
 
@@ -347,7 +349,6 @@
           </select>
         </form>
 
-        <!-- 検索キーワードに一致したアカウント一覧 -->
         <div
           id="galleryUserResultsWrap"
           class="gallery-user-results-wrap"
@@ -432,7 +433,6 @@
               data-i18n="matching.mapWorld">
               世界地図（Google Maps）— 地域を検索すると周辺へ移動します
             </div>
-            <!-- マップ地名横のピン＆人数バッジ -->
             <div
               id="mapCityPinCluster"
               class="map-city-pin-cluster"
@@ -486,6 +486,13 @@
                 data-i18n="dm.backToList">
                 ← 一覧
               </button>
+              <img
+                id="dmChatPartnerAvatar"
+                src=""
+                alt=""
+                class="dm-header-avatar"
+                style="display: none"
+                onclick="openActiveDmPartnerProfile()" />
               <div
                 id="dmChatHeader"
                 class="dm-chat-header"
@@ -538,7 +545,14 @@
             id="profileAvatar"
             src=""
             alt="プロフィールアイコン"
-            class="profile-avatar" />
+            class="profile-avatar"
+            title="タップで拡大表示"
+            onclick="
+              openAvatarZoomModal(
+                document.getElementById('profileAvatar').src,
+                document.getElementById('profileName').textContent,
+              )
+            " />
           <div class="profile-meta">
             <h1 id="profileName" class="profile-name">ゲスト</h1>
             <div id="profileHandle" class="profile-handle"></div>
@@ -550,14 +564,14 @@
                 <strong id="profilePostCount">0</strong>
                 <span data-i18n="profile.posts">投稿</span>
               </div>
-              <div>
+              <button id="openFollowersBtn" type="button" class="stat-link-btn">
                 <strong id="profileFollowerCount">0</strong>
                 <span data-i18n="profile.followers">フォロワー</span>
-              </div>
-              <div>
+              </button>
+              <button id="openFollowingBtn" type="button" class="stat-link-btn">
                 <strong id="profileFollowingCount">0</strong>
                 <span data-i18n="profile.following">フォロー中</span>
-              </div>
+              </button>
             </div>
 
             <div id="myProfileActions" class="profile-actions">
@@ -599,43 +613,6 @@
           </div>
         </div>
 
-        <!-- 通知パネル（自分のプロフィールに表示） -->
-        <div id="profileNotificationPanel" class="notification-panel">
-          <div class="notification-panel-head">
-            <div class="notification-title-wrap">
-              <h2
-                class="section-heading"
-                style="margin: 0"
-                data-i18n="notif.title">
-                通知
-              </h2>
-              <span
-                id="notifUnreadCountBadge"
-                class="badge-count"
-                style="display: none"
-                >0</span
-              >
-            </div>
-            <div class="notification-controls">
-              <button
-                id="simulateNotifBtn"
-                type="button"
-                class="btn-light-border btn-sm"
-                data-i18n="notif.testBtn">
-                テスト通知を受信
-              </button>
-              <button
-                id="markAllReadBtn"
-                type="button"
-                class="btn-light-border btn-sm"
-                data-i18n="notif.markAllRead">
-                すべて既読にする
-              </button>
-            </div>
-          </div>
-          <div id="notificationList" class="notification-list"></div>
-        </div>
-
         <h2
           id="profileGalleryTitle"
           class="section-heading"
@@ -650,10 +627,59 @@
           data-i18n="profile.empty">
           まだ投稿がありません。「投稿する」ボタンから写真や動画を追加してください。
         </p>
+
+        <!-- 自分のプロフィール下部：通知（約半分幅）＆ 今までいいねした投稿を横並び -->
+        <div id="profileBottomSplit" class="profile-bottom-split">
+          <div id="profileNotificationPanel" class="notification-panel">
+            <div class="notification-panel-head">
+              <div class="notification-title-wrap">
+                <h2
+                  class="section-heading"
+                  style="margin: 0"
+                  data-i18n="notif.title">
+                  通知
+                </h2>
+                <span
+                  id="notifUnreadCountBadge"
+                  class="badge-count"
+                  style="display: none"
+                  >0</span
+                >
+              </div>
+              <div class="notification-controls">
+                <button
+                  id="markAllReadBtn"
+                  type="button"
+                  class="btn-light-border btn-sm"
+                  data-i18n="notif.markAllRead">
+                  すべて既読にする
+                </button>
+              </div>
+            </div>
+            <div id="notificationList" class="notification-list"></div>
+          </div>
+
+          <div id="profileLikedPanel" class="liked-panel">
+            <h2
+              class="section-heading"
+              style="margin-top: 0"
+              data-i18n="account.likedTitle">
+              今までいいねした投稿
+            </h2>
+            <div id="profileLikedGrid" class="liked-mini-grid"></div>
+            <p
+              id="profileLikedEmptyMsg"
+              class="notification-empty"
+              style="display: none"
+              data-i18n="account.likedEmpty">
+              まだいいねした投稿はありません。
+            </p>
+          </div>
+        </div>
       </section>
 
-      <!-- 8. アカウント設定 -->
-      <section id="page-account" class="page-section">
+      <!-- 8. 設定（アカウント管理） -->
+      <section id="page-settings" class="page-section">
         <div class="page-head">
           <button
             type="button"
@@ -662,65 +688,17 @@
             data-i18n="common.back">
             ← 前のページへ戻る
           </button>
-          <h1 class="page-title" data-i18n="nav.account">アカウント</h1>
-          <p class="page-subtitle" data-i18n="account.subtitle">
-            アカウント設定（居住地・言語）といいねした投稿の管理
+          <h1 class="page-title" data-i18n="nav.settings">設定</h1>
+          <p class="page-subtitle" data-i18n="settings.subtitle">
+            アカウント管理とデータの初期化
           </p>
         </div>
 
         <div class="account-card">
-          <h2 class="section-heading" data-i18n="account.settingsTitle">
-            設定
-          </h2>
-
-          <div class="form-group">
-            <label data-i18n="account.langTitle">表示言語 / Language</label>
-            <p class="form-hint" data-i18n="account.langDesc">
-              サイト全体の表示言語を日本語と英語で切り替えます
-            </p>
-            <div class="lang-switch-group">
-              <button
-                type="button"
-                class="btn-light-border lang-choice-btn active"
-                data-lang="ja">
-                日本語
-              </button>
-              <button
-                type="button"
-                class="btn-light-border lang-choice-btn"
-                data-lang="en">
-                English
-              </button>
-            </div>
-          </div>
-
-          <form id="accountLocationForm" class="form-group">
-            <label for="accountLocationInput" data-i18n="account.locationLabel">
-              住んでいる場所（撮影仲間マッチングに必須）
-            </label>
-            <p class="form-hint" data-i18n="account.locationDesc">
-              マッチング機能を利用するには、お住まいの地域・都市名を設定してください。日本語・ひらがな・カタカナ・英語いずれの表記でも同じ都市として認識されます。
-            </p>
-            <div class="matching-search-bar" style="margin-bottom: 0">
-              <input
-                id="accountLocationInput"
-                type="text"
-                class="search-input"
-                data-i18n-placeholder="account.locationPh"
-                placeholder="例：東京、渋谷、京都、大阪、Toronto、トロント..." />
-              <button
-                id="saveLocationBtn"
-                type="submit"
-                class="btn-solid-dark"
-                data-i18n="account.saveLocationBtn">
-                場所を保存する
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <div class="account-card">
-          <h2 class="section-heading" data-i18n="account.sessionTitle">
+          <h2
+            class="section-heading"
+            style="margin-top: 0"
+            data-i18n="account.sessionTitle">
             アカウント管理
           </h2>
           <p id="accountStatusText" class="account-status-text"></p>
@@ -742,18 +720,6 @@
             </button>
           </div>
         </div>
-
-        <h2 class="section-heading" data-i18n="account.likedTitle">
-          今までいいねした投稿
-        </h2>
-        <div id="accountLikedGrid" class="photo-grid"></div>
-        <p
-          id="accountLikedEmptyMsg"
-          class="empty-state-msg"
-          style="display: none"
-          data-i18n="account.likedEmpty">
-          まだいいねした投稿はありません。
-        </p>
       </section>
 
       <!-- 9. お問い合わせ -->
@@ -818,14 +784,89 @@
       </section>
     </main>
 
-    <!-- モーダル1: プロフィール設定 -->
+    <!-- ページ最下部フッター -->
+    <footer class="site-footer">
+      <div class="footer-card">
+        <div class="footer-brand">
+          <span class="footer-kanji">日々</span>
+          <span class="footer-sub">HIBI PHOTOGRAPHY<br />COMMUNITY</span>
+        </div>
+
+        <nav class="footer-nav" aria-label="フッターナビゲーション">
+          <div class="footer-nav-row">
+            <a
+              href="#home"
+              onclick="
+                event.preventDefault();
+                navigateTo('home');
+              "
+              data-i18n="nav.home"
+              >ホーム</a
+            >
+            <a
+              href="#gallery"
+              onclick="
+                event.preventDefault();
+                guardedNavigate('gallery');
+              "
+              data-i18n="nav.gallery"
+              >ギャラリー</a
+            >
+            <a
+              href="#matching"
+              onclick="
+                event.preventDefault();
+                guardedNavigate('matching');
+              "
+              data-i18n="nav.matching"
+              >撮影仲間マッチング</a
+            >
+            <a
+              href="#profile"
+              onclick="
+                event.preventDefault();
+                openMyProfilePage();
+              "
+              data-i18n="nav.profile"
+              >プロフィール</a
+            >
+            <a
+              href="#dm"
+              onclick="
+                event.preventDefault();
+                guardedNavigate('dm');
+              "
+              data-i18n="nav.dm"
+              >DM</a
+            >
+          </div>
+          <div class="footer-nav-row footer-nav-bottom-row">
+            <a
+              href="#contact"
+              onclick="
+                event.preventDefault();
+                navigateTo('contact');
+              "
+              data-i18n="nav.contact"
+              >お問い合わせ</a
+            >
+          </div>
+        </nav>
+
+        <div class="footer-copyright">
+          © 2026 HIBI. All Rights<br />Reserved.
+        </div>
+      </div>
+    </footer>
+
+    <!-- モーダル1: プロフィール設定（スクロール内に言語設定・居住地設定も統合） -->
     <div
       id="editProfileModal"
       class="modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="editProfileModalTitle">
-      <div class="modal-card">
+      <div class="modal-card modal-scrollable">
         <div class="modal-header">
           <h2 id="editProfileModalTitle" data-i18n="modal.editProfileTitle">
             プロフィール設定
@@ -845,10 +886,25 @@
             <input id="editAvatarInput" type="file" accept="image/*" />
             <div id="avatarPreviewBox" class="preview-box"></div>
           </div>
+
+          <div class="form-group">
+            <label
+              for="editAvatarRatioSelect"
+              data-i18n="modal.avatarRatioLabel"
+              >アイコンの画角</label
+            >
+            <select id="editAvatarRatioSelect" class="sort-select full-width">
+              <option value="1/1">1:1（スクエア）</option>
+              <option value="4/3">4:3（標準）</option>
+              <option value="16/9">16:9（ワイド）</option>
+            </select>
+          </div>
+
           <div class="form-group">
             <label for="editNameInput" data-i18n="modal.nameLabel">名前</label>
             <input id="editNameInput" type="text" required />
           </div>
+
           <div class="form-group">
             <label for="editHandleInput" data-i18n="modal.handleLabel"
               >ユーザーネーム（@ID）</label
@@ -857,15 +913,51 @@
               id="editHandleInput"
               type="text"
               data-i18n-placeholder="modal.handlePh"
-              placeholder="例：@haruto_film"
+              placeholder=""
               required />
           </div>
+
           <div class="form-group">
             <label for="editBioInput" data-i18n="modal.bioLabel"
               >自己紹介文</label
             >
             <textarea id="editBioInput" rows="3" placeholder=""></textarea>
           </div>
+
+          <hr class="modal-divider" />
+
+          <div class="form-group">
+            <label data-i18n="account.langTitle">表示言語 / Language</label>
+            <div class="lang-switch-group">
+              <button
+                type="button"
+                class="btn-light-border lang-choice-btn active"
+                data-lang="ja">
+                日本語
+              </button>
+              <button
+                type="button"
+                class="btn-light-border lang-choice-btn"
+                data-lang="en">
+                English
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editLocationInput" data-i18n="account.locationLabel">
+              住んでいる場所（撮影仲間マッチングに必須）
+            </label>
+            <p class="form-hint" data-i18n="account.locationDesc">
+              日本語・ひらがな・カタカナ・英語いずれの表記でも同じ都市として認識されます。
+            </p>
+            <input
+              id="editLocationInput"
+              type="text"
+              data-i18n-placeholder="account.locationPh"
+              placeholder="例：東京、渋谷、京都、大阪、Toronto、トロント..." />
+          </div>
+
           <div class="modal-actions">
             <button
               type="button"
@@ -886,14 +978,14 @@
       </div>
     </div>
 
-    <!-- モーダル2: 新規投稿＆編集 -->
+    <!-- モーダル2: 新規投稿＆編集（画角設定あり） -->
     <div
       id="postModal"
       class="modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="postModalTitle">
-      <div class="modal-card">
+      <div class="modal-card modal-scrollable">
         <div class="modal-header">
           <h2 id="postModalTitle" data-i18n="modal.newPostTitle">
             新しい日々を投稿する
@@ -914,6 +1006,20 @@
             <input id="postMediaInput" type="file" accept="image/*,video/*" />
             <div id="mediaPreviewBox" class="preview-box"></div>
           </div>
+
+          <div class="form-group">
+            <label for="postAspectRatioSelect" data-i18n="modal.postRatioLabel"
+              >写真の画角</label
+            >
+            <select id="postAspectRatioSelect" class="sort-select full-width">
+              <option value="4/3">4:3（標準）</option>
+              <option value="1/1">1:1（スクエア）</option>
+              <option value="16/9">16:9（ワイド）</option>
+              <option value="3/4">3:4（縦長）</option>
+              <option value="auto">元の比率のまま</option>
+            </select>
+          </div>
+
           <div class="form-group">
             <label for="postCaptionInput" data-i18n="modal.captionLabel"
               >写真の説明文</label
@@ -1131,6 +1237,95 @@
             リンクをコピーする
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- モーダル6: 写真選択時の撮影情報自動抽出 選択ポップアップ -->
+    <div
+      id="exifExtractChoiceModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exifChoiceTitle">
+      <div class="modal-card modal-compact">
+        <div class="modal-header">
+          <h2 id="exifChoiceTitle" data-i18n="modal.exifChoiceTitle">
+            撮影情報の入力方法を選択
+          </h2>
+          <button
+            type="button"
+            class="icon-btn close-btn"
+            onclick="closeModal('exifExtractChoiceModal')">
+            ×
+          </button>
+        </div>
+        <p class="form-hint" data-i18n="modal.exifChoiceDesc">
+          選択した写真から撮影情報（カメラ・焦点距離・F値・ISOなど）を自動で抜き取りますか？それとも自分で入力しますか？
+        </p>
+        <div class="option-btn-stack" style="margin-top: 14px">
+          <button
+            id="extractExifAutoBtn"
+            type="button"
+            class="btn-solid-dark full-width"
+            data-i18n="modal.extractAutoBtn">
+            写真から自動で情報を抜き取る
+          </button>
+          <button
+            id="extractExifManualBtn"
+            type="button"
+            class="btn-light-border full-width"
+            data-i18n="modal.extractManualBtn">
+            自分で入力する
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- モーダル7: アイコン拡大ポップアップ -->
+    <div
+      id="avatarZoomModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="avatarZoomTitle">
+      <div class="modal-card modal-compact">
+        <div class="modal-header">
+          <h2 id="avatarZoomTitle">プロフィールアイコン</h2>
+          <button
+            type="button"
+            class="icon-btn close-btn"
+            onclick="closeModal('avatarZoomModal')">
+            ×
+          </button>
+        </div>
+        <div class="avatar-zoom-body">
+          <img
+            id="avatarZoomImg"
+            src=""
+            alt="拡大アイコン"
+            class="avatar-zoom-img" />
+        </div>
+      </div>
+    </div>
+
+    <!-- モーダル8: フォロワー・フォロー中一覧ポップアップ -->
+    <div
+      id="followListModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="followListModalTitle">
+      <div class="modal-card modal-compact">
+        <div class="modal-header">
+          <h2 id="followListModalTitle">一覧</h2>
+          <button
+            type="button"
+            class="icon-btn close-btn"
+            onclick="closeModal('followListModal')">
+            ×
+          </button>
+        </div>
+        <div id="followListItems" class="follow-list-items"></div>
       </div>
     </div>
 

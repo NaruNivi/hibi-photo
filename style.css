@@ -233,13 +233,31 @@ video {
     letter-spacing: 0.05em;
 }
 
-.drawer-nav ul {
+.drawer-nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 16px;
+}
+
+.drawer-main-list {
     list-style: none;
     margin: 0;
     padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 4px;
+}
+
+.drawer-bottom-settings {
+    margin-top: 24px;
+    padding: 14px 12px 0;
+    border-top: 1px solid #e3e0d6;
+}
+
+.drawer-settings-link {
+    font-weight: 600;
 }
 
 .nav-item {
@@ -272,7 +290,7 @@ video {
 .main-container {
     max-width: 1120px;
     margin: 0 auto;
-    padding: 28px 20px 72px;
+    padding: 28px 20px 56px;
 }
 
 .page-section {
@@ -375,7 +393,7 @@ video {
     font-size: 0.9rem;
 }
 
-/* ===== フォーム＆アカウントカード ===== */
+/* ===== フォーム＆設定カード ===== */
 .form-card,
 .account-card {
     background: #ffffff;
@@ -460,6 +478,12 @@ video {
     font-weight: 600;
 }
 
+.modal-divider {
+    border: 0;
+    border-top: 1px solid #e3e0d6;
+    margin: 20px 0;
+}
+
 /* ===== ギャラリー＆検索バー ===== */
 .gallery-toolbar,
 .matching-search-bar {
@@ -527,11 +551,35 @@ video {
     overflow: hidden;
 }
 
+.photo-thumb-wrap.ratio-1-1 {
+    aspect-ratio: 1 / 1;
+}
+
+.photo-thumb-wrap.ratio-16-9 {
+    aspect-ratio: 16 / 9;
+}
+
+.photo-thumb-wrap.ratio-3-4 {
+    aspect-ratio: 3 / 4;
+}
+
+.photo-thumb-wrap.ratio-auto {
+    aspect-ratio: auto;
+    min-height: 180px;
+}
+
 .photo-thumb-wrap img,
 .photo-thumb-wrap video {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.photo-thumb-wrap.ratio-auto img,
+.photo-thumb-wrap.ratio-auto video {
+    height: auto;
+    max-height: 360px;
+    object-fit: contain;
 }
 
 .post-option-trigger {
@@ -908,6 +956,16 @@ video {
     gap: 10px;
 }
 
+.dm-header-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 1px solid #dcd8cc;
+    flex-shrink: 0;
+}
+
 .dm-chat-header {
     font-weight: 700;
     font-size: 0.92rem;
@@ -927,6 +985,20 @@ video {
     max-height: 340px;
 }
 
+.dm-bubble-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dm-bubble-row.mine {
+    align-items: flex-end;
+}
+
+.dm-bubble-row.theirs {
+    align-items: flex-start;
+}
+
 .dm-bubble {
     max-width: 75%;
     padding: 9px 14px;
@@ -935,14 +1007,18 @@ video {
 }
 
 .dm-bubble.mine {
-    align-self: flex-end;
     background: #1f1e1b;
     color: #ffffff;
 }
 
 .dm-bubble.theirs {
-    align-self: flex-start;
     background: #eceae2;
+}
+
+.dm-read-status {
+    font-size: 0.72rem;
+    color: #706e66;
+    padding-right: 4px;
 }
 
 .dm-input-form {
@@ -959,7 +1035,7 @@ video {
     border-radius: 999px;
 }
 
-/* ===== プロフィール＆通知 ===== */
+/* ===== プロフィール・フォロワー/フォロー・通知＆いいね横並び ===== */
 .profile-header-card {
     background: #ffffff;
     border: 1px solid #e3e0d6;
@@ -971,12 +1047,30 @@ video {
 }
 
 .profile-avatar {
-    width: 92px;
-    height: 92px;
+    width: 96px;
+    height: 96px;
     border-radius: 999px;
     object-fit: cover;
     border: 1px solid #e3e0d6;
     flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.profile-avatar:hover {
+    transform: scale(1.03);
+}
+
+.profile-avatar.ratio-4-3 {
+    width: 112px;
+    height: 84px;
+    border-radius: 16px;
+}
+
+.profile-avatar.ratio-16-9 {
+    width: 128px;
+    height: 72px;
+    border-radius: 14px;
 }
 
 .profile-name {
@@ -1003,9 +1097,23 @@ video {
 
 .profile-stats {
     display: flex;
+    align-items: center;
     gap: 20px;
     margin-bottom: 14px;
     font-size: 0.88rem;
+}
+
+.stat-link-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+}
+
+.stat-link-btn:hover {
+    background: #eceae2;
 }
 
 .profile-actions {
@@ -1014,8 +1122,16 @@ video {
     gap: 10px;
 }
 
-.notification-panel {
-    margin-top: 24px;
+.profile-bottom-split {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.notification-panel,
+.liked-panel {
     background: #ffffff;
     border: 1px solid #e3e0d6;
     border-radius: 16px;
@@ -1091,6 +1207,112 @@ video {
     color: #706e66;
 }
 
+.liked-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.follow-list-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.follow-user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #efede6;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.follow-user-row:hover {
+    background: #f7f6f2;
+}
+
+.avatar-zoom-body {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+}
+
+.avatar-zoom-img {
+    max-width: 100%;
+    max-height: 62vh;
+    border-radius: 14px;
+    object-fit: contain;
+}
+
+/* ===== フッター ===== */
+.site-footer {
+    max-width: 1120px;
+    margin: 0 auto 28px;
+    padding: 0 20px;
+}
+
+.footer-card {
+    background: #f2f0ea;
+    border: 1px solid #e3e0d6;
+    border-radius: 0 0 22px 22px;
+    padding: 26px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.footer-kanji {
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+}
+
+.footer-sub {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    letter-spacing: 0.14em;
+    color: #5d5b54;
+}
+
+.footer-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    font-size: 0.86rem;
+    color: #2f2d28;
+}
+
+.footer-nav-row a:hover {
+    text-decoration: underline;
+}
+
+.footer-copyright {
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #65635c;
+    text-align: right;
+    flex-shrink: 0;
+}
+
 /* ===== モーダル＆プレビュー＆トースト ===== */
 .modal-backdrop {
     position: fixed;
@@ -1116,6 +1338,11 @@ video {
     border: 1px solid #e3e0d6;
     border-radius: 18px;
     padding: 22px;
+}
+
+.modal-scrollable {
+    max-height: 82vh;
+    overflow-y: auto;
 }
 
 .modal-compact {
@@ -1213,11 +1440,12 @@ video {
     transform: translate(-50%, 0);
 }
 
-/* ===== レスポンシブ ===== */
+/* ===== レスポンシブ（PC維持・スマホはシンプルで見やすく調整） ===== */
 @media (max-width: 900px) {
 
     .hero-box,
-    .detail-card {
+    .detail-card,
+    .profile-bottom-split {
         grid-template-columns: 1fr;
     }
 
@@ -1226,25 +1454,58 @@ video {
     .photographer-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .footer-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .footer-nav {
+        align-items: flex-start;
+    }
+
+    .footer-nav-row {
+        justify-content: flex-start;
+    }
+
+    .footer-copyright {
+        text-align: left;
+    }
 }
 
 @media (max-width: 768px) {
+    .main-container {
+        padding: 18px 14px 36px;
+    }
 
     .philosophy-grid,
     .photo-grid,
     .photographer-grid,
-    .exif-inputs-grid {
+    .exif-inputs-grid,
+    .liked-mini-grid {
         grid-template-columns: 1fr;
     }
 
+    .gallery-toolbar,
+    .matching-search-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sort-select {
+        width: 100%;
+    }
+
     .hero-box {
-        padding: 20px;
+        padding: 18px;
+        gap: 16px;
     }
 
     .profile-header-card {
         flex-direction: column;
         align-items: center;
         text-align: center;
+        padding: 18px;
     }
 
     .profile-stats,
@@ -1254,6 +1515,7 @@ video {
 
     .dm-layout {
         grid-template-columns: 1fr;
+        min-height: 380px;
     }
 
     .dm-layout.mobile-chat-open .dm-thread-list {
@@ -1266,5 +1528,14 @@ video {
 
     .dm-mobile-back {
         display: inline-block;
+    }
+
+    .footer-card {
+        padding: 20px 18px;
+        gap: 16px;
+    }
+
+    .footer-nav-row {
+        gap: 10px 14px;
     }
 }

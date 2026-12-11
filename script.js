@@ -104,7 +104,7 @@ const I18N = {
     "nav.matching": "撮影仲間マッチング",
     "nav.dm": "DM",
     "nav.profile": "プロフィール",
-    "nav.account": "アカウント",
+    "nav.settings": "設定",
     "nav.contact": "お問い合わせ",
     "nav.signup": "アカウント登録",
     "common.back": "← 前のページへ戻る",
@@ -156,6 +156,7 @@ const I18N = {
     "dm.backToList": "← 一覧",
     "dm.inputPh": "メッセージを入力...",
     "dm.sendBtn": "送信",
+    "dm.read": "既読",
     "dm.emptyThreads": "メッセージ履歴はありません。",
     "dm.selectPrompt": "メッセージ相手を選択してください",
     "profile.toMyProfile": "自分のプロフィールへ",
@@ -170,19 +171,15 @@ const I18N = {
     "profile.myGallery": "マイフォトギャラリー",
     "profile.empty": "まだ投稿がありません。「投稿する」ボタンから写真や動画を追加してください。",
     "notif.title": "通知",
-    "notif.testBtn": "テスト通知を受信",
     "notif.markAllRead": "すべて既読にする",
     "notif.empty": "新しい通知はありません（フォローや投稿へのいいねが届くとここに表示されます）。",
     "notif.followedYou": "さんがあなたをフォローしました",
     "notif.likedYourPost": "さんがあなたの投稿にいいねしました",
-    "account.subtitle": "アカウント設定（居住地・言語）といいねした投稿の管理",
-    "account.settingsTitle": "設定",
+    "settings.subtitle": "アカウント管理とデータの初期化",
     "account.langTitle": "表示言語 / Language",
-    "account.langDesc": "サイト全体の表示言語を日本語と英語で切り替えます",
     "account.locationLabel": "住んでいる場所（撮影仲間マッチングに必須）",
-    "account.locationDesc": "マッチング機能を利用するには、お住まいの地域・都市名を設定してください。日本語・ひらがな・カタカナ・英語いずれの表記でも同じ都市として認識されます。",
+    "account.locationDesc": "日本語・ひらがな・カタカナ・英語いずれの表記でも同じ都市として認識されます。",
     "account.locationPh": "例：東京、渋谷、京都、大阪、Toronto、トロント...",
-    "account.saveLocationBtn": "場所を保存する",
     "account.sessionTitle": "アカウント管理",
     "account.signOutBtn": "サインアウト",
     "account.resetBtn": "保存データを初期化",
@@ -201,9 +198,11 @@ const I18N = {
     "contact.sent": "お問い合わせを受け付けました。ご連絡ありがとうございます。",
     "modal.editProfileTitle": "プロフィール設定",
     "modal.avatarLabel": "アイコン画像を変更（現像済みの写真であれば全形式対応）",
+    "modal.avatarRatioLabel": "アイコンの画角",
+    "modal.postRatioLabel": "写真の画角",
     "modal.nameLabel": "名前",
     "modal.handleLabel": "ユーザーネーム（@ID）",
-    "modal.handlePh": "例：@haruto_film",
+    "modal.handlePh": "",
     "modal.bioLabel": "自己紹介文",
     "modal.saveProfile": "設定する",
     "modal.newPostTitle": "新しい日々を投稿する",
@@ -232,6 +231,10 @@ const I18N = {
     "modal.commentPh": "コメントを入力...",
     "modal.shareTitle": "投稿をシェアする",
     "modal.shareDesc": "送る方法・アプリを選択してください",
+    "modal.exifChoiceTitle": "撮影情報の入力方法を選択",
+    "modal.exifChoiceDesc": "選択した写真から撮影情報（カメラ・焦点距離・F値・ISOなど）を自動で抜き取りますか？それとも自分で入力しますか？",
+    "modal.extractAutoBtn": "写真から自動で情報を抜き取る",
+    "modal.extractManualBtn": "自分で入力する",
     "share.line": "LINEで送る",
     "share.instagram": "Instagramでシェア",
     "share.email": "メールで送る",
@@ -249,7 +252,7 @@ const I18N = {
     "detail.comment": "コメント",
     "detail.share": "シェア",
     "toast.needSignup": "閲覧するにはアカウント作成が必要です",
-    "toast.needLocation": "マッチングを使うには「アカウント」の設定から住んでいる場所を登録してください",
+    "toast.needLocation": "マッチングを使うにはプロフィール設定から住んでいる場所を登録してください",
     "toast.locationSaved": "住んでいる場所を保存しました",
     "toast.registered": "アカウントを作成しました",
     "toast.signedIn": "サインインしました",
@@ -258,7 +261,6 @@ const I18N = {
     "toast.storageFull": "画像容量が大きいため一部データは現在開いている画面のみ保持されます",
     "toast.liked": "いいねしました",
     "toast.unliked": "いいねを解除しました",
-    "toast.notifReceived": "新しい通知が届きました",
     "toast.notifAllRead": "すべての通知を既読にしました",
     "toast.sharedLine": "LINEの共有画面を開きました",
     "toast.sharedInsta": "リンクをコピーしてInstagramを開きました",
@@ -273,7 +275,9 @@ const I18N = {
     "toast.posted": "プロフィールに投稿しました",
     "toast.edited": "投稿を編集しました",
     "toast.deleted": "投稿を削除しました",
-    "toast.uploadFailed": "メディアのアップロードに失敗しました。Supabaseの設定をご確認ください。"
+    "toast.uploadFailed": "メディアのアップロードに失敗しました。Supabaseの設定をご確認ください。",
+    "toast.exifExtracted": "写真から取得できる情報を入力欄へ反映しました",
+    "toast.exifNotFound": "写真に埋め込まれた撮影情報が見つかりませんでした。手入力してください"
   },
   en: {
     "header.register": "Sign Up",
@@ -282,7 +286,7 @@ const I18N = {
     "nav.matching": "Photo Partners",
     "nav.dm": "DM",
     "nav.profile": "Profile",
-    "nav.account": "Account",
+    "nav.settings": "Settings",
     "nav.contact": "Contact",
     "nav.signup": "Create Account",
     "common.back": "← Back to Previous Page",
@@ -334,6 +338,7 @@ const I18N = {
     "dm.backToList": "← Chats",
     "dm.inputPh": "Write a message...",
     "dm.sendBtn": "Send",
+    "dm.read": "Read",
     "dm.emptyThreads": "No message history yet.",
     "dm.selectPrompt": "Select a conversation",
     "profile.toMyProfile": "My Profile",
@@ -348,20 +353,16 @@ const I18N = {
     "profile.myGallery": "My Photo Gallery",
     "profile.empty": "No posts yet. Tap 'New Post' to upload a photo or video.",
     "notif.title": "Notifications",
-    "notif.testBtn": "Simulate Notification",
     "notif.markAllRead": "Mark all read",
     "notif.empty": "No notifications yet. Follows and likes on your posts will appear here.",
     "notif.followedYou": " followed you",
     "notif.likedYourPost": " liked your post",
-    "account.subtitle": "Manage your location, language settings, and liked posts",
-    "account.settingsTitle": "Settings",
+    "settings.subtitle": "Manage your account session and saved data",
     "account.langTitle": "Display Language",
-    "account.langDesc": "Switch the site language between Japanese and English",
     "account.locationLabel": "Your Location (Required for Photo Partner Matching)",
-    "account.locationDesc": "Please set your city or region to use the matching feature. Japanese, Hiragana, Katakana, and English spellings for the same city are matched automatically.",
+    "account.locationDesc": "Japanese, Hiragana, Katakana, and English spellings for the same city are matched automatically.",
     "account.locationPh": "e.g. Tokyo, Shibuya, Kyoto, Osaka, Toronto...",
-    "account.saveLocationBtn": "Save Location",
-    "account.sessionTitle": "Account Session & Data",
+    "account.sessionTitle": "Account Management",
     "account.signOutBtn": "Sign Out",
     "account.resetBtn": "Reset Saved Data",
     "account.statusRegistered": "Signed in as: ",
@@ -379,9 +380,11 @@ const I18N = {
     "contact.sent": "Your inquiry has been received. Thank you for reaching out.",
     "modal.editProfileTitle": "Edit Profile",
     "modal.avatarLabel": "Change Profile Icon (Any developed photo format)",
+    "modal.avatarRatioLabel": "Icon Aspect Ratio",
+    "modal.postRatioLabel": "Photo Aspect Ratio",
     "modal.nameLabel": "Name",
     "modal.handleLabel": "Username (@ID)",
-    "modal.handlePh": "e.g. @haruto_film",
+    "modal.handlePh": "",
     "modal.bioLabel": "Bio",
     "modal.saveProfile": "Save Changes",
     "modal.newPostTitle": "Post a New Moment",
@@ -410,6 +413,10 @@ const I18N = {
     "modal.commentPh": "Add a comment...",
     "modal.shareTitle": "Share This Post",
     "modal.shareDesc": "Choose how or where you want to send it",
+    "modal.exifChoiceTitle": "Choose Shooting Info Input",
+    "modal.exifChoiceDesc": "Would you like to extract shooting info (camera, focal length, aperture, ISO, etc.) from the selected photo automatically, or enter it yourself?",
+    "modal.extractAutoBtn": "Extract Info Automatically",
+    "modal.extractManualBtn": "Enter Manually",
     "share.line": "Send via LINE",
     "share.instagram": "Share on Instagram",
     "share.email": "Send via Email",
@@ -427,7 +434,7 @@ const I18N = {
     "detail.comment": "Comment",
     "detail.share": "Share",
     "toast.needSignup": "Please create an account to view this page",
-    "toast.needLocation": "Please set your location in Account Settings before using Matching",
+    "toast.needLocation": "Please set your location in Profile Settings before using Matching",
     "toast.locationSaved": "Your location has been saved",
     "toast.registered": "Account created successfully",
     "toast.signedIn": "Signed in",
@@ -436,7 +443,6 @@ const I18N = {
     "toast.storageFull": "Media file is large; kept in active session memory",
     "toast.liked": "Liked post",
     "toast.unliked": "Like removed",
-    "toast.notifReceived": "New notification received",
     "toast.notifAllRead": "All notifications marked as read",
     "toast.sharedLine": "Opened LINE share screen",
     "toast.sharedInsta": "Link copied & opened Instagram",
@@ -451,7 +457,9 @@ const I18N = {
     "toast.posted": "Posted to your profile",
     "toast.edited": "Post updated",
     "toast.deleted": "Post deleted",
-    "toast.uploadFailed": "Failed to upload media. Please check your Supabase settings."
+    "toast.uploadFailed": "Failed to upload media. Please check your Supabase settings.",
+    "toast.exifExtracted": "Extracted available info from the photo",
+    "toast.exifNotFound": "No embedded shooting info found in the photo. Please enter manually"
   }
 };
 
@@ -460,7 +468,7 @@ function t(key) {
 }
 
 // ===== 状態管理 =====
-const STORAGE_KEY = "hibi_app_state_v4";
+const STORAGE_KEY = "hibi_app_state_v5";
 
 const DEFAULT_AVATAR =
   "data:image/svg+xml;utf8," +
@@ -482,9 +490,12 @@ let currentUser = {
   email: "",
   area: "",
   avatar: DEFAULT_AVATAR,
+  avatarRatio: "1/1",
   bio: "",
   followers: 0,
-  following: 0
+  following: 0,
+  followerIds: [],
+  followingIds: []
 };
 
 let users = { me: currentUser };
@@ -504,6 +515,7 @@ let uploadedAvatarFile = null;
 let currentPageName = "home";
 let pageHistory = ["home"];
 let isHandlingPopState = false;
+let realtimeChannel = null;
 
 function isCurrentUserOwner(postUserId) {
   return postUserId === "me" || (currentUser.id !== "me" && postUserId === currentUser.id);
@@ -537,7 +549,12 @@ function loadStateFromStorage() {
     if (saved.currentLang) currentLang = saved.currentLang;
     if (Array.isArray(saved.registeredAccounts)) registeredAccounts = saved.registeredAccounts;
     if (saved.currentUser) {
-      currentUser = { ...currentUser, ...saved.currentUser };
+      currentUser = {
+        ...currentUser,
+        ...saved.currentUser,
+        followerIds: Array.isArray(saved.currentUser.followerIds) ? saved.currentUser.followerIds : [],
+        followingIds: Array.isArray(saved.currentUser.followingIds) ? saved.currentUser.followingIds : []
+      };
     }
     if (saved.users) {
       users = { ...saved.users, me: currentUser };
@@ -550,6 +567,197 @@ function loadStateFromStorage() {
     if (saved.activeDmUserId) activeDmUserId = saved.activeDmUserId;
   } catch (_err) {
     // 破損データ時は初期状態で継続
+  }
+}
+
+// ===== リアルタイム通知・フォロー・DM同期 =====
+function setupRealtimeSubscriptions() {
+  if (!supabaseClient || !isRegistered || currentUser.id === "me") return;
+  if (realtimeChannel) {
+    supabaseClient.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+
+  realtimeChannel = supabaseClient
+    .channel(`hibi-realtime-${currentUser.id}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "notifications",
+        filter: `recipient_user_id=eq.${currentUser.id}`
+      },
+      async (payload) => {
+        const row = payload.new;
+        await fetchAllProfiles();
+        const actor = users[row.actor_user_id];
+        const actorName = actor?.name || (currentLang === "en" ? "Someone" : "他のユーザー");
+        const actorAvatar = actor?.avatar || DEFAULT_AVATAR;
+
+        const exists = notifications.some(n => String(n.dbId || n.id) === String(row.id));
+        if (!exists) {
+          notifications.unshift({
+            id: row.id,
+            dbId: row.id,
+            type: row.type || "like",
+            actorId: row.actor_user_id,
+            actorName,
+            actorAvatar,
+            postId: row.post_id,
+            postThumb: row.post_thumb || null,
+            createdAt: new Date(row.created_at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            read: !!row.read
+          });
+          updateNotificationBadges();
+          saveStateToStorage();
+          if (currentPageName === "profile") {
+            renderNotifications();
+          }
+          const msg = row.type === "follow"
+            ? `${actorName}${t("notif.followedYou")}`
+            : `${actorName}${t("notif.likedYourPost")}`;
+          showToast(msg);
+        }
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "direct_messages"
+      },
+      async (payload) => {
+        const row = payload.new || payload.old;
+        if (!row) return;
+        if (row.recipient_id !== currentUser.id && row.sender_id !== currentUser.id) return;
+        await fetchDirectMessages();
+        if (currentPageName === "dm") {
+          renderDmPage();
+        }
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "posts"
+      },
+      async () => {
+        await fetchAllPosts();
+        if (currentPageName === "gallery") renderGallery();
+        if (currentPageName === "profile") renderProfile();
+      }
+    )
+    .subscribe();
+}
+
+async function fetchNotificationsFromSupabase() {
+  if (!supabaseClient || !isRegistered || currentUser.id === "me") return;
+  const { data, error } = await supabaseClient
+    .from("notifications")
+    .select("*")
+    .eq("recipient_user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error || !data) return;
+
+  notifications = data.map(row => {
+    const actor = users[row.actor_user_id];
+    return {
+      id: row.id,
+      dbId: row.id,
+      type: row.type || "like",
+      actorId: row.actor_user_id,
+      actorName: actor?.name || (currentLang === "en" ? "Someone" : "他のユーザー"),
+      actorAvatar: actor?.avatar || DEFAULT_AVATAR,
+      postId: row.post_id,
+      postThumb: row.post_thumb || null,
+      createdAt: new Date(row.created_at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      read: !!row.read
+    };
+  });
+  updateNotificationBadges();
+  saveStateToStorage();
+}
+
+async function fetchFollowsFromSupabase() {
+  if (!supabaseClient || !isRegistered || currentUser.id === "me") return;
+  const { data, error } = await supabaseClient.from("follows").select("*");
+  if (error || !data) return;
+
+  const followerIds = data.filter(r => r.following_id === currentUser.id).map(r => r.follower_id);
+  const followingIds = data.filter(r => r.follower_id === currentUser.id).map(r => r.following_id);
+
+  currentUser.followerIds = followerIds;
+  currentUser.followingIds = followingIds;
+  currentUser.followers = followerIds.length;
+  currentUser.following = followingIds.length;
+  users[currentUser.id] = currentUser;
+
+  Object.values(users).forEach(u => {
+    if (!u || u.id === "me") return;
+    u.isFollowing = followingIds.includes(u.id);
+    u.followerIds = data.filter(r => r.following_id === u.id).map(r => r.follower_id);
+    u.followingIds = data.filter(r => r.follower_id === u.id).map(r => r.following_id);
+    u.followers = u.followerIds.length;
+    u.following = u.followingIds.length;
+  });
+}
+
+async function fetchDirectMessages() {
+  if (!supabaseClient || !isRegistered || currentUser.id === "me") return;
+  const { data, error } = await supabaseClient
+    .from("direct_messages")
+    .select("*")
+    .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+    .order("created_at", { ascending: true });
+
+  if (error || !data) return;
+
+  const nextThreads = { ...dmThreads };
+  data.forEach(row => {
+    const isMine = row.sender_id === currentUser.id;
+    const partnerId = isMine ? row.recipient_id : row.sender_id;
+    if (!nextThreads[partnerId]) nextThreads[partnerId] = [];
+    const existingIdx = nextThreads[partnerId].findIndex(m => m.dbId === row.id);
+    const msgObj = {
+      dbId: row.id,
+      sender: isMine ? "mine" : "theirs",
+      text: row.body,
+      isRead: !!row.is_read
+    };
+    if (existingIdx >= 0) {
+      nextThreads[partnerId][existingIdx] = msgObj;
+    } else {
+      nextThreads[partnerId].push(msgObj);
+    }
+  });
+  dmThreads = nextThreads;
+  saveStateToStorage();
+}
+
+async function markThreadMessagesAsRead(partnerId) {
+  if (!partnerId || !dmThreads[partnerId]) return;
+  let changed = false;
+  dmThreads[partnerId].forEach(m => {
+    if (m.sender === "theirs" && !m.isRead) {
+      m.isRead = true;
+      changed = true;
+    }
+  });
+  if (changed) saveStateToStorage();
+
+  if (supabaseClient && isRegistered && currentUser.id !== "me") {
+    await supabaseClient
+      .from("direct_messages")
+      .update({ is_read: true })
+      .eq("sender_id", partnerId)
+      .eq("recipient_id", currentUser.id)
+      .eq("is_read", false);
   }
 }
 
@@ -571,6 +779,10 @@ async function initSupabaseSession() {
     if (nextSession?.user) {
       await applyAuthenticatedUser(nextSession.user);
     } else {
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
       isRegistered = false;
       currentUser = {
         id: "me",
@@ -579,15 +791,17 @@ async function initSupabaseSession() {
         email: "",
         area: "",
         avatar: DEFAULT_AVATAR,
+        avatarRatio: "1/1",
         bio: "",
         followers: 0,
-        following: 0
+        following: 0,
+        followerIds: [],
+        followingIds: []
       };
       users = { me: currentUser };
       posts = [];
       syncAuthUiState();
       renderProfile();
-      renderAccountPage();
     }
   });
 }
@@ -609,18 +823,29 @@ async function applyAuthenticatedUser(authUser) {
     area: profileRow?.area || "",
     bio: profileRow?.bio || "",
     avatar: profileRow?.avatar_url || DEFAULT_AVATAR,
+    avatarRatio: currentUser.avatarRatio || "1/1",
     followers: profileRow?.followers_count ?? 0,
-    following: profileRow?.following_count ?? 0
+    following: profileRow?.following_count ?? 0,
+    followerIds: currentUser.followerIds || [],
+    followingIds: currentUser.followingIds || []
   };
   users[authUser.id] = currentUser;
 
-  await Promise.all([fetchAllProfiles(), fetchAllPosts()]);
+  await Promise.all([
+    fetchAllProfiles(),
+    fetchAllPosts(),
+    fetchFollowsFromSupabase(),
+    fetchNotificationsFromSupabase(),
+    fetchDirectMessages()
+  ]);
+
+  setupRealtimeSubscriptions();
   syncAuthUiState();
   saveStateToStorage();
   renderProfile();
-  renderAccountPage();
   if (currentPageName === "gallery") renderGallery();
   if (currentPageName === "matching") renderMatching(currentUser.area || "");
+  if (currentPageName === "dm") renderDmPage();
 }
 
 async function fetchAllProfiles() {
@@ -630,6 +855,7 @@ async function fetchAllProfiles() {
 
   const nextUsers = {};
   data.forEach(row => {
+    const prev = users[row.id];
     nextUsers[row.id] = {
       id: row.id,
       name: row.name,
@@ -637,9 +863,12 @@ async function fetchAllProfiles() {
       area: row.area || "",
       bio: row.bio || "",
       avatar: row.avatar_url || DEFAULT_AVATAR,
+      avatarRatio: prev?.avatarRatio || "1/1",
       followers: row.followers_count ?? 0,
       following: row.following_count ?? 0,
-      isFollowing: false
+      followerIds: prev?.followerIds || [],
+      followingIds: prev?.followingIds || [],
+      isFollowing: prev?.isFollowing || false
     };
   });
   if (currentUser.id !== "me") {
@@ -665,6 +894,7 @@ async function fetchAllPosts() {
     userId: row.user_id,
     type: row.media_type || "image",
     src: row.media_url,
+    aspectRatio: row.aspect_ratio || "4/3",
     caption: row.caption,
     location: row.location || "",
     camera: row.camera || "",
@@ -710,6 +940,8 @@ async function syncProfileToSupabase() {
     area: currentUser.area || "",
     bio: currentUser.bio || "",
     avatar_url: currentUser.avatar && currentUser.avatar.startsWith("data:") ? "" : currentUser.avatar,
+    followers_count: currentUser.followers ?? 0,
+    following_count: currentUser.following ?? 0,
     updated_at: new Date().toISOString()
   });
 }
@@ -735,22 +967,18 @@ function syncAuthUiState() {
 }
 
 // ===== 通知 =====
-function addNotification({ type, actorId, actorName, actorAvatar, postId = null, postThumb = null }) {
-  notifications.unshift({
-    id: Date.now() + Math.floor(Math.random() * 1000),
-    type,
-    actorId: actorId || "me",
-    actorName,
-    actorAvatar: actorAvatar || DEFAULT_AVATAR,
-    postId,
-    postThumb,
-    createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    read: false
-  });
-  updateNotificationBadges();
-  saveStateToStorage();
-  if (currentPageName === "profile") {
-    renderNotifications();
+async function pushNotificationToRecipient({ recipientId, type, postId = null, postThumb = null }) {
+  if (!recipientId || recipientId === "me" || recipientId === currentUser.id) return;
+
+  if (supabaseClient && isRegistered && currentUser.id !== "me") {
+    await supabaseClient.from("notifications").insert({
+      recipient_user_id: recipientId,
+      actor_user_id: currentUser.id,
+      type,
+      post_id: typeof postId === "number" ? postId : null,
+      post_thumb: postThumb && !postThumb.startsWith("data:") ? postThumb : "",
+      read: false
+    });
   }
 }
 
@@ -806,10 +1034,13 @@ function renderNotifications() {
       </div>
     `;
 
-    row.onclick = () => {
+    row.onclick = async () => {
       item.read = true;
       saveStateToStorage();
       updateNotificationBadges();
+      if (supabaseClient && item.dbId) {
+        await supabaseClient.from("notifications").update({ read: true }).eq("id", item.dbId);
+      }
       if (item.type === "like" && item.postId && posts.some(p => String(p.id) === String(item.postId))) {
         openPostDetail(item.postId);
       } else if (item.actorId && users[item.actorId]) {
@@ -823,57 +1054,18 @@ function renderNotifications() {
   });
 }
 
-document.getElementById("markAllReadBtn").addEventListener("click", () => {
+document.getElementById("markAllReadBtn").addEventListener("click", async () => {
   notifications.forEach(n => { n.read = true; });
   saveStateToStorage();
   renderNotifications();
+  if (supabaseClient && isRegistered && currentUser.id !== "me") {
+    await supabaseClient
+      .from("notifications")
+      .update({ read: true })
+      .eq("recipient_user_id", currentUser.id)
+      .eq("read", false);
+  }
   showToast(t("toast.notifAllRead"));
-});
-
-document.getElementById("simulateNotifBtn").addEventListener("click", () => {
-  const sampleActors = [
-    { id: "sample_aoi", name: currentLang === "en" ? "Aoi" : "アオイ", handle: "@aoi_35mm", bio: "35mm film & street snapshots." },
-    { id: "sample_kenji", name: currentLang === "en" ? "Kenji" : "ケンジ", handle: "@kenji_mono", bio: "Monochrome & night walks." }
-  ];
-  const pick = sampleActors[notifications.length % sampleActors.length];
-
-  if (!users[pick.id]) {
-    users[pick.id] = {
-      id: pick.id,
-      name: pick.name,
-      handle: pick.handle,
-      area: currentUser.area || (currentLang === "en" ? "Tokyo" : "東京"),
-      avatar: DEFAULT_AVATAR,
-      bio: pick.bio,
-      followers: 12,
-      following: 8,
-      isFollowing: false
-    };
-  }
-
-  const myPosts = posts.filter(p => isCurrentUserOwner(p.userId));
-  if (myPosts.length > 0 && notifications.length % 2 === 1) {
-    const targetPost = myPosts[0];
-    addNotification({
-      type: "like",
-      actorId: pick.id,
-      actorName: pick.name,
-      actorAvatar: DEFAULT_AVATAR,
-      postId: targetPost.id,
-      postThumb: targetPost.type === "image" ? targetPost.src : null
-    });
-  } else {
-    currentUser.followers += 1;
-    addNotification({
-      type: "follow",
-      actorId: pick.id,
-      actorName: pick.name,
-      actorAvatar: DEFAULT_AVATAR
-    });
-    renderProfile();
-  }
-
-  showToast(t("toast.notifReceived"));
 });
 
 // ===== メディアフォールバック =====
@@ -919,7 +1111,6 @@ function applyLanguage(lang) {
 
   syncAuthUiState();
   renderProfile();
-  renderAccountPage();
   if (currentPageName === "gallery") renderGallery();
   if (currentPageName === "matching") renderMatching(document.getElementById("areaInput").value);
   if (currentPageName === "dm") renderDmPage();
@@ -965,6 +1156,108 @@ function classifyDevelopedMedia(file) {
   return { valid: false, reason: "unsupported" };
 }
 
+// ===== 写真からの撮影情報（EXIF / ファイル情報）自動抽出 =====
+async function extractPhotoMetadata(file) {
+  const result = {
+    camera: "",
+    focalLength: "",
+    aperture: "",
+    iso: "",
+    situation: ""
+  };
+
+  if (!file) return result;
+
+  try {
+    const buf = await file.slice(0, 131072).arrayBuffer();
+    const view = new DataView(buf);
+    const decoder = new TextDecoder("latin1");
+    const ascii = decoder.decode(buf);
+
+    const knownCameras = [
+      "Nikon", "Canon", "Sony", "Fujifilm", "FUJIFILM", "Leica",
+      "Olympus", "OM System", "Ricoh", "GR", "Panasonic", "Lumix", "Pentax"
+    ];
+    for (const brand of knownCameras) {
+      const idx = ascii.indexOf(brand);
+      if (idx !== -1) {
+        const snippet = ascii.slice(idx, idx + 32).replace(/[^\x20-\x7e]/g, " ").trim();
+        const model = snippet.split(/\s{2,}|\0/)[0].trim();
+        if (model.length >= 2) {
+          result.camera = model;
+          break;
+        }
+      }
+    }
+
+    const mmMatch = ascii.match(/\b(14|16|18|20|23|24|28|35|40|50|55|70|85|100|135|200)mm\b/i);
+    if (mmMatch) {
+      result.focalLength = `${mmMatch[1]}mm`;
+    }
+
+    const fMatch = ascii.match(/\bf\/?(1\.2|1\.4|1\.8|2\.0|2\.8|4\.0|5\.6|8\.0|11|16)\b/i);
+    if (fMatch) {
+      result.aperture = `f/${fMatch[1]}`;
+    }
+
+    const isoMatch = ascii.match(/\bISO\s?(\d{2,6})\b/i);
+    if (isoMatch) {
+      result.iso = `ISO ${isoMatch[1]}`;
+    }
+
+    if (file.lastModified) {
+      const dt = new Date(file.lastModified);
+      result.situation = dt.toLocaleString(currentLang === "en" ? "en-US" : "ja-JP", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    // EXIF IFD 数値パース（JPEG APP1）
+    if (view.byteLength > 12 && view.getUint16(0, false) === 0xffd8) {
+      let offset = 2;
+      while (offset + 4 < view.byteLength) {
+        const marker = view.getUint16(offset, false);
+        const size = view.getUint16(offset + 2, false);
+        if (marker === 0xffe1 && offset + 10 < view.byteLength) {
+          const exifHeader = decoder.decode(buf.slice(offset + 4, offset + 10));
+          if (exifHeader === "Exif\0\0") {
+            const tiffStart = offset + 10;
+            const little = view.getUint16(tiffStart, false) === 0x4949;
+            const read16 = p => view.getUint16(p, little);
+            const read32 = p => view.getUint32(p, little);
+            const ifd0Offset = tiffStart + read32(tiffStart + 4);
+            if (ifd0Offset + 2 < view.byteLength) {
+              const entries = read16(ifd0Offset);
+              for (let i = 0; i < entries; i++) {
+                const eOff = ifd0Offset + 2 + i * 12;
+                if (eOff + 12 > view.byteLength) break;
+                const tag = read16(eOff);
+                const count = read32(eOff + 4);
+                const valOff = tiffStart + read32(eOff + 8);
+                if (tag === 0x0110 && !result.camera && valOff + count <= view.byteLength) {
+                  const modelStr = decoder.decode(buf.slice(valOff, valOff + count)).replace(/\0/g, "").trim();
+                  if (modelStr) result.camera = modelStr;
+                }
+              }
+            }
+          }
+          break;
+        }
+        if ((marker & 0xff00) !== 0xff00 || size < 2) break;
+        offset += 2 + size;
+      }
+    }
+  } catch (_err) {
+    // 解析不可時は空のまま返す
+  }
+
+  return result;
+}
+
 // ===== ページ移動時の入力クリア =====
 function clearNonDmInputs() {
   const inputIdsToClear = [
@@ -981,6 +1274,7 @@ function clearNonDmInputs() {
     "editNameInput",
     "editHandleInput",
     "editBioInput",
+    "editLocationInput",
     "postMediaInput",
     "postCaptionInput",
     "postLocationInput",
@@ -1013,18 +1307,23 @@ function clearNonDmInputs() {
   uploadedMediaFile = null;
   uploadedAvatarData = null;
   uploadedAvatarFile = null;
-
-  const accountLocInput = document.getElementById("accountLocationInput");
-  if (accountLocInput) {
-    accountLocInput.value = currentUser.area || "";
-  }
 }
 
-// ===== ページ履歴管理 =====
+// ===== ページ履歴管理＆リロード時ページ保持 =====
+const VALID_PAGES = ["home", "signup", "gallery", "detail", "matching", "dm", "profile", "settings", "contact"];
+
+function resolvePageFromHash() {
+  const rawHash = (window.location.hash || "").replace(/^#/, "").split("?")[0];
+  if (VALID_PAGES.includes(rawHash)) {
+    return rawHash;
+  }
+  return null;
+}
+
 window.addEventListener("popstate", (event) => {
   const targetPage = (event.state && event.state.page)
     ? event.state.page
-    : (pageHistory.length > 1 ? pageHistory[pageHistory.length - 2] : "home");
+    : (resolvePageFromHash() || (pageHistory.length > 1 ? pageHistory[pageHistory.length - 2] : "home"));
 
   if (event.state && event.state.profileUserId) {
     viewedProfileUserId = event.state.profileUserId;
@@ -1133,7 +1432,8 @@ function guardedNavigate(pageName, options = {}) {
 
   if (pageName === "matching" && !currentUser.area) {
     showToast(t("toast.needLocation"));
-    navigateTo("account", { replace: options.fromPopState });
+    viewedProfileUserId = currentUser.id !== "me" ? currentUser.id : "me";
+    navigateTo("profile", { replace: options.fromPopState });
     return;
   }
 
@@ -1169,6 +1469,12 @@ function navigateTo(pageName, options = {}) {
       pageHistory.push(pageName);
       window.history.pushState(stateObj, "", `#${pageName}`);
     }
+  } else if (window.location.hash !== `#${pageName}`) {
+    window.history.replaceState(
+      { page: pageName, profileUserId: pageName === "profile" ? viewedProfileUserId : null },
+      "",
+      `#${pageName}`
+    );
   }
 
   currentPageName = pageName;
@@ -1176,7 +1482,6 @@ function navigateTo(pageName, options = {}) {
   if (pageName === "gallery") renderGallery();
   if (pageName === "matching") renderMatching(currentUser.area || "");
   if (pageName === "profile") renderProfile();
-  if (pageName === "account") renderAccountPage();
   if (pageName === "dm") renderDmPage();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1312,11 +1617,28 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
   });
 });
 
+// ===== 画角クラス変換 =====
+function getAspectRatioClass(ratio) {
+  switch (ratio) {
+    case "1/1":
+      return "ratio-1-1";
+    case "16/9":
+      return "ratio-16-9";
+    case "3/4":
+      return "ratio-3-4";
+    case "auto":
+      return "ratio-auto";
+    default:
+      return "";
+  }
+}
+
 // ===== ギャラリー描画（アカウント検索＋キーワード検索対応） =====
 function createPhotoCard(post, allowOptions = false) {
   const author = users[post.userId] || currentUser;
   const card = document.createElement("div");
   card.className = "photo-card";
+  const ratioClass = getAspectRatioClass(post.aspectRatio || "4/3");
 
   const mediaHtml = post.type === "video"
     ? `<video src="${post.src}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
@@ -1327,7 +1649,7 @@ function createPhotoCard(post, allowOptions = false) {
     : "";
 
   card.innerHTML = `
-    <div class="photo-thumb-wrap" onclick="openPostDetail(${post.id})">
+    <div class="photo-thumb-wrap ${ratioClass}" onclick="openPostDetail(${post.id})">
       ${mediaHtml}
       ${optionBtnHtml}
     </div>
@@ -1522,7 +1844,7 @@ function openPostDetail(postId) {
   navigateTo("detail");
 }
 
-// ===== いいね =====
+// ===== いいね（投稿者本人への通知送信） =====
 async function toggleLike(postId, refreshDetail = false) {
   const post = posts.find(p => String(p.id) === String(postId));
   if (!post) return;
@@ -1536,12 +1858,10 @@ async function toggleLike(postId, refreshDetail = false) {
     post.likes += 1;
     showToast(t("toast.liked"));
 
-    if (isCurrentUserOwner(post.userId)) {
-      addNotification({
+    if (!isCurrentUserOwner(post.userId) && post.userId) {
+      await pushNotificationToRecipient({
+        recipientId: post.userId,
         type: "like",
-        actorId: currentUser.id,
-        actorName: currentUser.name,
-        actorAvatar: currentUser.avatar,
         postId: post.id,
         postThumb: post.type === "image" ? post.src : null
       });
@@ -1559,7 +1879,6 @@ async function toggleLike(postId, refreshDetail = false) {
   }
   renderGallery();
   renderProfile();
-  renderAccountPage();
 }
 
 // ===== シェアポップアップ =====
@@ -1606,7 +1925,6 @@ async function executeShareChannel(channel) {
   }
   renderGallery();
   renderProfile();
-  renderAccountPage();
 }
 
 // ===== コメントモーダル =====
@@ -1631,7 +1949,7 @@ function renderCommentList() {
   `).join("");
 }
 
-document.getElementById("commentForm").addEventListener("submit", (e) => {
+document.getElementById("commentForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const input = document.getElementById("commentInput");
   const text = input.value.trim();
@@ -1640,6 +1958,14 @@ document.getElementById("commentForm").addEventListener("submit", (e) => {
   const post = posts.find(p => String(p.id) === String(activeCommentPostId));
   if (post) {
     post.comments.push({ user: currentUser.name, text });
+    if (!isCurrentUserOwner(post.userId) && post.userId) {
+      await pushNotificationToRecipient({
+        recipientId: post.userId,
+        type: "like",
+        postId: post.id,
+        postThumb: post.type === "image" ? post.src : null
+      });
+    }
     input.value = "";
     saveStateToStorage();
     renderCommentList();
@@ -1671,7 +1997,8 @@ function scrollToMatchingResults() {
 function renderMatching(areaQuery = "") {
   if (!currentUser.area) {
     showToast(t("toast.needLocation"));
-    navigateTo("account", { replace: true });
+    viewedProfileUserId = currentUser.id !== "me" ? currentUser.id : "me";
+    navigateTo("profile", { replace: true });
     return;
   }
 
@@ -1715,7 +2042,6 @@ function renderMatching(areaQuery = "") {
     return;
   }
 
-  // マップ上の地名横にピン＋人数バッジを立てる（タップで下のアカウント一覧へ移動）
   pinCluster.style.display = "inline-flex";
   const cityPinBtn = document.createElement("button");
   cityPinBtn.type = "button";
@@ -1760,13 +2086,73 @@ document.getElementById("matchingSearchForm").addEventListener("submit", async (
   }
   if (!currentUser.area) {
     showToast(t("toast.needLocation"));
-    navigateTo("account");
+    viewedProfileUserId = currentUser.id !== "me" ? currentUser.id : "me";
+    navigateTo("profile");
     return;
   }
   await fetchAllProfiles();
   const val = document.getElementById("areaInput").value.trim() || currentUser.area;
   renderMatching(val);
 });
+
+// ===== アイコン拡大＆フォロワー／フォロー中一覧モーダル =====
+function openAvatarZoomModal(src, titleText) {
+  const img = document.getElementById("avatarZoomImg");
+  const title = document.getElementById("avatarZoomTitle");
+  if (img) img.src = src || DEFAULT_AVATAR;
+  if (title) title.textContent = titleText || "プロフィールアイコン";
+  openModal("avatarZoomModal");
+}
+
+function openFollowListModal(mode, targetUser) {
+  const titleEl = document.getElementById("followListModalTitle");
+  const itemsEl = document.getElementById("followListItems");
+  if (!titleEl || !itemsEl) return;
+
+  const isFollowers = mode === "followers";
+  titleEl.textContent = isFollowers
+    ? `${targetUser.name} - ${t("profile.followers")}`
+    : `${targetUser.name} - ${t("profile.following")}`;
+
+  const idList = isFollowers
+    ? (targetUser.followerIds || [])
+    : (targetUser.followingIds || []);
+
+  if (idList.length === 0) {
+    itemsEl.innerHTML = `<p class="notification-empty">${currentLang === "en" ? "No users yet." : "表示できるユーザーはまだいません。"}</p>`;
+    openModal("followListModal");
+    return;
+  }
+
+  itemsEl.innerHTML = "";
+  idList.forEach(uid => {
+    const person = users[uid] || {
+      id: uid,
+      name: currentLang === "en" ? "Member" : "メンバー",
+      handle: "",
+      avatar: DEFAULT_AVATAR
+    };
+    const row = document.createElement("div");
+    row.className = "follow-user-row";
+    row.onclick = () => {
+      closeModal("followListModal");
+      openUserProfile(person.id);
+    };
+    row.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="${person.avatar || DEFAULT_AVATAR}" alt="${person.name}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <div>
+          <strong style="font-size:0.9rem;">${person.name}</strong>
+          ${person.handle ? `<div class="photographer-meta">${person.handle}</div>` : ""}
+        </div>
+      </div>
+      <span style="font-size:0.8rem; color:#767570;">→</span>
+    `;
+    itemsEl.appendChild(row);
+  });
+
+  openModal("followListModal");
+}
 
 // ===== プロフィール画面 =====
 function openUserProfile(userId) {
@@ -1783,6 +2169,25 @@ function viewMyProfile() {
   navigateTo("profile");
 }
 
+function renderProfileLikedPosts() {
+  const likedGrid = document.getElementById("profileLikedGrid");
+  const likedEmpty = document.getElementById("profileLikedEmptyMsg");
+  if (!likedGrid || !likedEmpty) return;
+
+  likedGrid.innerHTML = "";
+  const likedPosts = posts.filter(p => p.likedByMe);
+
+  if (likedPosts.length === 0) {
+    likedEmpty.style.display = "block";
+    return;
+  }
+
+  likedEmpty.style.display = "none";
+  likedPosts.forEach(post => {
+    likedGrid.appendChild(createPhotoCard(post, false));
+  });
+}
+
 function renderProfile() {
   const targetId = viewedProfileUserId === "me" && currentUser.id !== "me" ? currentUser.id : viewedProfileUserId;
   const user = users[targetId] || currentUser;
@@ -1792,7 +2197,9 @@ function renderProfile() {
   document.getElementById("otherUserBackBtn").style.display = isMe ? "none" : "inline-block";
   const avatarEl = document.getElementById("profileAvatar");
   avatarEl.src = user.avatar || DEFAULT_AVATAR;
+  avatarEl.className = `profile-avatar ${getAspectRatioClass(user.avatarRatio || "1/1")}`;
   avatarEl.onerror = () => { avatarEl.src = DEFAULT_AVATAR; };
+  avatarEl.onclick = () => openAvatarZoomModal(user.avatar || DEFAULT_AVATAR, user.name);
 
   document.getElementById("profileName").textContent = user.name;
   const handleEl = document.getElementById("profileHandle");
@@ -1812,15 +2219,19 @@ function renderProfile() {
   document.getElementById("profileFollowerCount").textContent = user.followers;
   document.getElementById("profileFollowingCount").textContent = user.following;
 
+  document.getElementById("openFollowersBtn").onclick = () => openFollowListModal("followers", user);
+  document.getElementById("openFollowingBtn").onclick = () => openFollowListModal("following", user);
+
   document.getElementById("myProfileActions").style.display = isMe ? "flex" : "none";
   document.getElementById("otherProfileActions").style.display = isMe ? "none" : "flex";
 
-  const notifPanel = document.getElementById("profileNotificationPanel");
-  if (notifPanel) {
-    notifPanel.style.display = isMe ? "block" : "none";
+  const bottomSplit = document.getElementById("profileBottomSplit");
+  if (bottomSplit) {
+    bottomSplit.style.display = isMe ? "grid" : "none";
   }
   if (isMe) {
     renderNotifications();
+    renderProfileLikedPosts();
   }
 
   document.getElementById("profileGalleryTitle").textContent = isMe
@@ -1831,10 +2242,36 @@ function renderProfile() {
     const followBtn = document.getElementById("followUserBtn");
     followBtn.textContent = user.isFollowing ? t("profile.followingState") : t("profile.follow");
     followBtn.classList.toggle("following", !!user.isFollowing);
-    followBtn.onclick = () => {
-      user.isFollowing = !user.isFollowing;
-      user.followers = Math.max(0, user.followers + (user.isFollowing ? 1 : -1));
-      currentUser.following = Math.max(0, currentUser.following + (user.isFollowing ? 1 : -1));
+    followBtn.onclick = async () => {
+      const nextFollow = !user.isFollowing;
+      user.isFollowing = nextFollow;
+      user.followerIds = Array.isArray(user.followerIds) ? [...user.followerIds] : [];
+      currentUser.followingIds = Array.isArray(currentUser.followingIds) ? [...currentUser.followingIds] : [];
+
+      if (nextFollow) {
+        if (!user.followerIds.includes(currentUser.id)) user.followerIds.push(currentUser.id);
+        if (!currentUser.followingIds.includes(user.id)) currentUser.followingIds.push(user.id);
+        await pushNotificationToRecipient({ recipientId: user.id, type: "follow" });
+        if (supabaseClient && isRegistered && currentUser.id !== "me") {
+          await supabaseClient.from("follows").upsert({
+            follower_id: currentUser.id,
+            following_id: user.id
+          });
+        }
+      } else {
+        user.followerIds = user.followerIds.filter(id => id !== currentUser.id);
+        currentUser.followingIds = currentUser.followingIds.filter(id => id !== user.id);
+        if (supabaseClient && isRegistered && currentUser.id !== "me") {
+          await supabaseClient
+            .from("follows")
+            .delete()
+            .eq("follower_id", currentUser.id)
+            .eq("following_id", user.id);
+        }
+      }
+
+      user.followers = user.followerIds.length;
+      currentUser.following = currentUser.followingIds.length;
       saveStateToStorage();
       renderProfile();
     };
@@ -1858,53 +2295,7 @@ function renderProfile() {
   });
 }
 
-// ===== アカウントページ（居住地の英語タイトルケース自動整形） =====
-function renderAccountPage() {
-  syncAuthUiState();
-
-  const locInput = document.getElementById("accountLocationInput");
-  if (locInput) {
-    locInput.value = currentUser.area || "";
-  }
-
-  const likedGrid = document.getElementById("accountLikedGrid");
-  const likedEmpty = document.getElementById("accountLikedEmptyMsg");
-  if (!likedGrid || !likedEmpty) return;
-
-  likedGrid.innerHTML = "";
-  const likedPosts = posts.filter(p => p.likedByMe);
-
-  if (likedPosts.length === 0) {
-    likedEmpty.style.display = "block";
-    return;
-  }
-
-  likedEmpty.style.display = "none";
-  likedPosts.forEach(post => {
-    likedGrid.appendChild(createPhotoCard(post, false));
-  });
-}
-
-document.getElementById("accountLocationForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById("saveLocationBtn");
-  await withSubmitLock(btn, async () => {
-    const rawLocVal = document.getElementById("accountLocationInput").value.trim();
-    const formattedLocVal = formatLocationDisplay(rawLocVal);
-    document.getElementById("accountLocationInput").value = formattedLocVal;
-
-    currentUser.area = formattedLocVal;
-    users.me = currentUser;
-    if (currentUser.id !== "me" && users[currentUser.id]) {
-      users[currentUser.id].area = formattedLocVal;
-    }
-    await syncProfileToSupabase();
-    saveStateToStorage();
-    renderProfile();
-    showToast(t("toast.locationSaved"));
-  });
-});
-
+// ===== 設定ページ（サインアウト・データ初期化） =====
 document.getElementById("signOutBtn").addEventListener("click", async () => {
   if (supabaseClient) {
     await supabaseClient.auth.signOut();
@@ -1917,16 +2308,18 @@ document.getElementById("signOutBtn").addEventListener("click", async () => {
     email: "",
     area: "",
     avatar: DEFAULT_AVATAR,
+    avatarRatio: "1/1",
     bio: "",
     followers: 0,
-    following: 0
+    following: 0,
+    followerIds: [],
+    followingIds: []
   };
   users = { me: currentUser };
   posts = [];
   syncAuthUiState();
   saveStateToStorage();
   renderProfile();
-  renderAccountPage();
   showToast(t("toast.signedOut"));
   navigateTo("home");
 });
@@ -1946,23 +2339,27 @@ document.getElementById("resetAllDataBtn").addEventListener("click", () => {
     email: "",
     area: "",
     avatar: DEFAULT_AVATAR,
+    avatarRatio: "1/1",
     bio: "",
     followers: 0,
-    following: 0
+    following: 0,
+    followerIds: [],
+    followingIds: []
   };
   users = { me: currentUser };
   syncAuthUiState();
   renderProfile();
-  renderAccountPage();
   showToast(t("toast.dataReset"));
   navigateTo("home");
 });
 
-// ===== プロフィール設定モーダル（初期値は設定済みの値のみ、未設定なら空白） =====
+// ===== プロフィール設定モーダル（初期値空白・言語＆居住地設定も統合） =====
 document.getElementById("openEditProfileBtn").addEventListener("click", () => {
-  document.getElementById("editNameInput").value = currentUser.name || "";
+  document.getElementById("editNameInput").value = currentUser.name && currentUser.name !== "ゲスト" && currentUser.name !== "Guest" ? currentUser.name : "";
   document.getElementById("editHandleInput").value = currentUser.handle || "";
   document.getElementById("editBioInput").value = currentUser.bio || "";
+  document.getElementById("editLocationInput").value = currentUser.area || "";
+  document.getElementById("editAvatarRatioSelect").value = currentUser.avatarRatio || "1/1";
   document.getElementById("editAvatarInput").value = "";
   document.getElementById("avatarPreviewBox").innerHTML = "";
   uploadedAvatarData = null;
@@ -2017,9 +2414,14 @@ document.getElementById("editProfileForm").addEventListener("submit", async (e) 
       return;
     }
 
+    const formattedLoc = formatLocationDisplay(document.getElementById("editLocationInput").value.trim());
+    const avatarRatio = document.getElementById("editAvatarRatioSelect").value || "1/1";
+
     currentUser.name = newName;
     currentUser.handle = formattedHandle;
     currentUser.bio = document.getElementById("editBioInput").value.trim();
+    currentUser.area = formattedLoc;
+    currentUser.avatarRatio = avatarRatio;
 
     if (uploadedAvatarFile && supabaseClient && isRegistered && currentUser.id !== "me") {
       try {
@@ -2047,13 +2449,14 @@ document.getElementById("editProfileForm").addEventListener("submit", async (e) 
   });
 });
 
-// ===== 新規投稿＆編集モーダル =====
+// ===== 新規投稿＆編集モーダル（写真選択時の自動抽出確認ポップアップ対応） =====
 document.getElementById("openNewPostBtn").addEventListener("click", () => {
   document.getElementById("postModalTitle").textContent = t("modal.newPostTitle");
   document.getElementById("postSubmitBtn").textContent = t("modal.submitPost");
   document.getElementById("editPostId").value = "";
   document.getElementById("fileSelectGroup").style.display = "block";
   document.getElementById("postForm").reset();
+  document.getElementById("postAspectRatioSelect").value = "4/3";
   document.getElementById("mediaPreviewBox").innerHTML = "";
   uploadedMediaData = null;
   uploadedMediaFile = null;
@@ -2088,8 +2491,47 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
     previewBox.innerHTML = uploadedMediaType === "video"
       ? `<video src="${uploadedMediaData}" controls onerror="handleMediaError(this, 'video')"></video>`
       : `<img src="${uploadedMediaData}" alt="Preview" onerror="handleMediaError(this, 'image')">`;
+
+    if (uploadedMediaType === "image") {
+      openModal("exifExtractChoiceModal");
+    }
   };
   reader.readAsDataURL(file);
+});
+
+document.getElementById("extractExifAutoBtn").addEventListener("click", async () => {
+  closeModal("exifExtractChoiceModal");
+  if (!uploadedMediaFile) return;
+
+  const meta = await extractPhotoMetadata(uploadedMediaFile);
+  let foundAny = false;
+
+  if (meta.camera) {
+    document.getElementById("postCameraInput").value = meta.camera;
+    foundAny = true;
+  }
+  if (meta.focalLength) {
+    document.getElementById("postFocalInput").value = meta.focalLength;
+    foundAny = true;
+  }
+  if (meta.aperture) {
+    document.getElementById("postApertureInput").value = meta.aperture;
+    foundAny = true;
+  }
+  if (meta.iso) {
+    document.getElementById("postIsoInput").value = meta.iso;
+    foundAny = true;
+  }
+  if (meta.situation) {
+    document.getElementById("postSituationInput").value = meta.situation;
+    foundAny = true;
+  }
+
+  showToast(foundAny ? t("toast.exifExtracted") : t("toast.exifNotFound"));
+});
+
+document.getElementById("extractExifManualBtn").addEventListener("click", () => {
+  closeModal("exifExtractChoiceModal");
 });
 
 document.getElementById("postForm").addEventListener("submit", async (e) => {
@@ -2100,6 +2542,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
     const editId = document.getElementById("editPostId").value;
     const caption = document.getElementById("postCaptionInput").value.trim();
     const location = formatLocationDisplay(document.getElementById("postLocationInput").value.trim());
+    const aspectRatio = document.getElementById("postAspectRatioSelect").value || "4/3";
     const camera = document.getElementById("postCameraInput").value.trim();
     const focalLength = document.getElementById("postFocalInput").value.trim();
     const aperture = document.getElementById("postApertureInput").value.trim();
@@ -2111,6 +2554,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
       if (post) {
         post.caption = caption;
         post.location = location;
+        post.aspectRatio = aspectRatio;
         post.camera = camera;
         post.focalLength = focalLength;
         post.aperture = aperture;
@@ -2121,6 +2565,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           await supabaseClient.from("posts").update({
             caption,
             location,
+            aspect_ratio: aspectRatio,
             camera,
             focal_length: focalLength,
             aperture,
@@ -2157,6 +2602,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
             user_id: currentUser.id,
             media_type: uploadedMediaType,
             media_url: finalMediaUrl,
+            aspect_ratio: aspectRatio,
             caption,
             location,
             camera,
@@ -2178,6 +2624,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           userId: insertedRow.user_id,
           type: insertedRow.media_type,
           src: insertedRow.media_url,
+          aspectRatio: insertedRow.aspect_ratio || aspectRatio,
           caption: insertedRow.caption,
           location: insertedRow.location || "",
           camera: insertedRow.camera || "",
@@ -2196,6 +2643,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           userId: currentUser.id,
           type: uploadedMediaType,
           src: finalMediaUrl,
+          aspectRatio,
           caption,
           location,
           camera,
@@ -2235,6 +2683,7 @@ document.getElementById("triggerEditPostBtn").addEventListener("click", () => {
   document.getElementById("postSubmitBtn").textContent = t("modal.savePost");
   document.getElementById("editPostId").value = post.id;
   document.getElementById("fileSelectGroup").style.display = "none";
+  document.getElementById("postAspectRatioSelect").value = post.aspectRatio || "4/3";
   document.getElementById("postCaptionInput").value = post.caption;
   document.getElementById("postLocationInput").value = post.location || "";
   document.getElementById("postCameraInput").value = post.camera || "";
@@ -2256,12 +2705,11 @@ document.getElementById("triggerDeletePostBtn").addEventListener("click", async 
   saveStateToStorage();
   closeModal("postOptionModal");
   renderProfile();
-  renderAccountPage();
   if (isRegistered) renderGallery();
   showToast(t("toast.deleted"));
 });
 
-// ===== DM =====
+// ===== DM（相手アイコンタップでプロフィール遷移＋既読表示） =====
 function startDmWithUser(userId) {
   if (!isRegistered) {
     navigateTo("signup");
@@ -2279,6 +2727,12 @@ function startDmWithUser(userId) {
   navigateTo("dm");
 }
 
+function openActiveDmPartnerProfile() {
+  if (activeDmUserId && users[activeDmUserId]) {
+    openUserProfile(activeDmUserId);
+  }
+}
+
 const dmMobileBackBtn = document.getElementById("dmMobileBackBtn");
 if (dmMobileBackBtn) {
   dmMobileBackBtn.addEventListener("click", () => {
@@ -2287,13 +2741,14 @@ if (dmMobileBackBtn) {
   });
 }
 
-function renderDmPage() {
+async function renderDmPage() {
   if (!isRegistered) {
     navigateTo("signup", { replace: true });
     return;
   }
   const threadListEl = document.getElementById("dmThreadList");
   const headerEl = document.getElementById("dmChatHeader");
+  const partnerAvatarEl = document.getElementById("dmChatPartnerAvatar");
   const messagesBox = document.getElementById("dmMessagesBox");
   const dmLayout = document.getElementById("dmLayout");
   threadListEl.innerHTML = "";
@@ -2303,6 +2758,7 @@ function renderDmPage() {
     if (dmLayout) dmLayout.classList.remove("mobile-chat-open");
     threadListEl.innerHTML = `<p style="padding:16px; font-size:0.82rem; color:#767570;">${t("dm.emptyThreads")}</p>`;
     headerEl.textContent = t("dm.selectPrompt");
+    if (partnerAvatarEl) partnerAvatarEl.style.display = "none";
     messagesBox.innerHTML = "";
     return;
   }
@@ -2310,6 +2766,8 @@ function renderDmPage() {
   if (!activeDmUserId || !dmThreads[activeDmUserId]) {
     activeDmUserId = threadIds[0];
   }
+
+  await markThreadMessagesAsRead(activeDmUserId);
 
   threadIds.forEach(uid => {
     const user = users[uid];
@@ -2338,14 +2796,32 @@ function renderDmPage() {
 
   const activeUser = users[activeDmUserId];
   headerEl.textContent = activeUser ? `${activeUser.name}${activeUser.handle ? ` (${activeUser.handle})` : ""}` : "DM";
+  if (partnerAvatarEl) {
+    if (activeUser) {
+      partnerAvatarEl.src = activeUser.avatar || DEFAULT_AVATAR;
+      partnerAvatarEl.alt = activeUser.name;
+      partnerAvatarEl.style.display = "inline-block";
+    } else {
+      partnerAvatarEl.style.display = "none";
+    }
+  }
+
   const msgs = dmThreads[activeDmUserId] || [];
-  messagesBox.innerHTML = msgs.map(m => `
-    <div class="dm-bubble ${m.sender}">${m.text}</div>
-  `).join("");
+  messagesBox.innerHTML = msgs.map(m => {
+    const readLabel = m.sender === "mine" && m.isRead
+      ? `<span class="dm-read-status">${t("dm.read")}</span>`
+      : "";
+    return `
+      <div class="dm-bubble-row ${m.sender}">
+        <div class="dm-bubble ${m.sender}">${m.text}</div>
+        ${readLabel}
+      </div>
+    `;
+  }).join("");
   messagesBox.scrollTop = messagesBox.scrollHeight;
 }
 
-document.getElementById("dmForm").addEventListener("submit", (e) => {
+document.getElementById("dmForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!isRegistered) {
     navigateTo("signup");
@@ -2356,7 +2832,25 @@ document.getElementById("dmForm").addEventListener("submit", (e) => {
   if (!text || !activeDmUserId) return;
 
   if (!dmThreads[activeDmUserId]) dmThreads[activeDmUserId] = [];
-  dmThreads[activeDmUserId].push({ sender: "mine", text });
+  const newMsg = { sender: "mine", text, isRead: false };
+  dmThreads[activeDmUserId].push(newMsg);
+
+  if (supabaseClient && isRegistered && currentUser.id !== "me" && activeDmUserId !== "me") {
+    const { data: inserted } = await supabaseClient
+      .from("direct_messages")
+      .insert({
+        sender_id: currentUser.id,
+        recipient_id: activeDmUserId,
+        body: text,
+        is_read: false
+      })
+      .select()
+      .single();
+    if (inserted) {
+      newMsg.dbId = inserted.id;
+    }
+  }
+
   input.value = "";
   saveStateToStorage();
   renderDmPage();
@@ -2409,10 +2903,10 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-// ===== 初期起動 =====
+// ===== 初期起動（リロード時はハッシュのページにとどまる） =====
 loadStateFromStorage();
 applyLanguage(currentLang);
 renderProfile();
-renderAccountPage();
-navigateTo("home", { replace: true });
+const initialPage = resolvePageFromHash() || "home";
+navigateTo(initialPage, { replace: true });
 initSupabaseSession();
