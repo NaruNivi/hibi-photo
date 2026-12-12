@@ -383,6 +383,55 @@
           </select>
         </form>
 
+        <details id="gearSearchPanel" class="gear-search-panel">
+          <summary data-i18n="gear.title">撮影データで探す</summary>
+          <div class="gear-search-filters">
+            <label>
+              <span data-i18n="gear.focal">焦点距離</span>
+              <select id="filterFocal" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="wide" data-i18n="gear.focalWide">広角（〜28mm）</option>
+                <option value="35">35mm前後</option>
+                <option value="50">50mm前後</option>
+                <option value="85">85mm前後</option>
+                <option value="tele" data-i18n="gear.focalTele">望遠（70mm〜）</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="gear.aperture">F値</span>
+              <select id="filterAperture" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="fast" data-i18n="gear.apFast">F2以下（よくボケる）</option>
+                <option value="mid" data-i18n="gear.apMid">F2.8〜F5.6</option>
+                <option value="deep" data-i18n="gear.apDeep">F8以上（くっきり）</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="gear.time">時間帯・光</span>
+              <select id="filterTime" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="morning" data-i18n="gear.timeMorning">朝</option>
+                <option value="day" data-i18n="gear.timeDay">昼</option>
+                <option value="golden" data-i18n="gear.timeGolden">マジックアワー（日没前）</option>
+                <option value="blue" data-i18n="gear.timeBlue">ブルーアワー（日の出前・日没後）</option>
+                <option value="night" data-i18n="gear.timeNight">夜</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="gear.season">季節</span>
+              <select id="filterSeason" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="0" data-i18n="gear.spring">春</option>
+                <option value="1" data-i18n="gear.summer">夏</option>
+                <option value="2" data-i18n="gear.autumn">秋</option>
+                <option value="3" data-i18n="gear.winter">冬</option>
+              </select>
+            </label>
+            <button id="clearGearFilterBtn" type="button" class="btn-link-back" data-i18n="gear.clear">条件をクリア</button>
+          </div>
+          <p class="form-hint" data-i18n="gear.hint">検索欄に「35mm」「F1.8」「ブルーアワー」と入力しても探せます。</p>
+        </details>
+
         <div
           id="galleryUserResultsWrap"
           class="gallery-user-results-wrap"
@@ -677,6 +726,7 @@
               <option value="time" data-i18n="archive.byTime">時間帯ごと</option>
               <option value="location" data-i18n="archive.byLocation">撮影場所ごと</option>
               <option value="placeTime" data-i18n="archive.byPlaceTime">場所と時間帯</option>
+              <option value="seasonBest" data-i18n="archive.bySeasonBest">季節ごとのベスト</option>
             </select>
           </div>
           <div id="profileMemoryCard" class="memory-card" style="display: none"></div>

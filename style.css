@@ -2172,3 +2172,38 @@ body.mode-everyday #postForm:not(.show-exif) .exif-inputs-grid {
 .post-editor-card:not(.has-media) #openCropEditorBtn {
     display: none;
 }
+
+/* ===== 撮影データで探す（逆引き検索） ===== */
+.gear-search-panel {
+    margin: -8px 0 20px;
+    padding: 10px 14px;
+    border: 1px solid #e3e0d7;
+    border-radius: 14px;
+    background: #fbfaf7;
+}
+
+.gear-search-panel summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.gear-search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 14px;
+    margin-top: 12px;
+}
+
+.gear-search-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: #706e66;
+}
+
+.gear-search-panel .form-hint {
+    margin: 10px 0 0;
+}

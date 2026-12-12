@@ -151,6 +151,29 @@ const I18N = {
     "archive.lastYear": "去年の今日",
     "archive.sameHour": "同じ時間帯の「日々」",
     "archive.sameHourDesc": "別の日の、同じころに撮られた写真",
+    "archive.bySeasonBest": "季節ごとのベスト",
+    "gear.title": "撮影データで探す",
+    "gear.focal": "焦点距離",
+    "gear.aperture": "F値",
+    "gear.time": "時間帯・光",
+    "gear.season": "季節",
+    "gear.any": "指定なし",
+    "gear.focalWide": "広角（〜28mm）",
+    "gear.focalTele": "望遠（70mm〜）",
+    "gear.apFast": "F2以下（よくボケる）",
+    "gear.apMid": "F2.8〜F5.6",
+    "gear.apDeep": "F8以上（くっきり）",
+    "gear.timeMorning": "朝",
+    "gear.timeDay": "昼",
+    "gear.timeGolden": "マジックアワー（日没前）",
+    "gear.timeBlue": "ブルーアワー（日の出前・日没後）",
+    "gear.timeNight": "夜",
+    "gear.spring": "春",
+    "gear.summer": "夏",
+    "gear.autumn": "秋",
+    "gear.winter": "冬",
+    "gear.clear": "条件をクリア",
+    "gear.hint": "検索欄に「35mm」「F1.8」「ブルーアワー」と入力しても探せます。",
     "phrase.title": "この写真に合うことば",
     "phrase.refresh": "別の候補",
     "phrase.use": "説明文に使う",
@@ -392,6 +415,29 @@ const I18N = {
     "archive.lastYear": "On this day last year",
     "archive.sameHour": "Moments from around this time",
     "archive.sameHourDesc": "Photos taken around the same time on other days",
+    "archive.bySeasonBest": "Best of each season",
+    "gear.title": "Search by shooting data",
+    "gear.focal": "Focal length",
+    "gear.aperture": "Aperture",
+    "gear.time": "Time & light",
+    "gear.season": "Season",
+    "gear.any": "Any",
+    "gear.focalWide": "Wide (up to 28mm)",
+    "gear.focalTele": "Telephoto (70mm+)",
+    "gear.apFast": "f/2 or wider (soft background)",
+    "gear.apMid": "f/2.8 to f/5.6",
+    "gear.apDeep": "f/8 or narrower (sharp)",
+    "gear.timeMorning": "Morning",
+    "gear.timeDay": "Daytime",
+    "gear.timeGolden": "Golden hour (before sunset)",
+    "gear.timeBlue": "Blue hour (before sunrise / after sunset)",
+    "gear.timeNight": "Night",
+    "gear.spring": "Spring",
+    "gear.summer": "Summer",
+    "gear.autumn": "Autumn",
+    "gear.winter": "Winter",
+    "gear.clear": "Clear filters",
+    "gear.hint": "You can also type \"35mm\", \"F1.8\" or \"blue hour\" in the search box.",
     "phrase.title": "Words for this photo",
     "phrase.refresh": "More ideas",
     "phrase.use": "Use as caption",
@@ -2409,6 +2455,107 @@ function renderGalleryFeatures() {
   }
 }
 
+// ===== 撮影データからの逆引き検索 =====
+// 日本付近の月ごとのおおよその日の出・日の入り時刻（時）
+const APPROX_SUNRISE = [6.8, 6.5, 5.9, 5.3, 4.7, 4.4, 4.6, 5.0, 5.4, 5.8, 6.2, 6.7];
+const APPROX_SUNSET = [16.8, 17.3, 17.8, 18.2, 18.6, 19.0, 19.0, 18.6, 18.0, 17.4, 16.8, 16.6];
+
+function hasRealCaptureDate(post) {
+  return !!(post.captureDate && !Number.isNaN(new Date(post.captureDate).getTime()));
+}
+
+function getLightCategory(date) {
+  const h = date.getHours() + date.getMinutes() / 60;
+  const sunrise = APPROX_SUNRISE[date.getMonth()];
+  const sunset = APPROX_SUNSET[date.getMonth()];
+  if ((h >= sunrise - 0.6 && h < sunrise) || (h >= sunset && h < sunset + 0.6)) return "blue";
+  if (h >= sunset - 1 && h < sunset) return "golden";
+  if (h >= sunrise && h < 10) return "morning";
+  if (h >= 10 && h < sunset - 1) return "day";
+  return "night";
+}
+
+function parseNumberFrom(text) {
+  const n = Number.parseFloat(String(text || "").replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function matchesFocalFilter(post, value) {
+  if (!value) return true;
+  const focal = parseNumberFrom(post.focalLength);
+  if (!Number.isFinite(focal)) return false;
+  if (value === "wide") return focal <= 28;
+  if (value === "tele") return focal >= 70;
+  const target = Number(value);
+  return Math.abs(focal - target) <= Math.max(3, target * 0.1);
+}
+
+function matchesApertureFilter(post, value) {
+  if (!value) return true;
+  const ap = parseNumberFrom(post.aperture);
+  if (!Number.isFinite(ap)) return false;
+  if (value === "fast") return ap <= 2;
+  if (value === "mid") return ap >= 2.8 && ap <= 5.6;
+  return ap >= 8;
+}
+
+// 検索欄の「35mm」「F1.8」「ブルーアワー」などを撮影データの条件として解釈する
+function parseGearQuery(rawQuery) {
+  const conditions = [];
+  const rest = [];
+  String(rawQuery || "").split(/\s+/).filter(Boolean).forEach(token => {
+    const lower = token.toLowerCase();
+    let m;
+    if ((m = lower.match(/^(\d+(?:\.\d+)?)\s*mm$/))) {
+      const target = Number(m[1]);
+      conditions.push(post => {
+        const focal = parseNumberFrom(post.focalLength);
+        return Number.isFinite(focal) && Math.abs(focal - target) <= 1;
+      });
+    } else if ((m = lower.match(/^f\/?(\d+(?:\.\d+)?)$/))) {
+      const target = Number(m[1]);
+      conditions.push(post => {
+        const ap = parseNumberFrom(post.aperture);
+        return Number.isFinite(ap) && Math.abs(ap - target) < 0.05;
+      });
+    } else if (/^(ブルーアワー|bluehour)$/.test(lower)) {
+      conditions.push(post => hasRealCaptureDate(post) && getLightCategory(getPostCaptureDate(post)) === "blue");
+    } else if (/^(マジックアワー|ゴールデンアワー|goldenhour|magichour)$/.test(lower)) {
+      conditions.push(post => hasRealCaptureDate(post) && getLightCategory(getPostCaptureDate(post)) === "golden");
+    } else {
+      rest.push(token);
+    }
+  });
+  return { conditions, rest: rest.join(" ") };
+}
+
+function applyGearFilters(list) {
+  const focal = document.getElementById("filterFocal")?.value || "";
+  const aperture = document.getElementById("filterAperture")?.value || "";
+  const time = document.getElementById("filterTime")?.value || "";
+  const season = document.getElementById("filterSeason")?.value || "";
+  return list.filter(post => {
+    if (!matchesFocalFilter(post, focal) || !matchesApertureFilter(post, aperture)) return false;
+    if (time || season) {
+      if (!hasRealCaptureDate(post)) return false;
+      const date = getPostCaptureDate(post);
+      if (time && getLightCategory(date) !== time) return false;
+      if (season && getSeasonIndex(date) !== Number(season)) return false;
+    }
+    return true;
+  });
+}
+
+["filterFocal", "filterAperture", "filterTime", "filterSeason"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => renderGallery());
+});
+document.getElementById("clearGearFilterBtn").addEventListener("click", () => {
+  ["filterFocal", "filterAperture", "filterTime", "filterSeason"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  renderGallery();
+});
+
 function renderGallery() {
   if (!isRegistered) {
     navigateTo("signup", { replace: true });
@@ -2416,7 +2563,9 @@ function renderGallery() {
   }
   const grid = document.getElementById("galleryGrid");
   const emptyMsg = document.getElementById("galleryEmptyMsg");
-  const rawQuery = (document.getElementById("gallerySearchInput")?.value || "").trim();
+  const fullQuery = (document.getElementById("gallerySearchInput")?.value || "").trim();
+  const gearQuery = parseGearQuery(fullQuery);
+  const rawQuery = gearQuery.rest.trim();
   const query = rawQuery.toLowerCase();
   let sortMode = document.getElementById("gallerySortSelect")?.value || "newest";
   if (currentUser.experienceMode !== "enthusiast" && sortMode === "popular") {
@@ -2433,6 +2582,8 @@ function renderGallery() {
   if (sortMode === "mine") {
     filtered = filtered.filter(p => isCurrentUserOwner(p.userId));
   }
+
+  filtered = applyGearFilters(filtered).filter(post => gearQuery.conditions.every(test => test(post)));
 
   if (query) {
     const cleanHandleQuery = query.replace(/^@/, "");
@@ -2988,6 +3139,13 @@ function renderProfileArchive(userPosts, isMe) {
       key = getPhotoTimeBand(date);
     } else if (groupMode === "location") {
       key = post.location || (currentLang === "en" ? "Location not set" : "場所未設定");
+    } else if (groupMode === "seasonBest") {
+      const seasonNames = currentLang === "en" ? ["Spring", "Summer", "Autumn", "Winter"] : ["春", "夏", "秋", "冬"];
+      // 12〜2月の冬は12月の年にまとめる
+      const seasonYear = date.getMonth() < 2 ? date.getFullYear() - 1 : date.getFullYear();
+      key = currentLang === "en"
+        ? `${seasonNames[getSeasonIndex(date)]} ${seasonYear}`
+        : `${seasonYear}年の${seasonNames[getSeasonIndex(date)]}`;
     } else if (groupMode === "placeTime") {
       const location = post.location || (currentLang === "en" ? "Location not set" : "場所未設定");
       key = `${location} · ${getPhotoTimeBand(date)}`;
@@ -3010,9 +3168,13 @@ function renderProfileArchive(userPosts, isMe) {
       heading.textContent = title;
       const grid = document.createElement("div");
       grid.className = "photo-grid";
-      groupPosts
-        .sort((a, b) => getPostCaptureDate(b) - getPostCaptureDate(a))
-        .forEach(post => grid.appendChild(createPhotoCard(post, true)));
+      const ordered = groupMode === "seasonBest"
+        // いいね数・コメント数が多い順に上位3枚（同数なら新しい順）
+        ? [...groupPosts].sort((a, b) =>
+            ((b.likes || 0) + (b.comments?.length || 0)) - ((a.likes || 0) + (a.comments?.length || 0)) ||
+            getPostCaptureDate(b) - getPostCaptureDate(a)).slice(0, 3)
+        : groupPosts.sort((a, b) => getPostCaptureDate(b) - getPostCaptureDate(a));
+      ordered.forEach(post => grid.appendChild(createPhotoCard(post, true)));
       group.append(heading, grid);
       groupsContainer.appendChild(group);
     });
