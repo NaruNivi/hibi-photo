@@ -1,3 +1,13 @@
+// ユーザーが入力した文字列を HTML に埋め込む前に必ず通す（XSS 対策）
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // ===== Supabase 接続設定（公開キーのみ使用・secret / service_role は書かない） =====
 const SUPABASE_URL = "https://ydydpdodzcfthomicpdu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_m4RCsuaMouF297E9qqDkZA_Uq7-bnwd";
@@ -1328,19 +1338,19 @@ function renderNotifications() {
     const actionText = t(actionKey);
 
     const thumbHtml = (item.type === "like" && item.postThumb)
-      ? `<img src="${item.postThumb}" alt="" class="notification-thumb" onerror="this.style.display='none'">`
+      ? `<img src="${escapeHtml(item.postThumb)}" alt="" class="notification-thumb" onerror="this.style.display='none'">`
       : "";
 
     row.innerHTML = `
       <div class="notification-item-left">
-        <img src="${item.actorAvatar || DEFAULT_AVATAR}" alt="${item.actorName}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(item.actorAvatar || DEFAULT_AVATAR)}" alt="${escapeHtml(item.actorName)}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
         <div class="notification-text">
-          <strong>${item.actorName}</strong>${actionText}
+          <strong>${escapeHtml(item.actorName)}</strong>${actionText}
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         ${thumbHtml}
-        <span class="notification-time">${item.createdAt || ""}</span>
+        <span class="notification-time">${escapeHtml(item.createdAt || "")}</span>
       </div>
     `;
 
@@ -2307,8 +2317,8 @@ function createPhotoCard(post, allowOptions = false) {
   const ratioClass = getAspectRatioClass(post.aspectRatio || "4/3");
 
   const mediaHtml = post.type === "video"
-    ? `<video src="${post.src}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
-    : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
+    ? `<video src="${escapeHtml(post.src)}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
+    : `<img src="${escapeHtml(post.src)}" alt="${escapeHtml(post.caption)}" onerror="handleMediaError(this, 'image')">`;
 
   const optionBtnHtml = (allowOptions && isCurrentUserOwner(post.userId))
     ? `<button class="post-option-trigger" type="button" onclick="event.stopPropagation(); openPostOptionModal(${post.id})">※</button>`
@@ -2321,8 +2331,8 @@ function createPhotoCard(post, allowOptions = false) {
     </div>
     <div class="photo-card-footer">
       <div class="card-author-link" onclick="openUserProfile('${author.id}')">
-        <img src="${author.avatar || DEFAULT_AVATAR}" alt="${author.name}" class="card-author-mini-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
-        <span>${author.name}</span>
+        <img src="${escapeHtml(author.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(author.name)}" class="card-author-mini-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <span>${escapeHtml(author.name)}</span>
       </div>
       <div class="card-actions">
         <button class="action-btn ${post.likedByMe ? "liked" : ""}" type="button" onclick="toggleLike(${post.id})">
@@ -2375,13 +2385,13 @@ function renderMatchedUsersInGallery(query) {
     card.onclick = () => openUserProfile(u.id);
     card.innerHTML = `
       <div class="photographer-card-top">
-        <img src="${u.avatar || DEFAULT_AVATAR}" alt="${u.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(u.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(u.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong>${u.name}</strong>
-          <div class="photographer-meta">${u.handle || ""} ${u.area ? `・📍 ${u.area}` : ""}</div>
+          <strong>${escapeHtml(u.name)}</strong>
+          <div class="photographer-meta">${escapeHtml(u.handle || "")} ${u.area ? `・📍 ${escapeHtml(u.area)}` : ""}</div>
         </div>
       </div>
-      ${u.bio ? `<p style="font-size:0.84rem; margin:0;">${u.bio}</p>` : ""}
+      ${u.bio ? `<p style="font-size:0.84rem; margin:0;">${escapeHtml(u.bio)}</p>` : ""}
     `;
     grid.appendChild(card);
   });
@@ -2650,8 +2660,8 @@ function renderPostDetail(postId = activeDetailPostId) {
   const author = users[post.userId] || currentUser;
 
   const mediaTag = post.type === "video"
-    ? `<video src="${post.src}" controls autoplay loop onerror="handleMediaError(this, 'video')"></video>`
-    : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
+    ? `<video src="${escapeHtml(post.src)}" controls autoplay loop onerror="handleMediaError(this, 'video')"></video>`
+    : `<img src="${escapeHtml(post.src)}" alt="${escapeHtml(post.caption)}" onerror="handleMediaError(this, 'image')">`;
 
   const detailPage = document.getElementById("page-detail");
   detailPage.classList.remove("ambience-dawn", "ambience-day", "ambience-dusk", "ambience-night");
@@ -2663,21 +2673,21 @@ function renderPostDetail(postId = activeDetailPostId) {
     <div class="detail-media">${mediaTag}</div>
     <div class="detail-info">
       <div class="detail-author-box" onclick="openUserProfile('${author.id}')">
-        <img src="${author.avatar || DEFAULT_AVATAR}" alt="${author.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(author.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(author.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong>${author.name}</strong>
-          <div style="font-size:0.8rem; color:#767570;">${author.handle || ""}${t("detail.tapProfile")}</div>
+          <strong>${escapeHtml(author.name)}</strong>
+          <div style="font-size:0.8rem; color:#767570;">${escapeHtml(author.handle || "")}${t("detail.tapProfile")}</div>
         </div>
       </div>
-      <p class="detail-caption">${post.caption}</p>
-      <p class="detail-location">📍 ${t("detail.location")}: ${post.location || t("detail.unset")}</p>
-      ${post.genre ? `<p class="detail-genre">${t("detail.genre")}: ${t(`genre.${post.genre}`)}</p>` : ""}
+      <p class="detail-caption">${escapeHtml(post.caption)}</p>
+      <p class="detail-location">📍 ${t("detail.location")}: ${escapeHtml(post.location || t("detail.unset"))}</p>
+      ${post.genre ? `<p class="detail-genre">${t("detail.genre")}: ${escapeHtml(t(`genre.${post.genre}`))}</p>` : ""}
       <table class="exif-table">
-        <tr><th>${t("detail.camera")}</th><td>${post.camera || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.focal")}</th><td>${post.focalLength || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.aperture")}</th><td>${post.aperture || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.iso")}</th><td>${post.iso || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.situation")}</th><td>${post.situation || t("detail.unset")}</td></tr>
+        <tr><th>${t("detail.camera")}</th><td>${escapeHtml(post.camera || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.focal")}</th><td>${escapeHtml(post.focalLength || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.aperture")}</th><td>${escapeHtml(post.aperture || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.iso")}</th><td>${escapeHtml(post.iso || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.situation")}</th><td>${escapeHtml(post.situation || t("detail.unset"))}</td></tr>
         ${hasPrivateNote ? `<tr><th>${t("detail.shootingNote")}</th><td class="private-note-cell"></td></tr>` : ""}
       </table>
       <div class="photo-feedback">
@@ -2754,10 +2764,15 @@ async function toggleLike(postId, refreshDetail = false) {
   }
 
   if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
-    const { error } = await supabaseClient.from("posts").update({ likes_count: post.likes }).eq("id", post.id);
+    const { data, error } = await supabaseClient.rpc("adjust_post_likes", {
+      p_post_id: post.id,
+      p_delta: post.likedByMe ? 1 : -1
+    });
     if (error) {
       console.error("Failed to update post likes:", error);
       showToast(error.message);
+    } else if (typeof data === "number") {
+      post.likes = data;
     }
   }
 
@@ -2782,7 +2797,12 @@ async function executeShareChannel(channel) {
 
   post.shares += 1;
   if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
-    await supabaseClient.from("posts").update({ shares_count: post.shares }).eq("id", post.id);
+    const { data, error } = await supabaseClient.rpc("increment_post_shares", { p_post_id: post.id });
+    if (error) {
+      console.error("Failed to update post shares:", error);
+    } else if (typeof data === "number") {
+      post.shares = data;
+    }
   }
   saveStateToStorage();
 
@@ -2952,8 +2972,8 @@ function renderMatching(areaQuery = "") {
   if (matched.length === 0) {
     const emptyText = formattedTargetArea
       ? (currentLang === "en"
-          ? `No registered photo partners found around "${formattedTargetArea}" yet.`
-          : `「${formattedTargetArea}」周辺に登録されている撮影仲間はまだありません。`)
+          ? `No registered photo partners found around "${escapeHtml(formattedTargetArea)}" yet.`
+          : `「${escapeHtml(formattedTargetArea)}」周辺に登録されている撮影仲間はまだありません。`)
       : t("matching.emptyPrompt");
     listContainer.innerHTML = `<p class="empty-state-msg" style="grid-column: 1 / -1;">${emptyText}</p>`;
     return;
@@ -2963,7 +2983,7 @@ function renderMatching(areaQuery = "") {
   const cityPinBtn = document.createElement("button");
   cityPinBtn.type = "button";
   cityPinBtn.className = "map-city-pin-btn";
-  cityPinBtn.innerHTML = `<span>📍 ${formattedTargetArea}</span><span class="map-city-pin-count">${matched.length}</span>`;
+  cityPinBtn.innerHTML = `<span>📍 ${escapeHtml(formattedTargetArea)}</span><span class="map-city-pin-count">${matched.length}</span>`;
   cityPinBtn.onclick = scrollToMatchingResults;
   pinCluster.appendChild(cityPinBtn);
 
@@ -2979,13 +2999,13 @@ function renderMatching(areaQuery = "") {
     card.className = "photographer-card";
     card.innerHTML = `
       <div class="photographer-card-top">
-        <img src="${user.avatar || DEFAULT_AVATAR}" alt="${user.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(user.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(user.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong>${user.name}</strong>
-          <div class="photographer-meta">${user.handle ? `${user.handle} ・ ` : ""}${currentLang === "en" ? "Area" : "活動エリア"}: ${user.area}</div>
+          <strong>${escapeHtml(user.name)}</strong>
+          <div class="photographer-meta">${user.handle ? `${escapeHtml(user.handle)} ・ ` : ""}${currentLang === "en" ? "Area" : "活動エリア"}: ${escapeHtml(user.area)}</div>
         </div>
       </div>
-      ${user.bio ? `<p style="font-size:0.84rem; margin:0;">${user.bio}</p>` : ""}
+      ${user.bio ? `<p style="font-size:0.84rem; margin:0;">${escapeHtml(user.bio)}</p>` : ""}
       <div style="display:flex; gap:8px; margin-top:auto;">
         <button class="btn-light-border" type="button" style="flex:1;" onclick="openUserProfile('${user.id}')">${t("nav.profile")}</button>
         <button class="btn-solid-dark" type="button" style="flex:1;" onclick="startDmWithUser('${user.id}')">${t("profile.msgBtn")}</button>
@@ -3057,10 +3077,10 @@ function openFollowListModal(mode, targetUser) {
     };
     row.innerHTML = `
       <div style="display:flex; align-items:center; gap:10px;">
-        <img src="${person.avatar || DEFAULT_AVATAR}" alt="${person.name}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(person.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(person.name)}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong style="font-size:0.9rem;">${person.name}</strong>
-          ${person.handle ? `<div class="photographer-meta">${person.handle}</div>` : ""}
+          <strong style="font-size:0.9rem;">${escapeHtml(person.name)}</strong>
+          ${person.handle ? `<div class="photographer-meta">${escapeHtml(person.handle)}</div>` : ""}
         </div>
       </div>
       <span style="font-size:0.8rem; color:#767570;">→</span>
@@ -3949,10 +3969,10 @@ async function renderDmPage() {
     const item = document.createElement("div");
     item.className = `dm-thread-item ${uid === activeDmUserId ? "active" : ""}`;
     item.innerHTML = `
-      <img src="${user.avatar || DEFAULT_AVATAR}" alt="${user.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+      <img src="${escapeHtml(user.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(user.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
       <div>
-        <div class="dm-thread-name">${user.name}</div>
-        <div class="dm-thread-preview">${lastMsg}</div>
+        <div class="dm-thread-name">${escapeHtml(user.name)}</div>
+        <div class="dm-thread-preview">${escapeHtml(lastMsg)}</div>
       </div>
     `;
     item.onclick = () => {
@@ -3984,7 +4004,7 @@ async function renderDmPage() {
       : "";
     return `
       <div class="dm-bubble-row ${m.sender}">
-        <div class="dm-bubble ${m.sender}">${m.text}</div>
+        <div class="dm-bubble ${m.sender}">${escapeHtml(m.text)}</div>
         ${readLabel}
       </div>
     `;
