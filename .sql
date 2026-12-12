@@ -148,7 +148,7 @@ create policy "follows_select_all" on public.follows for select to authenticated
 drop policy if exists "follows_insert_own" on public.follows;
 create policy "follows_insert_own" on public.follows for insert to authenticated with check (auth.uid() = follower_id);
 drop policy if exists "follows_delete_own" on public.follows;
-create policy "follows_delete_own" on public.follows for delete to authenticated with check (auth.uid() = follower_id);
+create policy "follows_delete_own" on public.follows for delete to authenticated using (auth.uid() = follower_id);
 
 drop policy if exists "dm_select_participants" on public.direct_messages;
 create policy "dm_select_participants" on public.direct_messages for select to authenticated using (auth.uid() = sender_id or auth.uid() = recipient_id);
