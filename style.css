@@ -2291,3 +2291,125 @@ body.mode-everyday #postForm:not(.show-exif) .exif-inputs-grid {
     white-space: nowrap;
     flex-shrink: 0;
 }
+
+/* ===== 撮りたい人・撮られたい人マッチング ===== */
+.role-match-section {
+    margin-bottom: 36px;
+}
+
+.role-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.role-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid #e3e0d7;
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.role-tab small {
+    color: #706e66;
+    font-size: 0.78rem;
+}
+
+.role-tab.active {
+    border-color: #171613;
+    background: #171613;
+    color: #f7f6f2;
+}
+
+.role-tab.active small {
+    color: #c9c6bd;
+}
+
+.role-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.role-search-bar .search-input {
+    flex: 1 1 260px;
+}
+
+.role-search-bar .btn-solid-dark {
+    white-space: nowrap;
+}
+
+.role-near-check,
+.role-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.role-check {
+    margin-top: 6px;
+}
+
+.role-match-section > .form-hint {
+    margin: 8px 0 16px;
+}
+
+.role-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.role-reason-chip {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f1eee6;
+    font-size: 0.75rem;
+    color: #4a4840;
+}
+
+.role-thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.role-thumbs img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 0;
+    cursor: pointer;
+}
+
+.role-card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.role-card-actions button {
+    flex: 1;
+    white-space: nowrap;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+@media (max-width: 640px) {
+    .role-tabs {
+        grid-template-columns: 1fr;
+    }
+}

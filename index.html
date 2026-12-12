@@ -511,6 +511,30 @@
           </button>
         </form>
 
+        <section id="roleMatchSection" class="role-match-section">
+          <h2 class="section-heading" data-i18n="role.title">撮りたい人・撮られたい人を探す</h2>
+          <div class="role-tabs" role="tablist">
+            <button type="button" class="role-tab active" data-role="model" role="tab" aria-selected="true">
+              <strong data-i18n="role.tabModel">人を撮りたい</strong>
+              <small data-i18n="role.tabModelDesc">被写体・モデルになってくれる人を探す</small>
+            </button>
+            <button type="button" class="role-tab" data-role="photographer" role="tab" aria-selected="false">
+              <strong data-i18n="role.tabPhotographer">撮ってほしい</strong>
+              <small data-i18n="role.tabPhotographerDesc">人物写真を撮っている写真家を探す</small>
+            </button>
+          </div>
+          <form id="roleSearchForm" class="role-search-bar">
+            <input id="roleKeywordInput" type="search" class="search-input" data-i18n-placeholder="role.keywordPh" placeholder="キーワード（例：ポートレート、着物、作品撮り）※空欄でもOK" />
+            <label class="role-near-check">
+              <input id="roleNearOnlyInput" type="checkbox" checked />
+              <span data-i18n="role.nearOnly">検索した地域の近くだけ</span>
+            </label>
+            <button type="submit" class="btn-solid-dark" data-i18n="matching.searchBtn">探す</button>
+          </form>
+          <p class="form-hint" data-i18n="role.hint">プロフィールや投稿の言葉と、AIによる写真の分析（人物が写っているか・ポートレートか）から探します。</p>
+          <div id="roleMatchResults" class="photographer-grid"></div>
+        </section>
+
         <section id="popularSpotsSection" class="popular-spots-section">
           <h2 id="popularSpotsTitle" class="section-heading" data-i18n="spots.title">周辺の人気撮影スポット</h2>
           <p class="page-subtitle" data-i18n="spots.subtitle">みんなが投稿した写真の撮影場所から、よく撮られているスポットを集めています。</p>
@@ -813,6 +837,15 @@
         </div>
 
         <div class="account-card">
+          <h2 class="section-heading" style="margin-top: 0" data-i18n="ai.settingsTitle">写真のAI分析</h2>
+          <p class="account-status-text" data-i18n="ai.settingsDesc">新しい投稿は自動で分析されます。機能を入れる前に投稿された写真は、このボタンでまとめて分析できます（1回で最大10枚ずつ）。</p>
+          <div class="account-actions">
+            <button id="aiBackfillBtn" type="button" class="btn-light-border" data-i18n="ai.backfillBtn">過去の写真をAIで分析する</button>
+          </div>
+          <p id="aiBackfillStatus" class="form-hint"></p>
+        </div>
+
+        <div class="account-card">
           <h2 class="section-heading" style="margin-top: 0" data-i18n="experience.settingsTitle">HIBIの楽しみ方</h2>
           <p class="account-status-text" data-i18n="experience.settingsDesc">表示モードはいつでも変更できます。</p>
           <div class="experience-settings-options">
@@ -1062,6 +1095,19 @@
               type="text"
               data-i18n-placeholder="account.locationPh"
               placeholder="例：東京、渋谷、京都、大阪、Toronto、トロント..." />
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="role.profileLabel">撮影仲間マッチングでの希望</label>
+            <label class="role-check">
+              <input id="editWantsToShootInput" type="checkbox" />
+              <span data-i18n="role.wantsToShoot">人を撮りたい（被写体・モデルを探している）</span>
+            </label>
+            <label class="role-check">
+              <input id="editWantsToBeShotInput" type="checkbox" />
+              <span data-i18n="role.wantsToBeShot">撮ってほしい（被写体・モデルになりたい）</span>
+            </label>
+            <p class="form-hint" data-i18n="role.profileHint">チェックすると、マッチングの検索結果に出やすくなります。</p>
           </div>
 
           <div class="modal-actions">

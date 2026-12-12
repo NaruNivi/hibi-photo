@@ -168,6 +168,35 @@ const I18N = {
     "spots.photos": "枚の写真",
     "spots.oftenAt": "によく撮られています",
     "spots.see": "写真を見る",
+    "role.title": "撮りたい人・撮られたい人を探す",
+    "role.tabModel": "人を撮りたい",
+    "role.tabModelDesc": "被写体・モデルになってくれる人を探す",
+    "role.tabPhotographer": "撮ってほしい",
+    "role.tabPhotographerDesc": "人物写真を撮っている写真家を探す",
+    "role.keywordPh": "キーワード（例：ポートレート、着物、作品撮り）※空欄でもOK",
+    "role.nearOnly": "検索した地域の近くだけ",
+    "role.hint": "プロフィールや投稿の言葉と、AIによる写真の分析（人物が写っているか・ポートレートか）から探します。",
+    "role.empty": "条件に合う人はまだ見つかりませんでした。キーワードを変えるか、「検索した地域の近くだけ」を外してみてください。",
+    "role.profileLabel": "撮影仲間マッチングでの希望",
+    "role.wantsToShoot": "人を撮りたい（被写体・モデルを探している）",
+    "role.wantsToBeShot": "撮ってほしい（被写体・モデルになりたい）",
+    "role.profileHint": "チェックすると、マッチングの検索結果に出やすくなります。",
+    "role.reasonWantsBeShot": "被写体になりたい",
+    "role.reasonWantsShoot": "人物を撮りたい",
+    "role.reasonBio": "プロフィールに「{kw}」",
+    "role.reasonCaption": "投稿に「{kw}」",
+    "role.reasonAiPortrait": "AI判定：ポートレート {n}枚",
+    "role.reasonAiPeople": "AI判定：人物写真 {n}枚",
+    "role.reasonAiSelf": "AI判定：セルフポートレート {n}枚",
+    "role.reasonGenre": "テーマ：ポートレート {n}枚",
+    "role.reasonKeyword": "「{kw}」に一致",
+    "ai.settingsTitle": "写真のAI分析",
+    "ai.settingsDesc": "新しい投稿は自動で分析されます。機能を入れる前に投稿された写真は、このボタンでまとめて分析できます（1回で最大10枚ずつ）。",
+    "ai.backfillBtn": "過去の写真をAIで分析する",
+    "ai.backfillRunning": "分析中です…（{done}枚完了）",
+    "ai.backfillDone": "分析が終わりました（{done}枚）。",
+    "ai.backfillMore": "{done}枚分析しました。残り{remaining}枚あります。もう一度押すと続きを分析します。",
+    "ai.backfillFailed": "分析できませんでした。Edge Function とAPIキーの設定を確認してください。",
     "gear.title": "撮影データで探す",
     "gear.focal": "焦点距離",
     "gear.aperture": "F値",
@@ -438,6 +467,35 @@ const I18N = {
     "spots.photos": " photos",
     "spots.oftenAt": " is the popular time",
     "spots.see": "See photos",
+    "role.title": "Find people to photograph, or be photographed",
+    "role.tabModel": "I want to photograph people",
+    "role.tabModelDesc": "Find people open to being a subject or model",
+    "role.tabPhotographer": "I want to be photographed",
+    "role.tabPhotographerDesc": "Find photographers who shoot people",
+    "role.keywordPh": "Keyword (e.g. portrait, kimono, editorial) — optional",
+    "role.nearOnly": "Only near the searched area",
+    "role.hint": "Matches come from words in profiles and posts, plus AI analysis of photos (people in the frame, portraits).",
+    "role.empty": "No one matched yet. Try another keyword or turn off \"Only near the searched area\".",
+    "role.profileLabel": "Matching preferences",
+    "role.wantsToShoot": "I want to photograph people (looking for models)",
+    "role.wantsToBeShot": "I want to be photographed (open to modeling)",
+    "role.profileHint": "Checking these makes you easier to find in matching.",
+    "role.reasonWantsBeShot": "Open to modeling",
+    "role.reasonWantsShoot": "Wants to shoot people",
+    "role.reasonBio": "Profile mentions \"{kw}\"",
+    "role.reasonCaption": "Post mentions \"{kw}\"",
+    "role.reasonAiPortrait": "AI: {n} portraits",
+    "role.reasonAiPeople": "AI: {n} photos with people",
+    "role.reasonAiSelf": "AI: {n} self-portraits",
+    "role.reasonGenre": "Theme: {n} portraits",
+    "role.reasonKeyword": "Matches \"{kw}\"",
+    "ai.settingsTitle": "AI photo analysis",
+    "ai.settingsDesc": "New posts are analyzed automatically. Photos posted before this feature can be analyzed here (up to 10 per run).",
+    "ai.backfillBtn": "Analyze earlier photos with AI",
+    "ai.backfillRunning": "Analyzing… ({done} done)",
+    "ai.backfillDone": "Finished analyzing ({done} photos).",
+    "ai.backfillMore": "Analyzed {done}. {remaining} left — press again to continue.",
+    "ai.backfillFailed": "Could not analyze. Check the Edge Function and API key settings.",
     "gear.title": "Search by shooting data",
     "gear.focal": "Focal length",
     "gear.aperture": "Aperture",
@@ -1081,6 +1139,8 @@ async function applyAuthenticatedUser(authUser) {
     area: profileRow?.area || "",
     bio: profileRow?.bio || "",
     experienceMode: profileRow?.experience_mode || "",
+    wantsToShoot: !!profileRow?.wants_to_shoot,
+    wantsToBeShot: !!profileRow?.wants_to_be_shot,
     avatar: profileRow?.avatar_url || DEFAULT_AVATAR,
     avatarRatio: currentUser.avatarRatio || "1/1",
     followers: profileRow?.followers_count ?? 0,
@@ -1122,6 +1182,8 @@ async function fetchAllProfiles() {
       area: row.area || "",
       bio: row.bio || "",
       experienceMode: row.experience_mode || "",
+      wantsToShoot: !!row.wants_to_shoot,
+      wantsToBeShot: !!row.wants_to_be_shot,
       avatar: row.avatar_url || DEFAULT_AVATAR,
       avatarRatio: prev?.avatarRatio || "1/1",
       followers: row.followers_count ?? 0,
@@ -1185,6 +1247,7 @@ async function fetchAllPosts() {
     situation: row.situation || "",
     captureDate: row.captured_at || row.created_at || "",
     genre: row.genre || "",
+    ...mapAiFields(row),
     shootingNote: "",
     likes: row.likes_count ?? 0,
     likedByMe: prevLikedMap.get(row.id) || false,
@@ -1259,6 +1322,8 @@ async function syncProfileToSupabase() {
     area: currentUser.area || "",
     bio: currentUser.bio || "",
     experience_mode: currentUser.experienceMode || "",
+    wants_to_shoot: !!currentUser.wantsToShoot,
+    wants_to_be_shot: !!currentUser.wantsToBeShot,
     avatar_url: currentUser.avatar && currentUser.avatar.startsWith("data:") ? "" : currentUser.avatar,
     followers_count: currentUser.followers ?? 0,
     following_count: currentUser.following ?? 0,
@@ -2923,6 +2988,299 @@ document.getElementById("commentForm").addEventListener("submit", async (e) => {
   }
 });
 
+// ===== AIによる写真分析（Supabase Edge Function「analyze-photo」経由で Claude を呼ぶ） =====
+function mapAiFields(row) {
+  return {
+    aiHasPerson: row.ai_has_person ?? null,
+    aiSubject: row.ai_subject || "",
+    aiTags: Array.isArray(row.ai_tags) ? row.ai_tags : [],
+    aiSummary: row.ai_summary || ""
+  };
+}
+
+function applyAiResultToPost(result) {
+  if (!result || result.error || result.skipped || result.refused) return;
+  const post = posts.find(item => String(item.id) === String(result.id));
+  if (!post) return;
+  post.aiHasPerson = !!result.has_person;
+  post.aiSubject = result.subject || "";
+  post.aiTags = Array.isArray(result.tags) ? result.tags : [];
+}
+
+// 投稿の保存は待たせずに、裏で分析を依頼する（失敗しても投稿には影響しない）
+function requestPhotoAnalysis(postId) {
+  if (!supabaseClient?.functions || !postId) return;
+  supabaseClient.functions
+    .invoke("analyze-photo", { body: { post_id: postId } })
+    .then(({ data, error }) => {
+      if (error) {
+        console.warn("Photo analysis unavailable:", error.message || error);
+        return;
+      }
+      (data?.analyzed || []).forEach(applyAiResultToPost);
+      saveStateToStorage();
+    })
+    .catch(err => console.warn("Photo analysis unavailable:", err));
+}
+
+document.getElementById("aiBackfillBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("aiBackfillBtn");
+  const status = document.getElementById("aiBackfillStatus");
+  const format = (key, values) => Object.entries(values).reduce((text, [k, v]) => text.replace(`{${k}}`, v), t(key));
+  if (!supabaseClient?.functions || !isRegistered || currentUser.id === "me") {
+    status.textContent = t("ai.backfillFailed");
+    return;
+  }
+  btn.disabled = true;
+  let done = 0;
+  let remaining = 0;
+  try {
+    // 1回の呼び出しで最大10枚。止まらないよう最大5回（50枚）まで続けて実行する
+    for (let round = 0; round < 5; round++) {
+      status.textContent = format("ai.backfillRunning", { done });
+      const { data, error } = await supabaseClient.functions.invoke("analyze-photo", { body: { backfill: true } });
+      if (error) throw error;
+      const analyzed = data?.analyzed || [];
+      analyzed.forEach(applyAiResultToPost);
+      done += analyzed.filter(item => !item.error).length;
+      remaining = data?.remaining || 0;
+      if (!analyzed.length || !remaining) break;
+    }
+    status.textContent = remaining
+      ? format("ai.backfillMore", { done, remaining })
+      : format("ai.backfillDone", { done });
+    await fetchAllPosts();
+  } catch (err) {
+    console.error("Backfill failed:", err);
+    status.textContent = t("ai.backfillFailed");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ===== 撮りたい人・撮られたい人マッチング =====
+// 被写体・モデルとして撮られたい人のサイン
+const MODEL_SIDE_PATTERNS = [
+  /被写体(活動|やって|になり|として|してい)/, /撮られたい/, /撮って(ほしい|欲しい|ください|下さい)/,
+  /サロモ/, /モデル(活動|やって|してい|経験|になり)/, /作品撮りモデル/, /\bmodel(ing)?\b/i, /撮影モデル/
+];
+// 人物を撮る写真家のサイン
+const PHOTOGRAPHER_SIDE_PATTERNS = [
+  /ポートレート/, /ポトレ/, /\bportrait/i, /人物(写真|撮影)/, /撮影依頼/, /ポートフォリオ/, /\bportfolio/i,
+  /撮ります/, /撮影します/, /カメラマン/, /フォトグラファー/, /\bphotographer/i, /被写体(さん)?募集/, /モデル(さん)?募集/, /作品撮り/
+];
+
+let activeMatchRole = "model";
+
+function findPatternWord(text, patterns) {
+  for (const pattern of patterns) {
+    const match = String(text || "").match(pattern);
+    if (match) return match[0];
+  }
+  return "";
+}
+
+function formatRoleText(key, values) {
+  return Object.entries(values).reduce((text, [k, v]) => text.replace(`{${k}}`, v), t(key));
+}
+
+function scoreUserForRole(user, userPosts, role, keyword) {
+  let score = 0;
+  const reasons = [];
+  const highlight = [];
+  const patterns = role === "model" ? MODEL_SIDE_PATTERNS : PHOTOGRAPHER_SIDE_PATTERNS;
+
+  if (role === "model" && user.wantsToBeShot) {
+    score += 6;
+    reasons.push(t("role.reasonWantsBeShot"));
+  }
+  if (role === "photographer" && user.wantsToShoot) {
+    score += 6;
+    reasons.push(t("role.reasonWantsShoot"));
+  }
+
+  const bioWord = findPatternWord(user.bio, patterns);
+  if (bioWord) {
+    score += 3;
+    reasons.push(formatRoleText("role.reasonBio", { kw: bioWord }));
+  }
+
+  let captionHits = 0;
+  let captionWord = "";
+  userPosts.forEach(post => {
+    const word = findPatternWord(`${post.caption || ""} ${post.situation || ""}`, patterns);
+    if (word) {
+      captionHits++;
+      captionWord = captionWord || word;
+      highlight.push(post);
+    }
+  });
+  if (captionHits) {
+    score += Math.min(3, captionHits * (role === "model" ? 1.5 : 1));
+    reasons.push(formatRoleText("role.reasonCaption", { kw: captionWord }));
+  }
+
+  if (role === "photographer") {
+    const portraits = userPosts.filter(post => post.aiSubject === "portrait");
+    const people = userPosts.filter(post => post.aiSubject === "people" || (post.aiHasPerson && post.aiSubject !== "portrait" && post.aiSubject !== "self_portrait"));
+    const genrePortraits = userPosts.filter(post => post.genre === "portrait" && post.aiSubject !== "portrait");
+    if (portraits.length) {
+      score += Math.min(6, portraits.length * 2);
+      reasons.push(formatRoleText("role.reasonAiPortrait", { n: portraits.length }));
+      highlight.unshift(...portraits);
+    }
+    if (people.length) {
+      score += Math.min(2, people.length * 0.5);
+      reasons.push(formatRoleText("role.reasonAiPeople", { n: people.length }));
+      highlight.push(...people);
+    }
+    if (genrePortraits.length) {
+      score += Math.min(3, genrePortraits.length);
+      reasons.push(formatRoleText("role.reasonGenre", { n: genrePortraits.length }));
+      highlight.push(...genrePortraits);
+    }
+  } else {
+    const selfPortraits = userPosts.filter(post => post.aiSubject === "self_portrait");
+    if (selfPortraits.length) {
+      score += Math.min(3, selfPortraits.length * 1.5);
+      reasons.push(formatRoleText("role.reasonAiSelf", { n: selfPortraits.length }));
+      highlight.unshift(...selfPortraits);
+    }
+  }
+
+  if (keyword) {
+    const lower = keyword.toLowerCase();
+    const keywordPosts = userPosts.filter(post =>
+      [post.caption, post.situation, post.location, post.aiSummary, ...(post.aiTags || [])]
+        .filter(Boolean).join(" ").toLowerCase().includes(lower));
+    const inBio = String(user.bio || "").toLowerCase().includes(lower);
+    if (!keywordPosts.length && !inBio) return null;
+    score += 2;
+    reasons.push(formatRoleText("role.reasonKeyword", { kw: keyword }));
+    highlight.unshift(...keywordPosts);
+  }
+
+  if (score <= 0) return null;
+  const uniqueHighlight = [...new Map(highlight.map(post => [post.id, post])).values()]
+    .filter(post => post.type !== "video" && post.src)
+    .slice(0, 3);
+  return { user, score, reasons, highlight: uniqueHighlight };
+}
+
+function renderRoleMatching(area = "") {
+  const container = document.getElementById("roleMatchResults");
+  if (!container) return;
+  const keyword = (document.getElementById("roleKeywordInput")?.value || "").trim();
+  const nearOnly = document.getElementById("roleNearOnlyInput")?.checked;
+  const targetArea = (area || document.getElementById("areaInput")?.value || currentUser.area || "").trim();
+
+  const candidates = Object.values(users).filter(user =>
+    user && user.id && user.id !== "me" && user.id !== currentUser.id);
+  const results = candidates
+    .map(user => {
+      const userPosts = posts.filter(post => post.userId === user.id);
+      if (nearOnly && targetArea) {
+        const nearUser = user.area && isSameCityArea(user.area, targetArea);
+        const nearPost = userPosts.some(post => post.location && isSameCityArea(post.location, targetArea));
+        if (!nearUser && !nearPost) return null;
+      }
+      return scoreUserForRole(user, userPosts, activeMatchRole, keyword);
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12);
+
+  container.replaceChildren();
+  if (!results.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state-msg";
+    empty.style.gridColumn = "1 / -1";
+    empty.textContent = t("role.empty");
+    container.appendChild(empty);
+    return;
+  }
+
+  results.forEach(({ user, reasons, highlight }) => {
+    const card = document.createElement("div");
+    card.className = "photographer-card role-card";
+
+    const top = document.createElement("div");
+    top.className = "photographer-card-top";
+    const avatar = document.createElement("img");
+    avatar.src = user.avatar || DEFAULT_AVATAR;
+    avatar.alt = user.name || "";
+    avatar.onerror = () => { avatar.src = DEFAULT_AVATAR; };
+    const nameWrap = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = user.name || "";
+    const meta = document.createElement("div");
+    meta.className = "photographer-meta";
+    meta.textContent = [user.handle, user.area].filter(Boolean).join(" ・ ");
+    nameWrap.append(name, meta);
+    top.append(avatar, nameWrap);
+
+    const chips = document.createElement("div");
+    chips.className = "role-reasons";
+    reasons.slice(0, 4).forEach(reason => {
+      const chip = document.createElement("span");
+      chip.className = "role-reason-chip";
+      chip.textContent = reason;
+      chips.appendChild(chip);
+    });
+
+    card.append(top, chips);
+
+    if (highlight.length) {
+      const thumbs = document.createElement("div");
+      thumbs.className = "role-thumbs";
+      highlight.forEach(post => {
+        const img = document.createElement("img");
+        img.src = post.src;
+        img.alt = post.caption || "";
+        img.loading = "lazy";
+        img.onerror = () => img.remove();
+        img.addEventListener("click", () => openPostDetail(post.id));
+        thumbs.appendChild(img);
+      });
+      card.appendChild(thumbs);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "role-card-actions";
+    const profileBtn = document.createElement("button");
+    profileBtn.type = "button";
+    profileBtn.className = "btn-light-border";
+    profileBtn.textContent = t("nav.profile");
+    profileBtn.addEventListener("click", () => openUserProfile(user.id));
+    const dmBtn = document.createElement("button");
+    dmBtn.type = "button";
+    dmBtn.className = "btn-solid-dark";
+    dmBtn.textContent = t("profile.msgBtn");
+    dmBtn.addEventListener("click", () => startDmWithUser(user.id));
+    actions.append(profileBtn, dmBtn);
+    card.appendChild(actions);
+
+    container.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".role-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    activeMatchRole = tab.dataset.role;
+    document.querySelectorAll(".role-tab").forEach(other => {
+      const active = other === tab;
+      other.classList.toggle("active", active);
+      other.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    renderRoleMatching();
+  });
+});
+document.getElementById("roleSearchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  renderRoleMatching();
+});
+document.getElementById("roleNearOnlyInput").addEventListener("change", () => renderRoleMatching());
+
 // ===== 撮影仲間マッチング（人気撮影スポット＋周辺のフォトグラファー） =====
 // スポットから開いたときは、その場所名だけで絞り込む（同じ都市の別の場所は含めない）
 var galleryExactLocation = "";
@@ -3051,6 +3409,7 @@ function renderMatching(areaQuery = "") {
     : t("matching.titleDefault");
 
   renderPopularSpots(formattedTargetArea);
+  renderRoleMatching(formattedTargetArea);
 
   const listContainer = document.getElementById("photographerList");
   listContainer.innerHTML = "";
@@ -3456,6 +3815,8 @@ document.getElementById("openEditProfileBtn").addEventListener("click", () => {
   document.getElementById("editHandleInput").value = currentUser.handle || "";
   document.getElementById("editBioInput").value = currentUser.bio || "";
   document.getElementById("editLocationInput").value = currentUser.area || "";
+  document.getElementById("editWantsToShootInput").checked = !!currentUser.wantsToShoot;
+  document.getElementById("editWantsToBeShotInput").checked = !!currentUser.wantsToBeShot;
   document.getElementById("editAvatarRatioSelect").value = currentUser.avatarRatio || "1/1";
   document.getElementById("editAvatarInput").value = "";
   document.getElementById("avatarPreviewBox").innerHTML = "";
@@ -3519,6 +3880,8 @@ document.getElementById("editProfileForm").addEventListener("submit", async (e) 
     currentUser.bio = document.getElementById("editBioInput").value.trim();
     currentUser.area = formattedLoc;
     currentUser.avatarRatio = avatarRatio;
+    currentUser.wantsToShoot = document.getElementById("editWantsToShootInput").checked;
+    currentUser.wantsToBeShot = document.getElementById("editWantsToBeShotInput").checked;
 
     if (uploadedAvatarFile && supabaseClient && isRegistered && currentUser.id !== "me") {
       try {
@@ -3881,12 +4244,14 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           situation: insertedRow.situation || "",
           captureDate: insertedRow.captured_at || insertedRow.created_at || captureDate,
           genre: insertedRow.genre || genre,
+          ...mapAiFields(insertedRow),
           shootingNote,
           likes: insertedRow.likes_count ?? 0,
           likedByMe: false,
           shares: insertedRow.shares_count ?? 0,
           comments: []
         });
+        requestPhotoAnalysis(insertedRow.id);
         const noteError = await syncPrivatePhotoNote(insertedRow.id, shootingNote);
         if (noteError) showToast(t("toast.privateNoteFailed"));
       } else {
