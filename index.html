@@ -383,6 +383,55 @@
           </select>
         </form>
 
+        <details id="gearSearchPanel" class="gear-search-panel">
+          <summary data-i18n="gear.title">撮影データで探す</summary>
+          <div class="gear-search-filters">
+            <label>
+              <span data-i18n="gear.focal">焦点距離</span>
+              <select id="filterFocal" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="wide" data-i18n="gear.focalWide">広角（〜28mm）</option>
+                <option value="35">35mm前後</option>
+                <option value="50">50mm前後</option>
+                <option value="85">85mm前後</option>
+                <option value="tele" data-i18n="gear.focalTele">望遠（70mm〜）</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="gear.aperture">F値</span>
+              <select id="filterAperture" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="fast" data-i18n="gear.apFast">F2以下（よくボケる）</option>
+                <option value="mid" data-i18n="gear.apMid">F2.8〜F5.6</option>
+                <option value="deep" data-i18n="gear.apDeep">F8以上（くっきり）</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="gear.time">時間帯・光</span>
+              <select id="filterTime" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="morning" data-i18n="gear.timeMorning">朝</option>
+                <option value="day" data-i18n="gear.timeDay">昼</option>
+                <option value="golden" data-i18n="gear.timeGolden">マジックアワー（日没前）</option>
+                <option value="blue" data-i18n="gear.timeBlue">ブルーアワー（日の出前・日没後）</option>
+                <option value="night" data-i18n="gear.timeNight">夜</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="gear.season">季節</span>
+              <select id="filterSeason" class="sort-select">
+                <option value="" data-i18n="gear.any">指定なし</option>
+                <option value="0" data-i18n="gear.spring">春</option>
+                <option value="1" data-i18n="gear.summer">夏</option>
+                <option value="2" data-i18n="gear.autumn">秋</option>
+                <option value="3" data-i18n="gear.winter">冬</option>
+              </select>
+            </label>
+            <button id="clearGearFilterBtn" type="button" class="btn-link-back" data-i18n="gear.clear">条件をクリア</button>
+          </div>
+          <p class="form-hint" data-i18n="gear.hint">検索欄に「35mm」「F1.8」「ブルーアワー」と入力しても探せます。</p>
+        </details>
+
         <div
           id="galleryUserResultsWrap"
           class="gallery-user-results-wrap"
@@ -440,7 +489,7 @@
             撮影仲間マッチング
           </h1>
           <p class="page-subtitle" data-i18n="matching.subtitle">
-            お住まいの地域を入力して、近くの撮影仲間を探しましょう
+            地域を入力して、人気の撮影スポットや近くの撮影仲間を探しましょう
           </p>
         </div>
 
@@ -462,28 +511,11 @@
           </button>
         </form>
 
-        <div class="map-box">
-          <div class="map-top-bar">
-            <div
-              id="mapAreaLabel"
-              class="map-label"
-              data-i18n="matching.mapWorld">
-              世界地図（Google Maps）— 地域を検索すると周辺へ移動します
-            </div>
-            <div
-              id="mapCityPinCluster"
-              class="map-city-pin-cluster"
-              style="display: none"></div>
-          </div>
-          <iframe
-            id="googleMapFrame"
-            class="google-map-frame"
-            src="https://maps.google.com/maps?q=World&t=&z=2&ie=UTF8&iwloc=&output=embed"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            title="撮影エリアマップ"></iframe>
-          <div id="mapPinsContainer" class="map-pins"></div>
-        </div>
+        <section id="popularSpotsSection" class="popular-spots-section">
+          <h2 id="popularSpotsTitle" class="section-heading" data-i18n="spots.title">周辺の人気撮影スポット</h2>
+          <p class="page-subtitle" data-i18n="spots.subtitle">みんなが投稿した写真の撮影場所から、よく撮られているスポットを集めています。</p>
+          <div id="popularSpotsList" class="spot-grid"></div>
+        </section>
 
         <div id="matchingResultsSection">
           <h2
@@ -677,6 +709,7 @@
               <option value="time" data-i18n="archive.byTime">時間帯ごと</option>
               <option value="location" data-i18n="archive.byLocation">撮影場所ごと</option>
               <option value="placeTime" data-i18n="archive.byPlaceTime">場所と時間帯</option>
+              <option value="seasonBest" data-i18n="archive.bySeasonBest">季節ごとのベスト</option>
             </select>
           </div>
           <div id="profileMemoryCard" class="memory-card" style="display: none"></div>
@@ -1079,14 +1112,17 @@
             <input id="postMediaInput" type="file" accept="image/*,video/*" />
             <div id="mediaPreviewBox" class="preview-box crop-preview" data-ratio="4/3"></div>
             <div class="preview-tools">
-              <label for="postAspectRatioSelect" data-i18n="modal.postRatioLabel">写真の画角</label>
-              <select id="postAspectRatioSelect" class="sort-select">
-                <option value="4/3">4:3（標準）</option>
-                <option value="1/1">1:1（スクエア）</option>
-                <option value="16/9">16:9（ワイド）</option>
-                <option value="3/4">3:4（縦長）</option>
-                <option value="auto">元の比率のまま</option>
+              <select id="postAspectRatioSelect" class="sort-select" hidden aria-hidden="true" tabindex="-1">
+                <option value="4/3">4:3</option>
+                <option value="1/1">1:1</option>
+                <option value="16/9">16:9</option>
+                <option value="3/4">3:4</option>
+                <option value="auto">auto</option>
               </select>
+              <button id="openCropEditorBtn" type="button" class="btn-light-border btn-sm">
+                <span data-i18n="crop.adjustBtn">画角を調整する</span>
+                <span id="currentRatioLabel" class="current-ratio-label">4:3</span>
+              </button>
               <button id="extractExifAutoBtn" type="button" class="btn-light-border btn-sm" data-i18n="modal.extractAutoBtn">
                 撮影情報を読み込む
               </button>
@@ -1135,6 +1171,7 @@
               placeholder="例：東京都世田谷区の路地裏" />
             <p class="form-hint" data-i18n="modal.locationPrivacy">正確なGPS座標は投稿されません。公開してよい地域名を入力してください。</p>
           </div>
+          <button id="toggleExifFieldsBtn" type="button" class="btn-link-back exif-toggle-btn post-editor-field"><span class="when-closed" data-i18n="modal.showExifFields">＋ カメラの設定も入力する（任意）</span><span class="when-open" data-i18n="modal.hideExifFields">− カメラの設定を閉じる</span></button>
           <div class="exif-inputs-grid post-editor-field">
             <div class="form-group">
               <label for="postCameraInput" data-i18n="modal.cameraLabel"
@@ -1212,6 +1249,26 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- 画角調整画面（写真選択直後に開く拡大プレビュー） -->
+    <div id="cropEditor" class="crop-editor" role="dialog" aria-modal="true" aria-labelledby="cropEditorTitle" hidden>
+      <div class="crop-editor-header">
+        <button id="cropEditorReselectBtn" type="button" class="crop-editor-text-btn" data-i18n="crop.reselect">写真を選び直す</button>
+        <h2 id="cropEditorTitle" data-i18n="crop.title">画角を選ぶ</h2>
+        <button id="cropEditorDoneBtn" type="button" class="crop-editor-done-btn" data-i18n="crop.done">決定</button>
+      </div>
+      <div class="crop-editor-stage">
+        <div id="cropEditorFrame" class="crop-editor-frame" data-ratio="4/3"></div>
+      </div>
+      <p class="crop-editor-hint" data-i18n="crop.hint">写真を見ながら、残したい形を選んでください。</p>
+      <div class="crop-editor-ratios" role="radiogroup" aria-labelledby="cropEditorTitle">
+        <button type="button" class="crop-ratio-btn" data-ratio="4/3" role="radio"><span class="crop-ratio-icon r-4-3"></span><span>4:3</span><small data-i18n="crop.standard">標準</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="1/1" role="radio"><span class="crop-ratio-icon r-1-1"></span><span>1:1</span><small data-i18n="crop.square">スクエア</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="16/9" role="radio"><span class="crop-ratio-icon r-16-9"></span><span>16:9</span><small data-i18n="crop.wide">ワイド</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="3/4" role="radio"><span class="crop-ratio-icon r-3-4"></span><span>3:4</span><small data-i18n="crop.portrait">縦長</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="auto" role="radio"><span class="crop-ratio-icon r-auto"></span><span data-i18n="crop.originalShort">元の比率</span><small data-i18n="crop.original">そのまま</small></button>
       </div>
     </div>
 

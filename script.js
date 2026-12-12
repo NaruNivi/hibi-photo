@@ -1,3 +1,13 @@
+// ユーザーが入力した文字列を HTML に埋め込む前に必ず通す（XSS 対策）
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // ===== Supabase 接続設定（公開キーのみ使用・secret / service_role は書かない） =====
 const SUPABASE_URL = "https://ydydpdodzcfthomicpdu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_m4RCsuaMouF297E9qqDkZA_Uq7-bnwd";
@@ -151,9 +161,51 @@ const I18N = {
     "archive.lastYear": "去年の今日",
     "archive.sameHour": "同じ時間帯の「日々」",
     "archive.sameHourDesc": "別の日の、同じころに撮られた写真",
+    "archive.bySeasonBest": "季節ごとのベスト",
+    "spots.title": "周辺の人気撮影スポット",
+    "spots.subtitle": "みんなが投稿した写真の撮影場所から、よく撮られているスポットを集めています。",
+    "spots.empty": "この地域の撮影スポットはまだありません。撮影場所を入れて写真を投稿すると、ここに集まっていきます。",
+    "spots.photos": "枚の写真",
+    "spots.oftenAt": "によく撮られています",
+    "spots.see": "写真を見る",
+    "gear.title": "撮影データで探す",
+    "gear.focal": "焦点距離",
+    "gear.aperture": "F値",
+    "gear.time": "時間帯・光",
+    "gear.season": "季節",
+    "gear.any": "指定なし",
+    "gear.focalWide": "広角（〜28mm）",
+    "gear.focalTele": "望遠（70mm〜）",
+    "gear.apFast": "F2以下（よくボケる）",
+    "gear.apMid": "F2.8〜F5.6",
+    "gear.apDeep": "F8以上（くっきり）",
+    "gear.timeMorning": "朝",
+    "gear.timeDay": "昼",
+    "gear.timeGolden": "マジックアワー（日没前）",
+    "gear.timeBlue": "ブルーアワー（日の出前・日没後）",
+    "gear.timeNight": "夜",
+    "gear.spring": "春",
+    "gear.summer": "夏",
+    "gear.autumn": "秋",
+    "gear.winter": "冬",
+    "gear.clear": "条件をクリア",
+    "gear.hint": "検索欄に「35mm」「F1.8」「ブルーアワー」と入力しても探せます。",
     "phrase.title": "この写真に合うことば",
     "phrase.refresh": "別の候補",
     "phrase.use": "説明文に使う",
+    "crop.adjustBtn": "画角を調整する",
+    "crop.title": "画角を選ぶ",
+    "crop.reselect": "写真を選び直す",
+    "crop.done": "決定",
+    "crop.hint": "写真を見ながら、残したい形を選んでください。",
+    "crop.standard": "標準",
+    "crop.square": "スクエア",
+    "crop.wide": "ワイド",
+    "crop.portrait": "縦長",
+    "crop.original": "そのまま",
+    "crop.originalShort": "元の比率",
+    "modal.showExifFields": "＋ カメラの設定も入力する（任意）",
+    "modal.hideExifFields": "− カメラの設定を閉じる",
     "signup.errEmpty": "プロフィール名、ユーザーネーム、メールアドレス、パスワードをすべて入力してください。",
     "signup.errHandle": "ユーザーネームには半角英数字とアンダースコア（_）のみを入力してください。",
     "signup.errPw": "パスワードには大文字アルファベット・小文字アルファベット・記号をすべて含めてください。",
@@ -168,7 +220,7 @@ const I18N = {
     "gallery.sortPopular": "いいねが多い順",
     "gallery.sortMine": "自分の投稿のみ",
     "gallery.empty": "表示できる投稿がありません。プロフィールから最初の1枚を投稿してみましょう。",
-    "matching.subtitle": "お住まいの地域を入力して、近くの撮影仲間を探しましょう",
+    "matching.subtitle": "地域を入力して、人気の撮影スポットや近くの撮影仲間を探しましょう",
     "matching.areaPh": "例：東京、渋谷、京都、大阪、Toronto、トロント...",
     "matching.searchBtn": "探す",
     "matching.mapWorld": "世界地図（Google Maps）— 地域を検索すると周辺へ移動します",
@@ -379,9 +431,51 @@ const I18N = {
     "archive.lastYear": "On this day last year",
     "archive.sameHour": "Moments from around this time",
     "archive.sameHourDesc": "Photos taken around the same time on other days",
+    "archive.bySeasonBest": "Best of each season",
+    "spots.title": "Popular photo spots nearby",
+    "spots.subtitle": "Spots gathered from where everyone's photos were taken.",
+    "spots.empty": "No photo spots in this area yet. Post photos with a location and they will appear here.",
+    "spots.photos": " photos",
+    "spots.oftenAt": " is the popular time",
+    "spots.see": "See photos",
+    "gear.title": "Search by shooting data",
+    "gear.focal": "Focal length",
+    "gear.aperture": "Aperture",
+    "gear.time": "Time & light",
+    "gear.season": "Season",
+    "gear.any": "Any",
+    "gear.focalWide": "Wide (up to 28mm)",
+    "gear.focalTele": "Telephoto (70mm+)",
+    "gear.apFast": "f/2 or wider (soft background)",
+    "gear.apMid": "f/2.8 to f/5.6",
+    "gear.apDeep": "f/8 or narrower (sharp)",
+    "gear.timeMorning": "Morning",
+    "gear.timeDay": "Daytime",
+    "gear.timeGolden": "Golden hour (before sunset)",
+    "gear.timeBlue": "Blue hour (before sunrise / after sunset)",
+    "gear.timeNight": "Night",
+    "gear.spring": "Spring",
+    "gear.summer": "Summer",
+    "gear.autumn": "Autumn",
+    "gear.winter": "Winter",
+    "gear.clear": "Clear filters",
+    "gear.hint": "You can also type \"35mm\", \"F1.8\" or \"blue hour\" in the search box.",
     "phrase.title": "Words for this photo",
     "phrase.refresh": "More ideas",
     "phrase.use": "Use as caption",
+    "crop.adjustBtn": "Adjust framing",
+    "crop.title": "Choose a frame",
+    "crop.reselect": "Choose another",
+    "crop.done": "Done",
+    "crop.hint": "Look at your photo and pick the shape you want to keep.",
+    "crop.standard": "Standard",
+    "crop.square": "Square",
+    "crop.wide": "Wide",
+    "crop.portrait": "Portrait",
+    "crop.original": "As is",
+    "crop.originalShort": "Original",
+    "modal.showExifFields": "+ Add camera settings (optional)",
+    "modal.hideExifFields": "− Hide camera settings",
     "signup.errEmpty": "Please enter your profile name, username, email address, and password.",
     "signup.errHandle": "Username must contain only letters, numbers, or underscores (_).",
     "signup.errPw": "Password must contain uppercase letters, lowercase letters, and at least one symbol.",
@@ -396,7 +490,7 @@ const I18N = {
     "gallery.sortPopular": "Most Liked",
     "gallery.sortMine": "My Posts Only",
     "gallery.empty": "No posts found. Share your first shot from your Profile page.",
-    "matching.subtitle": "Enter your area to find photography partners nearby",
+    "matching.subtitle": "Enter an area to find popular photo spots and photography partners nearby",
     "matching.areaPh": "e.g. Tokyo, Shibuya, Kyoto, Osaka, Toronto...",
     "matching.searchBtn": "Search",
     "matching.mapWorld": "World Map (Google Maps) — Search a region to zoom in",
@@ -1256,19 +1350,19 @@ function renderNotifications() {
     const actionText = t(actionKey);
 
     const thumbHtml = (item.type === "like" && item.postThumb)
-      ? `<img src="${item.postThumb}" alt="" class="notification-thumb" onerror="this.style.display='none'">`
+      ? `<img src="${escapeHtml(item.postThumb)}" alt="" class="notification-thumb" onerror="this.style.display='none'">`
       : "";
 
     row.innerHTML = `
       <div class="notification-item-left">
-        <img src="${item.actorAvatar || DEFAULT_AVATAR}" alt="${item.actorName}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(item.actorAvatar || DEFAULT_AVATAR)}" alt="${escapeHtml(item.actorName)}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
         <div class="notification-text">
-          <strong>${item.actorName}</strong>${actionText}
+          <strong>${escapeHtml(item.actorName)}</strong>${actionText}
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
         ${thumbHtml}
-        <span class="notification-time">${item.createdAt || ""}</span>
+        <span class="notification-time">${escapeHtml(item.createdAt || "")}</span>
       </div>
     `;
 
@@ -1479,7 +1573,7 @@ async function extractPhotoMetadata(file) {
             const read16 = p => view.getUint16(p, little);
             const read32 = p => view.getUint32(p, little);
             const ifd0Offset = tiffStart + read32(tiffStart + 4);
-            const typeSizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+            const typeSizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8, 11: 4, 12: 8 };
             const findTag = (ifdOffset, tag) => {
               if (ifdOffset < tiffStart || ifdOffset + 2 > view.byteLength) return null;
               const entries = read16(ifdOffset);
@@ -1514,6 +1608,13 @@ async function extractPhotoMetadata(file) {
                   const denominator = read32(position + 4);
                   return denominator ? read32(position) / denominator : null;
                 }
+                if (type === 9) return view.getInt32(position, little);
+                if (type === 10) {
+                  const denominator = view.getInt32(position + 4, little);
+                  return denominator ? view.getInt32(position, little) / denominator : null;
+                }
+                if (type === 11) return view.getFloat32(position, little);
+                if (type === 12) return view.getFloat64(position, little);
                 return null;
               };
               if (type === 2) return readValueAt(0);
@@ -1536,6 +1637,10 @@ async function extractPhotoMetadata(file) {
                 const aperture = readTag(exifIfdOffset, 0x829d);
                 const iso = readTag(exifIfdOffset, 0x8827);
                 const capturedAt = readTag(exifIfdOffset, 0x9003);
+                const exposureTime = readTag(exifIfdOffset, 0x829a);
+                if (typeof exposureTime === "number" && exposureTime > 0) {
+                  result.exposureTime = exposureTime;
+                }
                 if (typeof focalLength === "number" && focalLength > 0) {
                   result.focalLength = `${Number(focalLength.toFixed(1))}mm`;
                 }
@@ -2019,40 +2124,62 @@ function getAspectRatioClass(ratio) {
 
 const PHOTO_PHRASES = {
   ja: {
+    // 0:早朝(4-6) 1:朝(7-9) 2:午前(10-11) 3:昼・午後(12-15) 4:夕方(16-18) 5:夜(19-22) 6:深夜(23-3)
     time: [
-      ["まだ街が眠る時間", "朝焼けのグラデーション", "一番最初の光", "朝の深呼吸", "静かなはじまり", "白んでいく空"],
-      ["朝のひかり", "窓辺の朝", "新しい一日の入り口", "澄んだ朝の気配", "目覚めのひとコマ"],
-      ["穏やかな午前", "散歩日和の光", "透き通るような昼前", "少し動き出した街"],
-      ["真昼のひだまり", "ゆるやかな午後の時間", "ひと息つく午後", "陽だまりの記録", "明るい日常の断片"],
-      ["帰り道の光", "琥珀色の空", "影が長くなるころ", "黄昏時のひとコマ", "夜に近づく空"],
-      ["街の灯りがともる時間", "ほっとひと息つく夜", "夜風と街明かり", "灯りのある風景"],
-      ["眠れない夜の断片", "静まり返った世界", "真夜中の空気感", "音のない時間", "夜更けの静寂"]
+      ["夜明けの静けさ", "まだ街が眠る時間", "朝焼けのグラデーション", "一番最初の光", "朝の深呼吸", "静かなはじまり", "誰もいない朝の空気", "早起きの特権", "白んでいく空", "朝露の気配"],
+      ["朝のひかり", "心地よい朝のはじまり", "目覚めのひとコマ", "朝の支度と光", "清々しい朝の空気", "窓辺の朝", "新しい1日の入り口", "朝のコーヒーと光", "澄んだ朝の気配"],
+      ["穏やかな午前", "軽やかな昼前の空気", "陽が昇りきる前", "気持ちのいい午前中", "散歩日和の光", "透き通るような昼前", "少し動き出した街"],
+      ["真昼のひだまり", "昼下がりの空気", "ゆるやかな午後の時間", "太陽が一番高いころ", "まぶしい昼の光", "ひと息つく午後", "気ままな昼休み", "陽だまりの記録", "明るい日常の断片"],
+      ["夕暮れのマジックアワー", "帰り道の光", "1日が溶けていく時間", "琥珀色の空", "夕焼けの余韻", "影が長くなるころ", "暮れなずむ街", "今日が終わる前の光", "黄昏時のひとコマ", "少しずつ夜に近づく空"],
+      ["夜の帳（とばり）", "街の灯りがともる時間", "1日のおわりに", "落ち着いた夜の空気", "ほっとひと息つく夜", "夜風と街明かり", "静かに更けていく夜", "今日の振り返り", "灯りのある風景"],
+      ["深夜のひとりごと", "夜ふかしの記録", "眠れない夜の断片", "静まり返った世界", "自分だけの深夜時間", "真夜中の空気感", "音のない時間", "明日に変わる境目", "夜更けの静寂"]
+    ],
+    // 0:日 1:月 ... 6:土（火・木は控えめな汎用表現）
+    weekday: [
+      ["日曜日の余韻", "明日に備える静かな休日"],
+      ["週のはじまりの1枚", "新しい1週間のスタート"],
+      ["火曜日のいつもの景色", "少しずつ進む1週間"],
+      ["週の折り返しのひと息", "水曜日の小さな休憩"],
+      ["木曜日のひとコマ", "週末まであと少し"],
+      ["週末の入り口", "1週間おつかれさまの光", "金曜夜の解放感"],
+      ["気ままな土曜日", "休日のゆるやかな時間"]
     ],
     season: [
       ["春の気配", "やわらかな季節の風", "新しい空気の匂い"],
       ["夏の日差しと影", "濃い緑と青い空", "短い夏の記憶"],
       ["秋めく空気", "少し肌寒い季節の入口", "深まる秋の彩り"],
-      ["澄み切った冬の空気", "冷たい風と温かい光", "静かな冬の一日"]
+      ["澄み切った冬の空気", "冷たい風と温かい光", "静かな冬の1日"]
     ],
-    wide: ["目の前の景色をまるごと残した一枚", "その場の空気ごと閉じ込めた記録", "広がりのある風景", "景色に包まれる感覚", "空間の心地よさをそのままに"],
-    standard: ["ふと目が止まった、ありのままの視線", "気負わない自然な距離感", "歩幅に合わせた切り取り方", "飾らない視点", "心が動いた瞬間そのまま"],
-    tele: ["遠くの気配をそっと引き寄せた一枚", "気になったものだけを見つめた視線", "遠くの景色に近づいた瞬間", "視線の先の小さな発見", "人混みの中で見つけた静けさ"],
-    shallow: ["主役だけにピントを合わせた優しい空気", "背景をふんわり溶かした一枚", "柔らかな光に包まれた記録", "夢の中のようなボケ味", "温かい眼差し"],
-    deep: ["細部までくっきり残した澄んだ記録", "風景の隅々まで見渡す一枚", "凛とした空気感", "記憶を鮮明に残す記録"],
-    highIso: ["わずかな光をすくい取った一枚", "暗がりの中の温もり", "夜の静けさと粒子の余韻", "光と影のコントラスト", "ドラマチックな夜の記録"],
-    local: ["いつもの街角", "日常のすぐそば", "歩き慣れた道", "生活のなかの一枚"],
-    away: ["ちょっと遠くへ", "知らない街の空気", "小さな旅の記録", "いつもと違う景色"],
-    universal: ["何気ない日常のひとコマ", "残しておきたかった瞬間", "今日という日の断片", "名前のない時間", "ふとした瞬間のメモ", "記憶のしおり", "今日の気配", "ただ残したいと思った一枚"]
+    wide: ["目の前の景色をまるごと残した1枚", "その場の空気ごと閉じ込めた記録", "広がりのある風景", "開放感のある視線", "見たままの広がり", "空間の心地よさをそのままに", "景色に包まれる感覚"],
+    standard: ["ふと目が止まった、ありのままの視線", "気負わない自然な距離感", "歩幅に合わせた切り取り方", "目の前の愛おしい日常", "そのままの空気感", "飾らない視点", "心が動いた瞬間そのまま"],
+    tele: ["遠くの気配をそっと引き寄せた1枚", "気になったものだけを見つめた視線", "人混みの中で見つけた静けさ", "遠くの景色に近づいた瞬間", "視線の先の小さな発見", "狙いを定めた1枚"],
+    shallow: ["主役だけにピントを合わせた優しい空気", "背景をふんわり溶かした1枚", "柔らかな光に包まれた記録", "空気の奥行きを感じる写真", "夢の中のようなボケ味", "温かい眼差し"],
+    deep: ["細部までくっきり残した澄んだ記録", "風景の隅々まで見渡す1枚", "凛とした空気感", "透明感のあるクリアな視線", "記憶を鮮明に残す記録"],
+    highIso: ["わずかな光をすくい取った1枚", "暗がりの中の温もり", "夜の静けさと粒子の余韻", "光と影のコントラスト", "ドラマチックな夜の記録"],
+    slowShutter: ["時間の流れと余韻を閉じ込めた1枚", "動きの気配を残した記録", "過ぎゆく瞬間の軌跡", "静と動が混ざる空気"],
+    local: ["いつもの街角", "見慣れた風景", "日常のすぐそば", "いつもの帰り道", "生活のなかの1枚", "変わらない場所", "歩き慣れた道", "自分のテリトリー", "気取らない日常の景色"],
+    near: ["ちょっと寄り道", "休日の散歩道", "少しだけ離れた街", "気分転換のひとコマ", "週末の小さな発見", "隣の街の空気", "いつもと違う景色"],
+    away: ["ちょっと遠くへ", "小さな旅の記録", "知らない街の空気", "非日常のひとコマ", "旅先の記憶", "遠くまで来た日", "特別な日の風景", "地図を広げたくなる場所", "思い出の座標"],
+    universal: ["何気ない日常のひとコマ", "残しておきたかった瞬間", "今日という日の断片", "名前のない時間", "ふとした瞬間のメモ", "記憶のしおり", "今日の気配", "ただ残したいと思った1枚"]
   },
   en: {
     time: [
-      ["A city still asleep", "The gradient of first light", "The day's first light", "A deep morning breath", "A quiet beginning"],
-      ["Morning light", "Morning by the window", "The beginning of a new day", "A clear morning moment"],
-      ["A gentle morning", "Light made for a walk", "The clear air before noon", "A city slowly waking"],
-      ["A patch of midday sun", "A slow afternoon", "A pause in the afternoon", "A bright fragment of the day"],
-      ["Light on the way home", "An amber sky", "When shadows grow long", "A moment at dusk", "The sky turning toward night"],
-      ["When the city lights come on", "A quiet evening pause", "Night air and city lights", "A scene held by lamplight"],
-      ["A fragment of a sleepless night", "A world gone still", "The feeling of midnight", "A moment without sound", "Late-night quiet"]
+      ["The stillness of dawn", "A city still asleep", "The gradient of first light", "The day's first light", "A deep morning breath", "A quiet beginning", "Morning air with no one around", "The gift of an early start", "A sky turning pale", "A hint of morning dew"],
+      ["Morning light", "A gentle start to the day", "A waking moment", "Getting ready in the light", "Fresh morning air", "Morning by the window", "The doorway to a new day", "Coffee and morning light", "A clear morning moment"],
+      ["A gentle morning", "Light air before noon", "Before the sun climbs high", "A pleasant late morning", "Light made for a walk", "The clear air before noon", "A city slowly waking"],
+      ["A patch of midday sun", "Early afternoon air", "A slow afternoon", "When the sun is highest", "Bright midday light", "A pause in the afternoon", "An easy lunch break", "A record of sunlight", "A bright fragment of the day"],
+      ["Magic hour at dusk", "Light on the way home", "When the day melts away", "An amber sky", "The afterglow of sunset", "When shadows grow long", "A town in lingering dusk", "Light before today ends", "A moment at twilight", "The sky slowly turning to night"],
+      ["The curtain of night", "When the city lights come on", "At the end of the day", "Calm evening air", "A quiet evening pause", "Night air and city lights", "A night quietly deepening", "Looking back on today", "A scene held by lamplight"],
+      ["Midnight murmurs", "A late-night record", "A fragment of a sleepless night", "A world gone still", "My own midnight hour", "The feeling of midnight", "A moment without sound", "Where today becomes tomorrow", "Late-night quiet"]
+    ],
+    weekday: [
+      ["The afterglow of Sunday", "A quiet day before the week"],
+      ["The first frame of the week", "A fresh week begins"],
+      ["An ordinary Tuesday view", "The week moving along"],
+      ["A breather at midweek", "A small Wednesday pause"],
+      ["A Thursday moment", "Almost the weekend"],
+      ["The doorway to the weekend", "Light after a long week", "Friday night freedom"],
+      ["An easygoing Saturday", "Slow weekend hours"]
     ],
     season: [
       ["A hint of spring", "A softer seasonal breeze", "The scent of new beginnings"],
@@ -2060,20 +2187,64 @@ const PHOTO_PHRASES = {
       ["The feel of autumn", "The first chill in the air", "Autumn in deeper color"],
       ["The clear air of winter", "Cold wind and warm light", "A quiet winter day"]
     ],
-    wide: ["The whole scene just as it was", "A frame holding the air of the place", "A landscape with room to breathe", "A view that surrounds you"],
-    standard: ["An honest view of what caught my eye", "A natural, unhurried distance", "A frame at walking pace", "A simple point of view"],
-    tele: ["A distant presence, gently drawn closer", "A gaze resting on one small thing", "A faraway scene brought near", "A quiet find in the distance"],
-    shallow: ["A gentle focus on the subject", "The background softly dissolving", "A moment held in soft light", "A warmth in the way of seeing"],
-    deep: ["A clear record, sharp in every detail", "A view across the whole landscape", "A crisp, composed atmosphere"],
-    highIso: ["Gathering the little light that remained", "Warmth inside the dark", "Quiet night and a trace of grain", "A dramatic study of light and shadow"],
-    local: ["A familiar corner", "Everyday life, close by", "A well-worn path", "A small scene from home"],
-    away: ["A little farther away", "The air of an unfamiliar town", "A small journey in a frame", "Somewhere different"],
+    wide: ["The whole scene just as it was", "A frame holding the air of the place", "A landscape with room to breathe", "An open, airy view", "The breadth of what I saw", "The comfort of the space, kept as is", "A view that surrounds you"],
+    standard: ["An honest view of what caught my eye", "A natural, unhurried distance", "A frame at walking pace", "The everyday I hold dear", "The air just as it was", "A simple point of view", "The moment my heart moved"],
+    tele: ["A distant presence, gently drawn closer", "A gaze resting on one small thing", "Stillness found in a crowd", "A faraway scene brought near", "A small find at the end of my gaze", "A frame with a clear aim"],
+    shallow: ["A gentle focus on the subject", "The background softly dissolving", "A moment held in soft light", "A photo with depth in the air", "Dreamlike softness", "A warm way of seeing"],
+    deep: ["A clear record, sharp in every detail", "A view across the whole landscape", "A crisp, composed atmosphere", "A clear, transparent gaze", "A memory kept vivid"],
+    highIso: ["Gathering the little light that remained", "Warmth inside the dark", "Quiet night and a trace of grain", "A dramatic study of light and shadow", "A dramatic night record"],
+    slowShutter: ["Time and its echo, held in a frame", "A record with a trace of motion", "The trail of a passing moment", "Where stillness meets motion"],
+    local: ["A familiar corner", "A well-known view", "Everyday life, close by", "The usual way home", "A frame from daily life", "A place that never changes", "A well-worn path", "My own territory", "An unpretentious everyday scene"],
+    near: ["A little detour", "A weekend walk", "A town a little farther", "A change of scenery", "A small weekend discovery", "The air of the next town", "A view different from usual"],
+    away: ["A little farther away", "A record of a small trip", "The air of an unfamiliar town", "A moment out of the ordinary", "A memory from the road", "The day I came this far", "A scene from a special day", "A place that makes you open a map", "Coordinates of a memory"],
     universal: ["A small part of an ordinary day", "A moment worth keeping", "A fragment of today", "A time without a name", "A note from a passing moment", "A bookmark in memory", "The feeling of today", "One frame I wanted to keep"]
   }
 };
 
-function choosePhrase(phrases) {
-  return phrases[Math.floor(Math.random() * phrases.length)];
+// 写真ごとに「今日はどんな言葉がつくかな」を楽しめるよう、
+// 写真の内容から作るシードで固定ランダム、「別の候補」で次の組み合わせへ進む
+let phraseShuffleSeed = 0;
+let phraseExtraMeta = {};
+
+function hashString(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function choosePhrase(phrases, key = "") {
+  if (!phrases || !phrases.length) return "";
+  if (!key) return phrases[Math.floor(Math.random() * phrases.length)];
+  return phrases[hashString(`${key}:${phraseShuffleSeed}`) % phrases.length];
+}
+
+function getTimeSlotIndex(hour) {
+  if (hour >= 4 && hour < 7) return 0;
+  if (hour >= 7 && hour < 10) return 1;
+  if (hour >= 10 && hour < 12) return 2;
+  if (hour >= 12 && hour < 16) return 3;
+  if (hour >= 16 && hour < 19) return 4;
+  if (hour >= 19 && hour < 23) return 5;
+  return 6;
+}
+
+function extractPrefecture(area) {
+  const match = String(area || "").match(/^(東京都|北海道|(?:京都|大阪)府|.{2,3}県)/);
+  return match ? match[1] : "";
+}
+
+// GPSは読まないため、プロフィールの活動エリアと撮影場所の文字列から距離感を推定
+function getDistanceCategory(homeArea, photoArea) {
+  if (!photoArea) return "";
+  if (!homeArea) return "";
+  if (isSameCityArea(homeArea, photoArea)) return "local";
+  const homePref = extractPrefecture(homeArea);
+  const photoPref = extractPrefecture(photoArea);
+  if (homePref && photoPref && homePref === photoPref) return "near";
+  return "away";
 }
 
 function getSeasonIndex(date) {
@@ -2089,31 +2260,43 @@ function renderPhraseSuggestions() {
   if (!container) return;
   const library = PHOTO_PHRASES[currentLang] || PHOTO_PHRASES.ja;
   const dateValue = document.getElementById("postCaptureDateInput")?.value;
-  const date = dateValue ? new Date(dateValue) : new Date();
-  const hour = Number.isNaN(date.getTime()) ? new Date().getHours() : date.getHours();
-  const timeIndex = hour < 7 ? 0 : hour < 10 ? 1 : hour < 12 ? 2 : hour < 16 ? 3 : hour < 19 ? 4 : hour < 23 ? 5 : 6;
-  const focal = Number.parseFloat(document.getElementById("postFocalInput")?.value || "");
-  const aperture = Number.parseFloat((document.getElementById("postApertureInput")?.value || "").replace(/[^\d.]/g, ""));
-  const iso = Number.parseInt((document.getElementById("postIsoInput")?.value || "").replace(/[^\d]/g, ""), 10);
-  const homeArea = currentUser.area;
-  const photoArea = document.getElementById("postLocationInput")?.value || "";
-  const candidates = [
-    choosePhrase(library.time[timeIndex]),
-    choosePhrase(library.season[getSeasonIndex(date)]),
-    choosePhrase(Number.isFinite(focal) ? (focal <= 28 ? library.wide : focal >= 70 ? library.tele : library.standard) : library.standard),
-    ...(Number.isFinite(aperture) && aperture <= 2.8 ? [choosePhrase(library.shallow)] : []),
-    ...(Number.isFinite(aperture) && aperture >= 7 ? [choosePhrase(library.deep)] : []),
-    ...(Number.isFinite(iso) && iso >= 1600 ? [choosePhrase(library.highIso)] : []),
-    ...(photoArea ? [choosePhrase(homeArea && isSameCityArea(homeArea, photoArea) ? library.local : library.away)] : []),
-    choosePhrase(library.universal)
-  ];
+  const date = dateValue ? new Date(dateValue) : null;
+  const hasDate = !!date && !Number.isNaN(date.getTime());
+  const focal = Number.parseFloat(document.getElementById("postFocalInput")?.value || phraseExtraMeta.focalLength || "");
+  const aperture = Number.parseFloat(String(document.getElementById("postApertureInput")?.value || phraseExtraMeta.aperture || "").replace(/[^\d.]/g, ""));
+  const iso = Number.parseInt(String(document.getElementById("postIsoInput")?.value || phraseExtraMeta.iso || "").replace(/[^\d]/g, ""), 10);
+  const exposure = Number(phraseExtraMeta.exposureTime);
+  const photoArea = (document.getElementById("postLocationInput")?.value || "").trim();
+  const distance = getDistanceCategory(currentUser.area, photoArea);
+  const baseKey = `${uploadedMediaFile?.name || ""}|${uploadedMediaFile?.size || ""}|${dateValue || ""}`;
+
+  // 優先度順に集め、最大5つ＋余白フレーズ1つを表示
+  const candidates = [];
+  if (hasDate) candidates.push(choosePhrase(library.time[getTimeSlotIndex(date.getHours())], `${baseKey}:time`));
+  if (distance) candidates.push(choosePhrase(library[distance], `${baseKey}:place`));
+  if (Number.isFinite(focal) && focal > 0) {
+    candidates.push(choosePhrase(focal <= 28 ? library.wide : focal >= 70 ? library.tele : library.standard, `${baseKey}:focal`));
+  }
+  if (Number.isFinite(aperture) && aperture > 0 && aperture <= 2.8) candidates.push(choosePhrase(library.shallow, `${baseKey}:ap`));
+  if (Number.isFinite(aperture) && aperture >= 7.1) candidates.push(choosePhrase(library.deep, `${baseKey}:ap`));
+  if (Number.isFinite(exposure) && exposure > 0 && exposure >= 1 / 15) candidates.push(choosePhrase(library.slowShutter, `${baseKey}:ss`));
+  if (Number.isFinite(iso) && iso >= 1600) candidates.push(choosePhrase(library.highIso, `${baseKey}:iso`));
+  if (hasDate) {
+    candidates.push(choosePhrase(library.season[getSeasonIndex(date)], `${baseKey}:season`));
+    candidates.push(choosePhrase(library.weekday[date.getDay()], `${baseKey}:weekday`));
+  }
+  candidates.splice(5);
+  // データが何もない時も雰囲気を壊さない余白フレーズ（データ不足時は2つ）
+  candidates.push(choosePhrase(library.universal, `${baseKey}:u1`));
+  if (candidates.length < 3) candidates.push(choosePhrase(library.universal, `${baseKey}:u2`));
 
   container.replaceChildren();
-  [...new Set(candidates)].forEach(phrase => {
+  [...new Set(candidates.filter(Boolean))].forEach(phrase => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "phrase-chip";
     button.textContent = phrase;
+    button.title = t("phrase.use");
     button.addEventListener("click", () => {
       document.getElementById("postCaptionInput").value = phrase;
     });
@@ -2125,15 +2308,18 @@ function updatePostPreviewRatio() {
   const ratio = document.getElementById("postAspectRatioSelect")?.value || "4/3";
   const preview = document.getElementById("mediaPreviewBox");
   if (preview) preview.dataset.ratio = ratio;
+  updateCurrentRatioLabel();
 }
 
-document.getElementById("postAspectRatioSelect").addEventListener("change", updatePostPreviewRatio);
 document.getElementById("postCaptureDateInput").addEventListener("change", renderPhraseSuggestions);
 document.getElementById("postLocationInput").addEventListener("input", renderPhraseSuggestions);
 document.getElementById("postFocalInput").addEventListener("input", renderPhraseSuggestions);
 document.getElementById("postApertureInput").addEventListener("input", renderPhraseSuggestions);
 document.getElementById("postIsoInput").addEventListener("input", renderPhraseSuggestions);
-document.getElementById("refreshPhraseBtn").addEventListener("click", renderPhraseSuggestions);
+document.getElementById("refreshPhraseBtn").addEventListener("click", () => {
+  phraseShuffleSeed += 1;
+  renderPhraseSuggestions();
+});
 
 // ===== ギャラリー描画（アカウント検索＋キーワード検索対応） =====
 function createPhotoCard(post, allowOptions = false) {
@@ -2143,8 +2329,8 @@ function createPhotoCard(post, allowOptions = false) {
   const ratioClass = getAspectRatioClass(post.aspectRatio || "4/3");
 
   const mediaHtml = post.type === "video"
-    ? `<video src="${post.src}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
-    : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
+    ? `<video src="${escapeHtml(post.src)}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
+    : `<img src="${escapeHtml(post.src)}" alt="${escapeHtml(post.caption)}" onerror="handleMediaError(this, 'image')">`;
 
   const optionBtnHtml = (allowOptions && isCurrentUserOwner(post.userId))
     ? `<button class="post-option-trigger" type="button" onclick="event.stopPropagation(); openPostOptionModal(${post.id})">※</button>`
@@ -2157,8 +2343,8 @@ function createPhotoCard(post, allowOptions = false) {
     </div>
     <div class="photo-card-footer">
       <div class="card-author-link" onclick="openUserProfile('${author.id}')">
-        <img src="${author.avatar || DEFAULT_AVATAR}" alt="${author.name}" class="card-author-mini-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
-        <span>${author.name}</span>
+        <img src="${escapeHtml(author.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(author.name)}" class="card-author-mini-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <span>${escapeHtml(author.name)}</span>
       </div>
       <div class="card-actions">
         <button class="action-btn ${post.likedByMe ? "liked" : ""}" type="button" onclick="toggleLike(${post.id})">
@@ -2211,13 +2397,13 @@ function renderMatchedUsersInGallery(query) {
     card.onclick = () => openUserProfile(u.id);
     card.innerHTML = `
       <div class="photographer-card-top">
-        <img src="${u.avatar || DEFAULT_AVATAR}" alt="${u.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(u.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(u.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong>${u.name}</strong>
-          <div class="photographer-meta">${u.handle || ""} ${u.area ? `・📍 ${u.area}` : ""}</div>
+          <strong>${escapeHtml(u.name)}</strong>
+          <div class="photographer-meta">${escapeHtml(u.handle || "")} ${u.area ? `・📍 ${escapeHtml(u.area)}` : ""}</div>
         </div>
       </div>
-      ${u.bio ? `<p style="font-size:0.84rem; margin:0;">${u.bio}</p>` : ""}
+      ${u.bio ? `<p style="font-size:0.84rem; margin:0;">${escapeHtml(u.bio)}</p>` : ""}
     `;
     grid.appendChild(card);
   });
@@ -2291,6 +2477,107 @@ function renderGalleryFeatures() {
   }
 }
 
+// ===== 撮影データからの逆引き検索 =====
+// 日本付近の月ごとのおおよその日の出・日の入り時刻（時）
+const APPROX_SUNRISE = [6.8, 6.5, 5.9, 5.3, 4.7, 4.4, 4.6, 5.0, 5.4, 5.8, 6.2, 6.7];
+const APPROX_SUNSET = [16.8, 17.3, 17.8, 18.2, 18.6, 19.0, 19.0, 18.6, 18.0, 17.4, 16.8, 16.6];
+
+function hasRealCaptureDate(post) {
+  return !!(post.captureDate && !Number.isNaN(new Date(post.captureDate).getTime()));
+}
+
+function getLightCategory(date) {
+  const h = date.getHours() + date.getMinutes() / 60;
+  const sunrise = APPROX_SUNRISE[date.getMonth()];
+  const sunset = APPROX_SUNSET[date.getMonth()];
+  if ((h >= sunrise - 0.6 && h < sunrise) || (h >= sunset && h < sunset + 0.6)) return "blue";
+  if (h >= sunset - 1 && h < sunset) return "golden";
+  if (h >= sunrise && h < 10) return "morning";
+  if (h >= 10 && h < sunset - 1) return "day";
+  return "night";
+}
+
+function parseNumberFrom(text) {
+  const n = Number.parseFloat(String(text || "").replace(/[^\d.]/g, ""));
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function matchesFocalFilter(post, value) {
+  if (!value) return true;
+  const focal = parseNumberFrom(post.focalLength);
+  if (!Number.isFinite(focal)) return false;
+  if (value === "wide") return focal <= 28;
+  if (value === "tele") return focal >= 70;
+  const target = Number(value);
+  return Math.abs(focal - target) <= Math.max(3, target * 0.1);
+}
+
+function matchesApertureFilter(post, value) {
+  if (!value) return true;
+  const ap = parseNumberFrom(post.aperture);
+  if (!Number.isFinite(ap)) return false;
+  if (value === "fast") return ap <= 2;
+  if (value === "mid") return ap >= 2.8 && ap <= 5.6;
+  return ap >= 8;
+}
+
+// 検索欄の「35mm」「F1.8」「ブルーアワー」などを撮影データの条件として解釈する
+function parseGearQuery(rawQuery) {
+  const conditions = [];
+  const rest = [];
+  String(rawQuery || "").split(/\s+/).filter(Boolean).forEach(token => {
+    const lower = token.toLowerCase();
+    let m;
+    if ((m = lower.match(/^(\d+(?:\.\d+)?)\s*mm$/))) {
+      const target = Number(m[1]);
+      conditions.push(post => {
+        const focal = parseNumberFrom(post.focalLength);
+        return Number.isFinite(focal) && Math.abs(focal - target) <= 1;
+      });
+    } else if ((m = lower.match(/^f\/?(\d+(?:\.\d+)?)$/))) {
+      const target = Number(m[1]);
+      conditions.push(post => {
+        const ap = parseNumberFrom(post.aperture);
+        return Number.isFinite(ap) && Math.abs(ap - target) < 0.05;
+      });
+    } else if (/^(ブルーアワー|bluehour)$/.test(lower)) {
+      conditions.push(post => hasRealCaptureDate(post) && getLightCategory(getPostCaptureDate(post)) === "blue");
+    } else if (/^(マジックアワー|ゴールデンアワー|goldenhour|magichour)$/.test(lower)) {
+      conditions.push(post => hasRealCaptureDate(post) && getLightCategory(getPostCaptureDate(post)) === "golden");
+    } else {
+      rest.push(token);
+    }
+  });
+  return { conditions, rest: rest.join(" ") };
+}
+
+function applyGearFilters(list) {
+  const focal = document.getElementById("filterFocal")?.value || "";
+  const aperture = document.getElementById("filterAperture")?.value || "";
+  const time = document.getElementById("filterTime")?.value || "";
+  const season = document.getElementById("filterSeason")?.value || "";
+  return list.filter(post => {
+    if (!matchesFocalFilter(post, focal) || !matchesApertureFilter(post, aperture)) return false;
+    if (time || season) {
+      if (!hasRealCaptureDate(post)) return false;
+      const date = getPostCaptureDate(post);
+      if (time && getLightCategory(date) !== time) return false;
+      if (season && getSeasonIndex(date) !== Number(season)) return false;
+    }
+    return true;
+  });
+}
+
+["filterFocal", "filterAperture", "filterTime", "filterSeason"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => renderGallery());
+});
+document.getElementById("clearGearFilterBtn").addEventListener("click", () => {
+  ["filterFocal", "filterAperture", "filterTime", "filterSeason"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  renderGallery();
+});
+
 function renderGallery() {
   if (!isRegistered) {
     navigateTo("signup", { replace: true });
@@ -2298,7 +2585,9 @@ function renderGallery() {
   }
   const grid = document.getElementById("galleryGrid");
   const emptyMsg = document.getElementById("galleryEmptyMsg");
-  const rawQuery = (document.getElementById("gallerySearchInput")?.value || "").trim();
+  const fullQuery = (document.getElementById("gallerySearchInput")?.value || "").trim();
+  const gearQuery = parseGearQuery(fullQuery);
+  const rawQuery = gearQuery.rest.trim();
   const query = rawQuery.toLowerCase();
   let sortMode = document.getElementById("gallerySortSelect")?.value || "newest";
   if (currentUser.experienceMode !== "enthusiast" && sortMode === "popular") {
@@ -2315,6 +2604,8 @@ function renderGallery() {
   if (sortMode === "mine") {
     filtered = filtered.filter(p => isCurrentUserOwner(p.userId));
   }
+
+  filtered = applyGearFilters(filtered).filter(post => gearQuery.conditions.every(test => test(post)));
 
   if (query) {
     const cleanHandleQuery = query.replace(/^@/, "");
@@ -2337,7 +2628,7 @@ function renderGallery() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      const locNormalizedMatch = p.location && isSameCityArea(p.location, rawQuery);
+      const locNormalizedMatch = galleryExactLocation !== rawQuery && p.location && isSameCityArea(p.location, rawQuery);
       return (
         haystack.includes(query) ||
         haystack.includes(cleanHandleQuery) ||
@@ -2381,8 +2672,8 @@ function renderPostDetail(postId = activeDetailPostId) {
   const author = users[post.userId] || currentUser;
 
   const mediaTag = post.type === "video"
-    ? `<video src="${post.src}" controls autoplay loop onerror="handleMediaError(this, 'video')"></video>`
-    : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
+    ? `<video src="${escapeHtml(post.src)}" controls autoplay loop onerror="handleMediaError(this, 'video')"></video>`
+    : `<img src="${escapeHtml(post.src)}" alt="${escapeHtml(post.caption)}" onerror="handleMediaError(this, 'image')">`;
 
   const detailPage = document.getElementById("page-detail");
   detailPage.classList.remove("ambience-dawn", "ambience-day", "ambience-dusk", "ambience-night");
@@ -2394,21 +2685,21 @@ function renderPostDetail(postId = activeDetailPostId) {
     <div class="detail-media">${mediaTag}</div>
     <div class="detail-info">
       <div class="detail-author-box" onclick="openUserProfile('${author.id}')">
-        <img src="${author.avatar || DEFAULT_AVATAR}" alt="${author.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(author.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(author.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong>${author.name}</strong>
-          <div style="font-size:0.8rem; color:#767570;">${author.handle || ""}${t("detail.tapProfile")}</div>
+          <strong>${escapeHtml(author.name)}</strong>
+          <div style="font-size:0.8rem; color:#767570;">${escapeHtml(author.handle || "")}${t("detail.tapProfile")}</div>
         </div>
       </div>
-      <p class="detail-caption">${post.caption}</p>
-      <p class="detail-location">📍 ${t("detail.location")}: ${post.location || t("detail.unset")}</p>
-      ${post.genre ? `<p class="detail-genre">${t("detail.genre")}: ${t(`genre.${post.genre}`)}</p>` : ""}
+      <p class="detail-caption">${escapeHtml(post.caption)}</p>
+      <p class="detail-location">📍 ${t("detail.location")}: ${escapeHtml(post.location || t("detail.unset"))}</p>
+      ${post.genre ? `<p class="detail-genre">${t("detail.genre")}: ${escapeHtml(t(`genre.${post.genre}`))}</p>` : ""}
       <table class="exif-table">
-        <tr><th>${t("detail.camera")}</th><td>${post.camera || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.focal")}</th><td>${post.focalLength || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.aperture")}</th><td>${post.aperture || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.iso")}</th><td>${post.iso || t("detail.unset")}</td></tr>
-        <tr><th>${t("detail.situation")}</th><td>${post.situation || t("detail.unset")}</td></tr>
+        <tr><th>${t("detail.camera")}</th><td>${escapeHtml(post.camera || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.focal")}</th><td>${escapeHtml(post.focalLength || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.aperture")}</th><td>${escapeHtml(post.aperture || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.iso")}</th><td>${escapeHtml(post.iso || t("detail.unset"))}</td></tr>
+        <tr><th>${t("detail.situation")}</th><td>${escapeHtml(post.situation || t("detail.unset"))}</td></tr>
         ${hasPrivateNote ? `<tr><th>${t("detail.shootingNote")}</th><td class="private-note-cell"></td></tr>` : ""}
       </table>
       <div class="photo-feedback">
@@ -2485,10 +2776,15 @@ async function toggleLike(postId, refreshDetail = false) {
   }
 
   if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
-    const { error } = await supabaseClient.from("posts").update({ likes_count: post.likes }).eq("id", post.id);
+    const { data, error } = await supabaseClient.rpc("adjust_post_likes", {
+      p_post_id: post.id,
+      p_delta: post.likedByMe ? 1 : -1
+    });
     if (error) {
       console.error("Failed to update post likes:", error);
       showToast(error.message);
+    } else if (typeof data === "number") {
+      post.likes = data;
     }
   }
 
@@ -2513,7 +2809,12 @@ async function executeShareChannel(channel) {
 
   post.shares += 1;
   if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
-    await supabaseClient.from("posts").update({ shares_count: post.shares }).eq("id", post.id);
+    const { data, error } = await supabaseClient.rpc("increment_post_shares", { p_post_id: post.id });
+    if (error) {
+      console.error("Failed to update post shares:", error);
+    } else if (typeof data === "number") {
+      post.shares = data;
+    }
   }
   saveStateToStorage();
 
@@ -2622,24 +2923,111 @@ document.getElementById("commentForm").addEventListener("submit", async (e) => {
   }
 });
 
-// ===== 撮影仲間マッチング（表記ゆれ統一＋ピン＆人数バッジ＋一覧スクロール） =====
-function updateGoogleMapEmbed(queryArea) {
-  const mapFrame = document.getElementById("googleMapFrame");
-  const clean = (queryArea || "").trim();
-  if (!clean) {
-    mapFrame.src = "https://maps.google.com/maps?q=World&t=&z=2&ie=UTF8&iwloc=&output=embed";
-  } else {
-    mapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(clean)}&t=&z=11&ie=UTF8&iwloc=&output=embed`;
-  }
+// ===== 撮影仲間マッチング（人気撮影スポット＋周辺のフォトグラファー） =====
+// スポットから開いたときは、その場所名だけで絞り込む（同じ都市の別の場所は含めない）
+var galleryExactLocation = "";
+
+// みんなの投稿の撮影場所から、指定エリア周辺でよく撮られている場所を集計する
+function getPopularSpots(area) {
+  const target = (area || "").trim();
+  if (!target) return [];
+  const targetPref = extractPrefecture(target);
+  const spots = new Map();
+  posts.forEach(post => {
+    const location = (post.location || "").trim();
+    if (!location) return;
+    const near = isSameCityArea(location, target) ||
+      (targetPref && extractPrefecture(location) === targetPref);
+    if (!near) return;
+    const key = katakanaToHiragana(location.toLowerCase().replace(/[\s　・,、]+/g, ""));
+    if (!spots.has(key)) spots.set(key, { name: location, posts: [], likes: 0, authors: new Set() });
+    const spot = spots.get(key);
+    spot.posts.push(post);
+    spot.likes += post.likes || 0;
+    if (post.userId) spot.authors.add(post.userId);
+  });
+  return [...spots.values()]
+    .map(spot => {
+      const bands = new Map();
+      spot.posts.forEach(post => {
+        if (!hasRealCaptureDate(post)) return;
+        const band = getPhotoTimeBand(getPostCaptureDate(post));
+        bands.set(band, (bands.get(band) || 0) + 1);
+      });
+      const topBand = [...bands.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+      const cover = [...spot.posts]
+        .filter(post => post.type !== "video" && post.src)
+        .sort((a, b) => (b.likes || 0) - (a.likes || 0))[0] || null;
+      // 投稿者の多さを重視し、同じ人の連投だけで上位にならないようにする
+      const score = spot.authors.size * 3 + spot.posts.length + spot.likes * 0.5;
+      return { ...spot, topBand, cover, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8);
 }
 
-function scrollToMatchingResults() {
-  const section = document.getElementById("matchingResultsSection");
-  if (!section) return;
-  section.scrollIntoView({ behavior: "smooth", block: "start" });
-  section.classList.remove("highlight-flash");
-  void section.offsetWidth;
-  section.classList.add("highlight-flash");
+function renderPopularSpots(area) {
+  const list = document.getElementById("popularSpotsList");
+  const title = document.getElementById("popularSpotsTitle");
+  if (!list) return;
+  const target = (area || "").trim();
+  title.textContent = target
+    ? (currentLang === "en" ? `Popular photo spots near "${target}"` : `「${target}」周辺の人気撮影スポット`)
+    : t("spots.title");
+  list.replaceChildren();
+  const spots = getPopularSpots(target);
+  if (!spots.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state-msg";
+    empty.style.gridColumn = "1 / -1";
+    empty.textContent = t("spots.empty");
+    list.appendChild(empty);
+    return;
+  }
+  spots.forEach((spot, index) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "spot-card";
+    const thumb = document.createElement("div");
+    thumb.className = "spot-thumb";
+    if (spot.cover) {
+      const img = document.createElement("img");
+      img.src = spot.cover.src;
+      img.alt = spot.name;
+      img.loading = "lazy";
+      img.onerror = () => img.remove();
+      thumb.appendChild(img);
+    }
+    const rank = document.createElement("span");
+    rank.className = "spot-rank";
+    rank.textContent = String(index + 1);
+    thumb.appendChild(rank);
+    const info = document.createElement("div");
+    info.className = "spot-info";
+    const name = document.createElement("strong");
+    name.textContent = spot.name;
+    const meta = document.createElement("span");
+    meta.className = "spot-meta";
+    meta.textContent = `${spot.posts.length}${t("spots.photos")}`;
+    info.append(name, meta);
+    if (spot.topBand) {
+      const band = document.createElement("span");
+      band.className = "spot-band";
+      band.textContent = `${spot.topBand}${t("spots.oftenAt")}`;
+      info.appendChild(band);
+    }
+    card.append(thumb, info);
+    card.title = t("spots.see");
+    card.addEventListener("click", () => {
+      navigateTo("gallery");
+      // ページ移動で検索欄がクリアされるため、移動後に場所名を入れて絞り込む
+      const input = document.getElementById("gallerySearchInput");
+      if (input) input.value = spot.name;
+      galleryExactLocation = spot.name;
+      renderGallery();
+    });
+    list.appendChild(card);
+  });
 }
 
 function renderMatching(areaQuery = "") {
@@ -2657,22 +3045,14 @@ function renderMatching(areaQuery = "") {
     ? `Your registered location: ${currentUser.area}`
     : `あなたの登録エリア：${currentUser.area}`;
 
-  document.getElementById("mapAreaLabel").textContent = formattedTargetArea
-    ? (currentLang === "en" ? `Google Maps: ${formattedTargetArea}` : `Googleマップ表示：${formattedTargetArea} 周辺`)
-    : t("matching.mapWorld");
 
   document.getElementById("matchingResultTitle").textContent = formattedTargetArea
     ? (currentLang === "en" ? `Photographers near "${formattedTargetArea}"` : `「${formattedTargetArea}」周辺のフォトグラファー`)
     : t("matching.titleDefault");
 
-  updateGoogleMapEmbed(formattedTargetArea);
+  renderPopularSpots(formattedTargetArea);
 
-  const pinCluster = document.getElementById("mapCityPinCluster");
-  const pinsContainer = document.getElementById("mapPinsContainer");
   const listContainer = document.getElementById("photographerList");
-  pinCluster.innerHTML = "";
-  pinCluster.style.display = "none";
-  pinsContainer.innerHTML = "";
   listContainer.innerHTML = "";
 
   const otherUsers = Object.values(users).filter(u => u && u.id !== "me" && u.id !== currentUser.id && u.area);
@@ -2683,40 +3063,25 @@ function renderMatching(areaQuery = "") {
   if (matched.length === 0) {
     const emptyText = formattedTargetArea
       ? (currentLang === "en"
-          ? `No registered photo partners found around "${formattedTargetArea}" yet.`
-          : `「${formattedTargetArea}」周辺に登録されている撮影仲間はまだありません。`)
+          ? `No registered photo partners found around "${escapeHtml(formattedTargetArea)}" yet.`
+          : `「${escapeHtml(formattedTargetArea)}」周辺に登録されている撮影仲間はまだありません。`)
       : t("matching.emptyPrompt");
     listContainer.innerHTML = `<p class="empty-state-msg" style="grid-column: 1 / -1;">${emptyText}</p>`;
     return;
   }
 
-  pinCluster.style.display = "inline-flex";
-  const cityPinBtn = document.createElement("button");
-  cityPinBtn.type = "button";
-  cityPinBtn.className = "map-city-pin-btn";
-  cityPinBtn.innerHTML = `<span>📍 ${formattedTargetArea}</span><span class="map-city-pin-count">${matched.length}</span>`;
-  cityPinBtn.onclick = scrollToMatchingResults;
-  pinCluster.appendChild(cityPinBtn);
-
   matched.forEach(user => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "map-pin-chip";
-    chip.textContent = `📍 ${user.name} (${user.area})`;
-    chip.onclick = () => openUserProfile(user.id);
-    pinsContainer.appendChild(chip);
-
     const card = document.createElement("div");
     card.className = "photographer-card";
     card.innerHTML = `
       <div class="photographer-card-top">
-        <img src="${user.avatar || DEFAULT_AVATAR}" alt="${user.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(user.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(user.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong>${user.name}</strong>
-          <div class="photographer-meta">${user.handle ? `${user.handle} ・ ` : ""}${currentLang === "en" ? "Area" : "活動エリア"}: ${user.area}</div>
+          <strong>${escapeHtml(user.name)}</strong>
+          <div class="photographer-meta">${user.handle ? `${escapeHtml(user.handle)} ・ ` : ""}${currentLang === "en" ? "Area" : "活動エリア"}: ${escapeHtml(user.area)}</div>
         </div>
       </div>
-      ${user.bio ? `<p style="font-size:0.84rem; margin:0;">${user.bio}</p>` : ""}
+      ${user.bio ? `<p style="font-size:0.84rem; margin:0;">${escapeHtml(user.bio)}</p>` : ""}
       <div style="display:flex; gap:8px; margin-top:auto;">
         <button class="btn-light-border" type="button" style="flex:1;" onclick="openUserProfile('${user.id}')">${t("nav.profile")}</button>
         <button class="btn-solid-dark" type="button" style="flex:1;" onclick="startDmWithUser('${user.id}')">${t("profile.msgBtn")}</button>
@@ -2788,10 +3153,10 @@ function openFollowListModal(mode, targetUser) {
     };
     row.innerHTML = `
       <div style="display:flex; align-items:center; gap:10px;">
-        <img src="${person.avatar || DEFAULT_AVATAR}" alt="${person.name}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+        <img src="${escapeHtml(person.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(person.name)}" class="notification-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
         <div>
-          <strong style="font-size:0.9rem;">${person.name}</strong>
-          ${person.handle ? `<div class="photographer-meta">${person.handle}</div>` : ""}
+          <strong style="font-size:0.9rem;">${escapeHtml(person.name)}</strong>
+          ${person.handle ? `<div class="photographer-meta">${escapeHtml(person.handle)}</div>` : ""}
         </div>
       </div>
       <span style="font-size:0.8rem; color:#767570;">→</span>
@@ -2870,6 +3235,13 @@ function renderProfileArchive(userPosts, isMe) {
       key = getPhotoTimeBand(date);
     } else if (groupMode === "location") {
       key = post.location || (currentLang === "en" ? "Location not set" : "場所未設定");
+    } else if (groupMode === "seasonBest") {
+      const seasonNames = currentLang === "en" ? ["Spring", "Summer", "Autumn", "Winter"] : ["春", "夏", "秋", "冬"];
+      // 12〜2月の冬は12月の年にまとめる
+      const seasonYear = date.getMonth() < 2 ? date.getFullYear() - 1 : date.getFullYear();
+      key = currentLang === "en"
+        ? `${seasonNames[getSeasonIndex(date)]} ${seasonYear}`
+        : `${seasonYear}年の${seasonNames[getSeasonIndex(date)]}`;
     } else if (groupMode === "placeTime") {
       const location = post.location || (currentLang === "en" ? "Location not set" : "場所未設定");
       key = `${location} · ${getPhotoTimeBand(date)}`;
@@ -2892,9 +3264,13 @@ function renderProfileArchive(userPosts, isMe) {
       heading.textContent = title;
       const grid = document.createElement("div");
       grid.className = "photo-grid";
-      groupPosts
-        .sort((a, b) => getPostCaptureDate(b) - getPostCaptureDate(a))
-        .forEach(post => grid.appendChild(createPhotoCard(post, true)));
+      const ordered = groupMode === "seasonBest"
+        // いいね数・コメント数が多い順に上位3枚（同数なら新しい順）
+        ? [...groupPosts].sort((a, b) =>
+            ((b.likes || 0) + (b.comments?.length || 0)) - ((a.likes || 0) + (a.comments?.length || 0)) ||
+            getPostCaptureDate(b) - getPostCaptureDate(a)).slice(0, 3)
+        : groupPosts.sort((a, b) => getPostCaptureDate(b) - getPostCaptureDate(a));
+      ordered.forEach(post => grid.appendChild(createPhotoCard(post, true)));
       group.append(heading, grid);
       groupsContainer.appendChild(group);
     });
@@ -3224,6 +3600,9 @@ document.getElementById("openNewPostBtn").addEventListener("click", () => {
   document.getElementById("editPostId").value = "";
   document.getElementById("fileSelectGroup").style.display = "block";
   document.getElementById("postForm").reset();
+  document.getElementById("postForm").classList.remove("show-exif");
+  phraseExtraMeta = {};
+  phraseShuffleSeed = 0;
   document.getElementById("postAspectRatioSelect").value = "4/3";
   document.getElementById("postMediaInput").disabled = false;
   setPostPreviewContent("");
@@ -3269,15 +3648,115 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
     document.getElementById("postCaptureDateInput").value = file.lastModified
       ? toLocalDateTimeValue(new Date(file.lastModified))
       : "";
+    phraseExtraMeta = {};
+    phraseShuffleSeed = 0;
     renderPhraseSuggestions();
+    // 写真を選んだらすぐに拡大画面で画角を選べるようにする
+    openCropEditor();
+    // ことば候補用に撮影情報を端末内で読み取る（入力欄には自動で入れない／GPSは読まない）
+    if (uploadedMediaType === "image") {
+      extractPhotoMetadata(file).then(meta => {
+        if (uploadedMediaFile !== file) return;
+        phraseExtraMeta = meta || {};
+        if (meta?.captureDate) document.getElementById("postCaptureDateInput").value = meta.captureDate;
+        renderPhraseSuggestions();
+      }).catch(() => {});
+    }
   };
   reader.onerror = () => showToast(t("toast.selectMedia"));
   reader.readAsDataURL(file);
 });
 
+// ===== 画角調整画面（写真選択後の拡大プレビュー） =====
+const RATIO_LABELS = { "4/3": "4:3", "1/1": "1:1", "16/9": "16:9", "3/4": "3:4" };
+let cropEditorInitialRatio = "4/3";
+
+function getRatioLabel(ratio) {
+  return RATIO_LABELS[ratio] || t("crop.originalShort");
+}
+
+function setCropEditorRatio(ratio) {
+  const frame = document.getElementById("cropEditorFrame");
+  if (frame) frame.dataset.ratio = ratio;
+  document.querySelectorAll(".crop-ratio-btn").forEach(btn => {
+    const active = btn.dataset.ratio === ratio;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-checked", active ? "true" : "false");
+  });
+}
+
+function updateCurrentRatioLabel() {
+  const ratio = document.getElementById("postAspectRatioSelect")?.value || "4/3";
+  const label = document.getElementById("currentRatioLabel");
+  if (label) label.textContent = getRatioLabel(ratio);
+}
+
+function openCropEditor() {
+  const src = uploadedMediaData || document.querySelector("#mediaPreviewBox img, #mediaPreviewBox video")?.src;
+  if (!src) return;
+  const frame = document.getElementById("cropEditorFrame");
+  const media = document.createElement(uploadedMediaType === "video" ? "video" : "img");
+  media.src = src;
+  if (uploadedMediaType === "video") {
+    media.muted = true;
+    media.playsInline = true;
+    media.autoplay = true;
+    media.loop = true;
+  } else {
+    media.alt = currentLang === "en" ? "Selected photo" : "選択した写真";
+  }
+  frame.replaceChildren(media);
+  cropEditorInitialRatio = document.getElementById("postAspectRatioSelect").value || "4/3";
+  setCropEditorRatio(cropEditorInitialRatio);
+  // 編集時は写真の差し替えができないため「選び直す」を隠す
+  document.getElementById("cropEditorReselectBtn").hidden = document.getElementById("postMediaInput").disabled;
+  const editor = document.getElementById("cropEditor");
+  editor.hidden = false;
+  document.body.classList.add("crop-editor-open");
+  document.getElementById("cropEditorDoneBtn").focus();
+}
+
+function closeCropEditor(apply) {
+  const editor = document.getElementById("cropEditor");
+  if (editor.hidden) return;
+  const ratio = document.getElementById("cropEditorFrame").dataset.ratio || cropEditorInitialRatio;
+  document.getElementById("postAspectRatioSelect").value = apply ? ratio : cropEditorInitialRatio;
+  updatePostPreviewRatio();
+  editor.hidden = true;
+  document.body.classList.remove("crop-editor-open");
+  document.getElementById("cropEditorFrame").replaceChildren();
+}
+
+document.querySelectorAll(".crop-ratio-btn").forEach(btn => {
+  btn.addEventListener("click", () => setCropEditorRatio(btn.dataset.ratio));
+});
+document.getElementById("cropEditorDoneBtn").addEventListener("click", () => closeCropEditor(true));
+document.getElementById("cropEditorReselectBtn").addEventListener("click", () => {
+  closeCropEditor(false);
+  document.getElementById("postMediaInput").click();
+});
+document.getElementById("openCropEditorBtn").addEventListener("click", openCropEditor);
+document.getElementById("mediaPreviewBox").addEventListener("click", e => {
+  if (e.target.tagName !== "VIDEO") openCropEditor();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !document.getElementById("cropEditor").hidden) {
+    e.stopPropagation();
+    closeCropEditor(false);
+  }
+}, true);
+
+// 日々モードではカメラ設定の入力欄を折りたたむ
+document.getElementById("toggleExifFieldsBtn").addEventListener("click", () => {
+  const form = document.getElementById("postForm");
+  form.classList.toggle("show-exif");
+});
+
 document.getElementById("extractExifAutoBtn").addEventListener("click", async () => {
   if (!uploadedMediaFile) return;
   const meta = await extractPhotoMetadata(uploadedMediaFile);
+  phraseExtraMeta = meta || {};
+  if (Object.values(meta || {}).some(Boolean)) document.getElementById("postForm").classList.add("show-exif");
   const foundAny = applyPhotoMetadataToForm(meta);
   showToast(foundAny ? t("toast.exifExtracted") : t("toast.exifNotFound"));
 });
@@ -3461,6 +3940,8 @@ document.getElementById("triggerEditPostBtn").addEventListener("click", () => {
   document.getElementById("fileSelectGroup").style.display = "block";
   document.getElementById("postMediaInput").disabled = true;
   document.getElementById("postAspectRatioSelect").value = post.aspectRatio || "4/3";
+  phraseExtraMeta = {};
+  document.getElementById("postForm").classList.toggle("show-exif", !!(post.camera || post.focalLength || post.aperture || post.iso));
   document.getElementById("postGenreSelect").value = post.genre || "";
   document.getElementById("postCaptionInput").value = post.caption;
   document.getElementById("postLocationInput").value = post.location || "";
@@ -3564,10 +4045,10 @@ async function renderDmPage() {
     const item = document.createElement("div");
     item.className = `dm-thread-item ${uid === activeDmUserId ? "active" : ""}`;
     item.innerHTML = `
-      <img src="${user.avatar || DEFAULT_AVATAR}" alt="${user.name}" onerror="this.src='${DEFAULT_AVATAR}'">
+      <img src="${escapeHtml(user.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(user.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
       <div>
-        <div class="dm-thread-name">${user.name}</div>
-        <div class="dm-thread-preview">${lastMsg}</div>
+        <div class="dm-thread-name">${escapeHtml(user.name)}</div>
+        <div class="dm-thread-preview">${escapeHtml(lastMsg)}</div>
       </div>
     `;
     item.onclick = () => {
@@ -3599,7 +4080,7 @@ async function renderDmPage() {
       : "";
     return `
       <div class="dm-bubble-row ${m.sender}">
-        <div class="dm-bubble ${m.sender}">${m.text}</div>
+        <div class="dm-bubble ${m.sender}">${escapeHtml(m.text)}</div>
         ${readLabel}
       </div>
     `;

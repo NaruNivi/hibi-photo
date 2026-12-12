@@ -111,7 +111,11 @@ create trigger on_auth_user_created
 -- 権限付与
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on table public.profiles to anon, authenticated;
-grant select, insert, update, delete on table public.posts to anon, authenticated;
+grant select, insert, delete on table public.posts to anon, authenticated;
+-- 投稿の編集で変更できる列だけに UPDATE を許可（user_id・media_url・各カウントは直接変更不可）
+revoke update on table public.posts from anon, authenticated;
+grant update (caption, location, aspect_ratio, camera, focal_length, aperture, iso, situation, genre, captured_at)
+  on table public.posts to authenticated;
 grant select, insert, update, delete on table public.post_private_notes to authenticated;
 grant select, insert, delete on table public.post_comments to authenticated;
 grant select, insert, update, delete on table public.notifications to anon, authenticated;
@@ -139,8 +143,10 @@ drop policy if exists "posts_select_all" on public.posts;
 create policy "posts_select_all" on public.posts for select to anon, authenticated using (true);
 drop policy if exists "posts_insert_own" on public.posts;
 create policy "posts_insert_own" on public.posts for insert to anon, authenticated with check (auth.uid() = user_id);
+-- 投稿の更新は本人のみ。いいね数・シェア数は下の関数（RPC）経由でのみ変更する。
 drop policy if exists "posts_update_all_counts" on public.posts;
-create policy "posts_update_all_counts" on public.posts for update to anon, authenticated using (true) with check (true);
+drop policy if exists "posts_update_own" on public.posts;
+create policy "posts_update_own" on public.posts for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 drop policy if exists "posts_delete_own" on public.posts;
 create policy "posts_delete_own" on public.posts for delete to anon, authenticated using (auth.uid() = user_id);
 
@@ -194,6 +200,50 @@ drop policy if exists "dm_insert_sender" on public.direct_messages;
 create policy "dm_insert_sender" on public.direct_messages for insert to authenticated with check (auth.uid() = sender_id);
 drop policy if exists "dm_update_recipient" on public.direct_messages;
 create policy "dm_update_recipient" on public.direct_messages for update to authenticated using (auth.uid() = recipient_id) with check (auth.uid() = recipient_id);
+
+-- いいね数・シェア数の増減（1回の呼び出しで ±1 だけ変更できる）
+create or replace function public.adjust_post_likes(p_post_id bigint, p_delta integer)
+returns integer
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  new_count integer;
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+  if p_delta not in (-1, 1) then
+    raise exception 'invalid delta';
+  end if;
+  update public.posts
+    set likes_count = greatest(0, likes_count + p_delta)
+    where id = p_post_id
+    returning likes_count into new_count;
+  return new_count;
+end;
+$$;
+
+create or replace function public.increment_post_shares(p_post_id bigint)
+returns integer
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  new_count integer;
+begin
+  update public.posts
+    set shares_count = shares_count + 1
+    where id = p_post_id
+    returning shares_count into new_count;
+  return new_count;
+end;
+$$;
+
+revoke all on function public.adjust_post_likes(bigint, integer) from public;
+revoke all on function public.increment_post_shares(bigint) from public;
+grant execute on function public.adjust_post_likes(bigint, integer) to authenticated;
+grant execute on function public.increment_post_shares(bigint) to anon, authenticated;
 
 -- Storage バケット（hibi-media）
 insert into storage.buckets (id, name, public)
