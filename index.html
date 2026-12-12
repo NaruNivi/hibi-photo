@@ -489,7 +489,7 @@
             撮影仲間マッチング
           </h1>
           <p class="page-subtitle" data-i18n="matching.subtitle">
-            お住まいの地域を入力して、近くの撮影仲間を探しましょう
+            地域を入力して、人気の撮影スポットや近くの撮影仲間を探しましょう
           </p>
         </div>
 
@@ -511,28 +511,11 @@
           </button>
         </form>
 
-        <div class="map-box">
-          <div class="map-top-bar">
-            <div
-              id="mapAreaLabel"
-              class="map-label"
-              data-i18n="matching.mapWorld">
-              世界地図（Google Maps）— 地域を検索すると周辺へ移動します
-            </div>
-            <div
-              id="mapCityPinCluster"
-              class="map-city-pin-cluster"
-              style="display: none"></div>
-          </div>
-          <iframe
-            id="googleMapFrame"
-            class="google-map-frame"
-            src="https://maps.google.com/maps?q=World&t=&z=2&ie=UTF8&iwloc=&output=embed"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            title="撮影エリアマップ"></iframe>
-          <div id="mapPinsContainer" class="map-pins"></div>
-        </div>
+        <section id="popularSpotsSection" class="popular-spots-section">
+          <h2 id="popularSpotsTitle" class="section-heading" data-i18n="spots.title">周辺の人気撮影スポット</h2>
+          <p class="page-subtitle" data-i18n="spots.subtitle">みんなが投稿した写真の撮影場所から、よく撮られているスポットを集めています。</p>
+          <div id="popularSpotsList" class="spot-grid"></div>
+        </section>
 
         <div id="matchingResultsSection">
           <h2

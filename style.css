@@ -2207,3 +2207,87 @@ body.mode-everyday #postForm:not(.show-exif) .exif-inputs-grid {
 .gear-search-panel .form-hint {
     margin: 10px 0 0;
 }
+
+/* ===== 人気撮影スポット ===== */
+.popular-spots-section {
+    margin-bottom: 32px;
+}
+
+.popular-spots-section .page-subtitle {
+    margin-top: -6px;
+    margin-bottom: 16px;
+}
+
+.spot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.spot-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 1px solid #e3e0d7;
+    border-radius: 16px;
+    background: #fff;
+    overflow: hidden;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.spot-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(20, 19, 16, 0.08);
+}
+
+.spot-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(145deg, #ece9e1, #dcd8cd);
+}
+
+.spot-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border: 0;
+    border-radius: 0;
+}
+
+.spot-rank {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    min-width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(17, 16, 14, 0.75);
+    color: #f7f6f2;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.spot-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px 14px;
+}
+
+.spot-meta,
+.spot-band {
+    font-size: 0.8rem;
+    color: #706e66;
+}
+
+#searchAreaBtn {
+    white-space: nowrap;
+    flex-shrink: 0;
+}

@@ -162,6 +162,12 @@ const I18N = {
     "archive.sameHour": "同じ時間帯の「日々」",
     "archive.sameHourDesc": "別の日の、同じころに撮られた写真",
     "archive.bySeasonBest": "季節ごとのベスト",
+    "spots.title": "周辺の人気撮影スポット",
+    "spots.subtitle": "みんなが投稿した写真の撮影場所から、よく撮られているスポットを集めています。",
+    "spots.empty": "この地域の撮影スポットはまだありません。撮影場所を入れて写真を投稿すると、ここに集まっていきます。",
+    "spots.photos": "枚の写真",
+    "spots.oftenAt": "によく撮られています",
+    "spots.see": "写真を見る",
     "gear.title": "撮影データで探す",
     "gear.focal": "焦点距離",
     "gear.aperture": "F値",
@@ -214,7 +220,7 @@ const I18N = {
     "gallery.sortPopular": "いいねが多い順",
     "gallery.sortMine": "自分の投稿のみ",
     "gallery.empty": "表示できる投稿がありません。プロフィールから最初の1枚を投稿してみましょう。",
-    "matching.subtitle": "お住まいの地域を入力して、近くの撮影仲間を探しましょう",
+    "matching.subtitle": "地域を入力して、人気の撮影スポットや近くの撮影仲間を探しましょう",
     "matching.areaPh": "例：東京、渋谷、京都、大阪、Toronto、トロント...",
     "matching.searchBtn": "探す",
     "matching.mapWorld": "世界地図（Google Maps）— 地域を検索すると周辺へ移動します",
@@ -426,6 +432,12 @@ const I18N = {
     "archive.sameHour": "Moments from around this time",
     "archive.sameHourDesc": "Photos taken around the same time on other days",
     "archive.bySeasonBest": "Best of each season",
+    "spots.title": "Popular photo spots nearby",
+    "spots.subtitle": "Spots gathered from where everyone's photos were taken.",
+    "spots.empty": "No photo spots in this area yet. Post photos with a location and they will appear here.",
+    "spots.photos": " photos",
+    "spots.oftenAt": " is the popular time",
+    "spots.see": "See photos",
     "gear.title": "Search by shooting data",
     "gear.focal": "Focal length",
     "gear.aperture": "Aperture",
@@ -478,7 +490,7 @@ const I18N = {
     "gallery.sortPopular": "Most Liked",
     "gallery.sortMine": "My Posts Only",
     "gallery.empty": "No posts found. Share your first shot from your Profile page.",
-    "matching.subtitle": "Enter your area to find photography partners nearby",
+    "matching.subtitle": "Enter an area to find popular photo spots and photography partners nearby",
     "matching.areaPh": "e.g. Tokyo, Shibuya, Kyoto, Osaka, Toronto...",
     "matching.searchBtn": "Search",
     "matching.mapWorld": "World Map (Google Maps) — Search a region to zoom in",
@@ -2616,7 +2628,7 @@ function renderGallery() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
-      const locNormalizedMatch = p.location && isSameCityArea(p.location, rawQuery);
+      const locNormalizedMatch = galleryExactLocation !== rawQuery && p.location && isSameCityArea(p.location, rawQuery);
       return (
         haystack.includes(query) ||
         haystack.includes(cleanHandleQuery) ||
@@ -2911,24 +2923,111 @@ document.getElementById("commentForm").addEventListener("submit", async (e) => {
   }
 });
 
-// ===== 撮影仲間マッチング（表記ゆれ統一＋ピン＆人数バッジ＋一覧スクロール） =====
-function updateGoogleMapEmbed(queryArea) {
-  const mapFrame = document.getElementById("googleMapFrame");
-  const clean = (queryArea || "").trim();
-  if (!clean) {
-    mapFrame.src = "https://maps.google.com/maps?q=World&t=&z=2&ie=UTF8&iwloc=&output=embed";
-  } else {
-    mapFrame.src = `https://maps.google.com/maps?q=${encodeURIComponent(clean)}&t=&z=11&ie=UTF8&iwloc=&output=embed`;
-  }
+// ===== 撮影仲間マッチング（人気撮影スポット＋周辺のフォトグラファー） =====
+// スポットから開いたときは、その場所名だけで絞り込む（同じ都市の別の場所は含めない）
+var galleryExactLocation = "";
+
+// みんなの投稿の撮影場所から、指定エリア周辺でよく撮られている場所を集計する
+function getPopularSpots(area) {
+  const target = (area || "").trim();
+  if (!target) return [];
+  const targetPref = extractPrefecture(target);
+  const spots = new Map();
+  posts.forEach(post => {
+    const location = (post.location || "").trim();
+    if (!location) return;
+    const near = isSameCityArea(location, target) ||
+      (targetPref && extractPrefecture(location) === targetPref);
+    if (!near) return;
+    const key = katakanaToHiragana(location.toLowerCase().replace(/[\s　・,、]+/g, ""));
+    if (!spots.has(key)) spots.set(key, { name: location, posts: [], likes: 0, authors: new Set() });
+    const spot = spots.get(key);
+    spot.posts.push(post);
+    spot.likes += post.likes || 0;
+    if (post.userId) spot.authors.add(post.userId);
+  });
+  return [...spots.values()]
+    .map(spot => {
+      const bands = new Map();
+      spot.posts.forEach(post => {
+        if (!hasRealCaptureDate(post)) return;
+        const band = getPhotoTimeBand(getPostCaptureDate(post));
+        bands.set(band, (bands.get(band) || 0) + 1);
+      });
+      const topBand = [...bands.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+      const cover = [...spot.posts]
+        .filter(post => post.type !== "video" && post.src)
+        .sort((a, b) => (b.likes || 0) - (a.likes || 0))[0] || null;
+      // 投稿者の多さを重視し、同じ人の連投だけで上位にならないようにする
+      const score = spot.authors.size * 3 + spot.posts.length + spot.likes * 0.5;
+      return { ...spot, topBand, cover, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8);
 }
 
-function scrollToMatchingResults() {
-  const section = document.getElementById("matchingResultsSection");
-  if (!section) return;
-  section.scrollIntoView({ behavior: "smooth", block: "start" });
-  section.classList.remove("highlight-flash");
-  void section.offsetWidth;
-  section.classList.add("highlight-flash");
+function renderPopularSpots(area) {
+  const list = document.getElementById("popularSpotsList");
+  const title = document.getElementById("popularSpotsTitle");
+  if (!list) return;
+  const target = (area || "").trim();
+  title.textContent = target
+    ? (currentLang === "en" ? `Popular photo spots near "${target}"` : `「${target}」周辺の人気撮影スポット`)
+    : t("spots.title");
+  list.replaceChildren();
+  const spots = getPopularSpots(target);
+  if (!spots.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state-msg";
+    empty.style.gridColumn = "1 / -1";
+    empty.textContent = t("spots.empty");
+    list.appendChild(empty);
+    return;
+  }
+  spots.forEach((spot, index) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "spot-card";
+    const thumb = document.createElement("div");
+    thumb.className = "spot-thumb";
+    if (spot.cover) {
+      const img = document.createElement("img");
+      img.src = spot.cover.src;
+      img.alt = spot.name;
+      img.loading = "lazy";
+      img.onerror = () => img.remove();
+      thumb.appendChild(img);
+    }
+    const rank = document.createElement("span");
+    rank.className = "spot-rank";
+    rank.textContent = String(index + 1);
+    thumb.appendChild(rank);
+    const info = document.createElement("div");
+    info.className = "spot-info";
+    const name = document.createElement("strong");
+    name.textContent = spot.name;
+    const meta = document.createElement("span");
+    meta.className = "spot-meta";
+    meta.textContent = `${spot.posts.length}${t("spots.photos")}`;
+    info.append(name, meta);
+    if (spot.topBand) {
+      const band = document.createElement("span");
+      band.className = "spot-band";
+      band.textContent = `${spot.topBand}${t("spots.oftenAt")}`;
+      info.appendChild(band);
+    }
+    card.append(thumb, info);
+    card.title = t("spots.see");
+    card.addEventListener("click", () => {
+      navigateTo("gallery");
+      // ページ移動で検索欄がクリアされるため、移動後に場所名を入れて絞り込む
+      const input = document.getElementById("gallerySearchInput");
+      if (input) input.value = spot.name;
+      galleryExactLocation = spot.name;
+      renderGallery();
+    });
+    list.appendChild(card);
+  });
 }
 
 function renderMatching(areaQuery = "") {
@@ -2946,22 +3045,14 @@ function renderMatching(areaQuery = "") {
     ? `Your registered location: ${currentUser.area}`
     : `あなたの登録エリア：${currentUser.area}`;
 
-  document.getElementById("mapAreaLabel").textContent = formattedTargetArea
-    ? (currentLang === "en" ? `Google Maps: ${formattedTargetArea}` : `Googleマップ表示：${formattedTargetArea} 周辺`)
-    : t("matching.mapWorld");
 
   document.getElementById("matchingResultTitle").textContent = formattedTargetArea
     ? (currentLang === "en" ? `Photographers near "${formattedTargetArea}"` : `「${formattedTargetArea}」周辺のフォトグラファー`)
     : t("matching.titleDefault");
 
-  updateGoogleMapEmbed(formattedTargetArea);
+  renderPopularSpots(formattedTargetArea);
 
-  const pinCluster = document.getElementById("mapCityPinCluster");
-  const pinsContainer = document.getElementById("mapPinsContainer");
   const listContainer = document.getElementById("photographerList");
-  pinCluster.innerHTML = "";
-  pinCluster.style.display = "none";
-  pinsContainer.innerHTML = "";
   listContainer.innerHTML = "";
 
   const otherUsers = Object.values(users).filter(u => u && u.id !== "me" && u.id !== currentUser.id && u.area);
@@ -2979,22 +3070,7 @@ function renderMatching(areaQuery = "") {
     return;
   }
 
-  pinCluster.style.display = "inline-flex";
-  const cityPinBtn = document.createElement("button");
-  cityPinBtn.type = "button";
-  cityPinBtn.className = "map-city-pin-btn";
-  cityPinBtn.innerHTML = `<span>📍 ${escapeHtml(formattedTargetArea)}</span><span class="map-city-pin-count">${matched.length}</span>`;
-  cityPinBtn.onclick = scrollToMatchingResults;
-  pinCluster.appendChild(cityPinBtn);
-
   matched.forEach(user => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "map-pin-chip";
-    chip.textContent = `📍 ${user.name} (${user.area})`;
-    chip.onclick = () => openUserProfile(user.id);
-    pinsContainer.appendChild(chip);
-
     const card = document.createElement("div");
     card.className = "photographer-card";
     card.innerHTML = `
