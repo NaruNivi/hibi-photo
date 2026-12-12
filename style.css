@@ -1440,6 +1440,332 @@ video {
     transform: translate(-50%, 0);
 }
 
+/* ===== HIBIの楽しみ方・写真アーカイブ ===== */
+.experience-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.experience-choice-card {
+    min-height: 220px;
+    padding: 28px;
+    border: 1px solid #e3e0d6;
+    border-radius: 18px;
+    background: #fff;
+    color: #1f1e1b;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.experience-choice-card:hover {
+    border-color: #9c978a;
+    box-shadow: 0 10px 28px rgba(31, 30, 27, 0.08);
+    transform: translateY(-2px);
+}
+
+.experience-choice-card strong {
+    font-size: 1.15rem;
+}
+
+.experience-choice-card > span:last-child,
+.mode-option small {
+    color: #706e66;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.experience-choice-icon {
+    color: #8d795c;
+    font-size: 1.4rem;
+    letter-spacing: 0.12em;
+}
+
+.experience-settings-options {
+    display: grid;
+    gap: 10px;
+    max-width: 640px;
+}
+
+.mode-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #e3e0d6;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.mode-option input {
+    margin-top: 5px;
+    accent-color: #1f1e1b;
+}
+
+.mode-option span {
+    display: grid;
+    gap: 4px;
+}
+
+.archive-feature-strip,
+.profile-archive-section {
+    margin: 28px 0;
+    padding: 20px;
+    border: 1px solid #e3e0d6;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.76);
+}
+
+.archive-feature-strip h3,
+.archive-group h3,
+.memory-card h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+}
+
+.archive-feature-strip > p,
+.memory-card > p {
+    margin: 0 0 14px;
+    color: #706e66;
+    font-size: 0.88rem;
+}
+
+.archive-feature-strip .photo-grid {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.archive-section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.archive-section-heading .section-heading {
+    margin: 0 0 4px;
+}
+
+.archive-section-heading .page-subtitle {
+    margin: 0;
+}
+
+.archive-filter-label {
+    color: #65635c;
+    font-size: 0.82rem;
+}
+
+.archive-section-heading select {
+    min-width: 150px;
+}
+
+.archive-group {
+    margin-top: 24px;
+}
+
+.archive-group h3 {
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e3e0d6;
+}
+
+.archive-group .photo-grid {
+    margin-top: 12px;
+}
+
+.memory-card {
+    max-width: 360px;
+    margin: 16px 0 24px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #f4f0e8;
+}
+
+.memory-card .photo-card {
+    max-width: 300px;
+}
+
+/* ===== 撮影情報付きの投稿編集プレビュー ===== */
+.post-editor-card {
+    width: min(760px, 96vw);
+}
+
+.post-editor-card.has-media {
+    width: min(1120px, 96vw);
+    max-width: 1120px;
+}
+
+.post-editor-card.has-media #postForm {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+    column-gap: 24px;
+    align-items: start;
+}
+
+.post-editor-card.has-media #fileSelectGroup {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    position: sticky;
+    top: 0;
+}
+
+.post-editor-card.has-media .post-editor-field,
+.post-editor-card.has-media .modal-actions {
+    grid-column: 2;
+}
+
+.preview-tools {
+    display: grid;
+    grid-template-columns: auto minmax(130px, 1fr);
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.preview-tools .btn-sm {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.crop-preview {
+    width: min(100%, calc(65vh * 4 / 3));
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #171613;
+    border-radius: 12px;
+}
+
+.crop-preview:not(.has-preview) {
+    display: none;
+}
+
+.crop-preview[data-ratio="1/1"] {
+    width: min(100%, 65vh);
+    aspect-ratio: 1 / 1;
+}
+
+.crop-preview[data-ratio="16/9"] {
+    width: min(100%, calc(65vh * 16 / 9));
+    aspect-ratio: 16 / 9;
+}
+
+.crop-preview[data-ratio="3/4"] {
+    width: min(100%, calc(65vh * 3 / 4));
+    aspect-ratio: 3 / 4;
+}
+
+.crop-preview[data-ratio="auto"] {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 180px;
+}
+
+.crop-preview img,
+.crop-preview video {
+    width: 100%;
+    height: 100%;
+    max-height: 65vh;
+    object-fit: cover;
+    border: 0;
+    border-radius: 0;
+}
+
+.crop-preview[data-ratio="auto"] img,
+.crop-preview[data-ratio="auto"] video {
+    height: auto;
+    object-fit: contain;
+}
+
+.phrase-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.phrase-suggestions,
+.feedback-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.phrase-chip,
+.feedback-chip {
+    border: 1px solid #ded9ce;
+    border-radius: 999px;
+    padding: 7px 11px;
+    background: #f8f6f1;
+    color: #45433d;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.phrase-chip:hover,
+.feedback-chip:hover {
+    border-color: #8d795c;
+    background: #f2eee5;
+}
+
+.photo-feedback {
+    padding: 12px;
+    border-radius: 12px;
+    background: #f7f6f2;
+}
+
+.photo-feedback > p {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.detail-genre {
+    margin: -8px 0 0;
+    color: #706e66;
+    font-size: 0.88rem;
+}
+
+body.mode-everyday .profile-stats,
+body.mode-everyday .metric-count,
+body.mode-everyday .badge-count,
+body.mode-everyday #gallerySortSelect option[value="popular"] {
+    display: none !important;
+}
+
+.page-section#page-detail {
+    min-height: 70vh;
+    padding: 16px;
+    border-radius: 22px;
+    transition: background 0.45s ease;
+}
+
+.page-section#page-detail.ambience-dawn {
+    background: linear-gradient(145deg, #f8e9e7 0%, #f7f6f2 48%, #e9f0ee 100%);
+}
+
+.page-section#page-detail.ambience-day {
+    background: linear-gradient(145deg, #e7f2ef 0%, #f7f6f2 55%, #f1eee3 100%);
+}
+
+.page-section#page-detail.ambience-dusk {
+    background: linear-gradient(145deg, #f2e3d6 0%, #f7f0e8 45%, #e8e4ed 100%);
+}
+
+.page-section#page-detail.ambience-night {
+    background: linear-gradient(145deg, #e4e6ed 0%, #f1f0ed 48%, #e8e4e2 100%);
+}
+
 /* ===== レスポンシブ（PC維持・スマホはシンプルで見やすく調整） ===== */
 @media (max-width: 900px) {
 
@@ -1474,6 +1800,66 @@ video {
 }
 
 @media (max-width: 768px) {
+    .experience-choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .post-editor-card.has-media {
+        width: 100%;
+        max-width: 100%;
+        max-height: 100dvh;
+        height: 100dvh;
+        border-radius: 0;
+        padding: 16px;
+    }
+
+    #postModal.modal-backdrop {
+        padding: 0;
+        align-items: stretch;
+    }
+
+    .post-editor-card.has-media #postForm {
+        display: block;
+    }
+
+    .post-editor-card.has-media #fileSelectGroup {
+        position: static;
+    }
+
+    .crop-preview {
+        width: min(100%, calc(48dvh * 4 / 3));
+    }
+
+    .crop-preview[data-ratio="1/1"] {
+        width: min(100%, 48dvh);
+    }
+
+    .crop-preview[data-ratio="16/9"] {
+        width: min(100%, calc(48dvh * 16 / 9));
+    }
+
+    .crop-preview[data-ratio="3/4"] {
+        width: min(100%, calc(48dvh * 3 / 4));
+    }
+
+    .crop-preview[data-ratio="auto"] {
+        width: 100%;
+    }
+
+    .crop-preview img,
+    .crop-preview video {
+        max-height: 48vh;
+    }
+
+    .archive-section-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .archive-section-heading select {
+        width: 100%;
+    }
+
     .main-container {
         padding: 18px 14px 36px;
     }

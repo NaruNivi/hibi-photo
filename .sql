@@ -6,6 +6,7 @@ create table if not exists public.profiles (
   area text not null default '',
   bio text not null default '',
   avatar_url text not null default '',
+  experience_mode text not null default '',
   followers_count integer not null default 0,
   following_count integer not null default 0,
   updated_at timestamptz not null default now()
@@ -31,6 +32,18 @@ create table if not exists public.posts (
 );
 
 alter table public.posts add column if not exists aspect_ratio text not null default '4/3';
+alter table public.posts add column if not exists captured_at timestamptz;
+alter table public.posts add column if not exists genre text not null default '';
+
+-- Private shooting notes are separated from public photo posts.
+create table if not exists public.post_private_notes (
+  post_id bigint primary key references public.posts(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  note text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles add column if not exists experience_mode text not null default '';
 
 -- 3. post_comments テーブル（投稿へのコメント）
 create table if not exists public.post_comments (
@@ -99,6 +112,7 @@ create trigger on_auth_user_created
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on table public.profiles to anon, authenticated;
 grant select, insert, update, delete on table public.posts to anon, authenticated;
+grant select, insert, update, delete on table public.post_private_notes to authenticated;
 grant select, insert, delete on table public.post_comments to authenticated;
 grant select, insert, update, delete on table public.notifications to anon, authenticated;
 grant select, insert, update, delete on table public.follows to anon, authenticated;
@@ -108,6 +122,7 @@ grant usage, select on all sequences in schema public to anon, authenticated;
 -- RLS 有効化とポリシー
 alter table public.profiles enable row level security;
 alter table public.posts enable row level security;
+alter table public.post_private_notes enable row level security;
 alter table public.post_comments enable row level security;
 alter table public.notifications enable row level security;
 alter table public.follows enable row level security;
@@ -129,6 +144,29 @@ create policy "posts_update_all_counts" on public.posts for update to anon, auth
 drop policy if exists "posts_delete_own" on public.posts;
 create policy "posts_delete_own" on public.posts for delete to anon, authenticated using (auth.uid() = user_id);
 
+drop policy if exists "post_private_notes_select_own" on public.post_private_notes;
+create policy "post_private_notes_select_own" on public.post_private_notes
+  for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "post_private_notes_insert_own" on public.post_private_notes;
+create policy "post_private_notes_insert_own" on public.post_private_notes
+  for insert to authenticated with check (
+    auth.uid() = user_id and exists (
+      select 1 from public.posts as photo_posts
+      where photo_posts.id = post_private_notes.post_id and photo_posts.user_id = auth.uid()
+    )
+  );
+drop policy if exists "post_private_notes_update_own" on public.post_private_notes;
+create policy "post_private_notes_update_own" on public.post_private_notes
+  for update to authenticated using (auth.uid() = user_id) with check (
+    auth.uid() = user_id and exists (
+      select 1 from public.posts as photo_posts
+      where photo_posts.id = post_private_notes.post_id and photo_posts.user_id = auth.uid()
+    )
+  );
+drop policy if exists "post_private_notes_delete_own" on public.post_private_notes;
+create policy "post_private_notes_delete_own" on public.post_private_notes
+  for delete to authenticated using (auth.uid() = user_id);
+
 drop policy if exists "post_comments_select_all" on public.post_comments;
 create policy "post_comments_select_all" on public.post_comments for select to authenticated using (true);
 drop policy if exists "post_comments_insert_own" on public.post_comments;
@@ -148,7 +186,7 @@ create policy "follows_select_all" on public.follows for select to authenticated
 drop policy if exists "follows_insert_own" on public.follows;
 create policy "follows_insert_own" on public.follows for insert to authenticated with check (auth.uid() = follower_id);
 drop policy if exists "follows_delete_own" on public.follows;
-create policy "follows_delete_own" on public.follows for delete to authenticated with check (auth.uid() = follower_id);
+create policy "follows_delete_own" on public.follows for delete to authenticated using (auth.uid() = follower_id);
 
 drop policy if exists "dm_select_participants" on public.direct_messages;
 create policy "dm_select_participants" on public.direct_messages for select to authenticated using (auth.uid() = sender_id or auth.uid() = recipient_id);

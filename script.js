@@ -132,6 +132,28 @@ const I18N = {
     "signup.pwPh": "大文字・小文字・記号を含む8文字以上",
     "signup.pwRule": "※ 大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&* など）をすべて含めてください。既に登録済みの名前・ユーザーネーム・メール・パスワードは使用できません。",
     "signup.submit": "アカウントを作成する",
+    "experience.title": "HIBIの楽しみ方を選ぶ",
+    "experience.subtitle": "あなたに合う表示を選んでください。あとから設定でいつでも変更できます。",
+    "experience.everydayTitle": "日々をゆっくり残す",
+    "experience.everydayBody": "数字を気にせず、自分の記録として写真を楽しむ。",
+    "experience.enthusiastTitle": "撮影を深く楽しむ",
+    "experience.enthusiastBody": "機材や設定、撮影の工夫を見つけて共有する。",
+    "experience.settingsTitle": "HIBIの楽しみ方",
+    "experience.settingsDesc": "表示モードはいつでも変更できます。",
+    "archive.title": "日々のアーカイブ",
+    "archive.subtitle": "月ごと、時間帯、撮影場所から自分の記録を振り返れます。",
+    "archive.groupLabel": "まとめ方",
+    "archive.byMonth": "月ごと",
+    "archive.byTime": "時間帯ごと",
+    "archive.byLocation": "撮影場所ごと",
+    "archive.byPlaceTime": "場所と時間帯",
+    "archive.empty": "写真を投稿すると、ここに撮影記録が月ごとにまとまります。",
+    "archive.lastYear": "去年の今日",
+    "archive.sameHour": "同じ時間帯の「日々」",
+    "archive.sameHourDesc": "別の日の、同じころに撮られた写真",
+    "phrase.title": "この写真に合うことば",
+    "phrase.refresh": "別の候補",
+    "phrase.use": "説明文に使う",
     "signup.errEmpty": "プロフィール名、ユーザーネーム、メールアドレス、パスワードをすべて入力してください。",
     "signup.errHandle": "ユーザーネームには半角英数字とアンダースコア（_）のみを入力してください。",
     "signup.errPw": "パスワードには大文字アルファベット・小文字アルファベット・記号をすべて含めてください。",
@@ -202,6 +224,8 @@ const I18N = {
     "modal.avatarLabel": "アイコン画像を変更（現像済みの写真であれば全形式対応）",
     "modal.avatarRatioLabel": "アイコンの画角",
     "modal.postRatioLabel": "写真の画角",
+    "modal.genreLabel": "写真のテーマ",
+    "modal.genreNone": "選択しない",
     "modal.nameLabel": "名前",
     "modal.handleLabel": "ユーザーネーム（@ID）",
     "modal.handlePh": "",
@@ -224,6 +248,10 @@ const I18N = {
     "modal.isoPh": "例：ISO 400",
     "modal.situationLabel": "撮影状況・メモ",
     "modal.situationPh": "例：夕方17時頃、西日が差し込むタイミング",
+    "modal.shootingNoteLabel": "撮影ノート（自分用のメモ）",
+    "modal.shootingNotePh": "現像レシピや、その時に考えていたことを残す",
+    "modal.captureDateLabel": "撮影日時（写真に記録がある場合は自動入力）",
+    "modal.locationPrivacy": "正確なGPS座標は投稿されません。公開してよい地域名を入力してください。",
     "modal.submitPost": "投稿する",
     "modal.savePost": "保存する",
     "modal.postMenuTitle": "投稿メニュー",
@@ -234,7 +262,7 @@ const I18N = {
     "modal.shareTitle": "投稿をシェアする",
     "modal.shareDesc": "送る方法・アプリを選択してください",
     "modal.exifChoiceTitle": "撮影情報の入力方法を選択",
-    "modal.exifChoiceDesc": "写真に記録された撮影情報（カメラ・焦点距離・F値・ISO・GPS位置情報など）をこの端末で読み取りますか？AIによる推測ではなく、埋め込み情報がある項目だけ入力します。",
+    "modal.exifChoiceDesc": "写真に記録されたカメラや撮影設定をこの端末で読み取ります。埋め込み情報がある項目だけ入力します。GPS座標は読み込まず、公開されません。",
     "modal.extractAutoBtn": "写真から自動で情報を抜き取る",
     "modal.extractManualBtn": "自分で入力する",
     "share.line": "LINEで送る",
@@ -249,6 +277,8 @@ const I18N = {
     "detail.aperture": "F値",
     "detail.iso": "ISO感度",
     "detail.situation": "撮影状況",
+    "detail.shootingNote": "撮影ノート",
+    "detail.genre": "テーマ",
     "detail.like": "いいね",
     "detail.liked": "いいね済み",
     "detail.comment": "コメント",
@@ -283,7 +313,17 @@ const I18N = {
     "toast.deleted": "投稿を削除しました",
     "toast.uploadFailed": "メディアのアップロードに失敗しました。Supabaseの設定をご確認ください。",
     "toast.exifExtracted": "写真から取得できる情報を入力欄へ反映しました",
-    "toast.exifNotFound": "写真に埋め込まれた撮影情報が見つかりませんでした。手入力してください"
+    "toast.exifNotFound": "写真に埋め込まれた撮影情報が見つかりませんでした。手入力してください",
+    "toast.preferenceSaveFailed": "表示設定を保存できませんでした。Supabaseの .sql を更新しているかご確認ください。",
+    "toast.privateNoteFailed": "撮影ノートを保存できませんでした。Supabaseの .sql を更新しているかご確認ください。",
+    "toast.feedbackPrompt": "コメント欄に感想を入力しました",
+    "genre.snapshot": "スナップ",
+    "genre.landscape": "風景",
+    "genre.night": "夜景・星景",
+    "genre.portrait": "ポートレート",
+    "genre.film": "フィルム",
+    "genre.street": "街の記録",
+    "genre.other": "その他"
   },
   en: {
     "header.register": "Sign Up",
@@ -320,6 +360,28 @@ const I18N = {
     "signup.pwPh": "Uppercase, lowercase & symbol",
     "signup.pwRule": "* Must include uppercase letters (A-Z), lowercase letters (a-z), and symbols (!@#$%^&*, etc.). Duplicate names, usernames, emails, or passwords are not allowed.",
     "signup.submit": "Create Account",
+    "experience.title": "Choose how you enjoy HIBI",
+    "experience.subtitle": "Pick the view that feels right. You can change it anytime in Settings.",
+    "experience.everydayTitle": "Keep your days, quietly",
+    "experience.everydayBody": "Enjoy photos as a personal record, without focusing on numbers.",
+    "experience.enthusiastTitle": "Explore photography",
+    "experience.enthusiastBody": "Discover and share gear, settings, and the craft behind each shot.",
+    "experience.settingsTitle": "How you enjoy HIBI",
+    "experience.settingsDesc": "You can change the display mode anytime.",
+    "archive.title": "Your photo journal",
+    "archive.subtitle": "Look back through your photos by month, time of day, or place.",
+    "archive.groupLabel": "Group by",
+    "archive.byMonth": "Month",
+    "archive.byTime": "Time of day",
+    "archive.byLocation": "Location",
+    "archive.byPlaceTime": "Place and time",
+    "archive.empty": "Your photo records will be organized here as you post.",
+    "archive.lastYear": "On this day last year",
+    "archive.sameHour": "Moments from around this time",
+    "archive.sameHourDesc": "Photos taken around the same time on other days",
+    "phrase.title": "Words for this photo",
+    "phrase.refresh": "More ideas",
+    "phrase.use": "Use as caption",
     "signup.errEmpty": "Please enter your profile name, username, email address, and password.",
     "signup.errHandle": "Username must contain only letters, numbers, or underscores (_).",
     "signup.errPw": "Password must contain uppercase letters, lowercase letters, and at least one symbol.",
@@ -390,6 +452,8 @@ const I18N = {
     "modal.avatarLabel": "Change Profile Icon (Any developed photo format)",
     "modal.avatarRatioLabel": "Icon Aspect Ratio",
     "modal.postRatioLabel": "Photo Aspect Ratio",
+    "modal.genreLabel": "Photo theme",
+    "modal.genreNone": "Not selected",
     "modal.nameLabel": "Name",
     "modal.handleLabel": "Username (@ID)",
     "modal.handlePh": "",
@@ -412,6 +476,10 @@ const I18N = {
     "modal.isoPh": "e.g. ISO 400",
     "modal.situationLabel": "Shooting Conditions / Notes",
     "modal.situationPh": "e.g. Around 5 PM with warm golden-hour backlight",
+    "modal.shootingNoteLabel": "Shooting notes (private journal)",
+    "modal.shootingNotePh": "Save your editing recipe or what you were thinking at the time",
+    "modal.captureDateLabel": "Date and time taken (filled from photo metadata when available)",
+    "modal.locationPrivacy": "Exact GPS coordinates are never posted. Enter a place name you are comfortable sharing.",
     "modal.submitPost": "Post",
     "modal.savePost": "Save",
     "modal.postMenuTitle": "Post Options",
@@ -422,7 +490,7 @@ const I18N = {
     "modal.shareTitle": "Share This Post",
     "modal.shareDesc": "Choose how or where you want to send it",
     "modal.exifChoiceTitle": "Choose Shooting Info Input",
-    "modal.exifChoiceDesc": "Read camera, focal length, aperture, ISO, and GPS data embedded in this photo on this device? This reads metadata rather than using AI, and fills only fields that contain data.",
+    "modal.exifChoiceDesc": "Read camera and exposure settings embedded in this photo on this device. Only fields with embedded data are filled. GPS coordinates are not read or shared.",
     "modal.extractAutoBtn": "Extract Info Automatically",
     "modal.extractManualBtn": "Enter Manually",
     "share.line": "Send via LINE",
@@ -437,6 +505,8 @@ const I18N = {
     "detail.aperture": "Aperture",
     "detail.iso": "ISO",
     "detail.situation": "Shooting Notes",
+    "detail.shootingNote": "Photo Journal",
+    "detail.genre": "Theme",
     "detail.like": "Like",
     "detail.liked": "Liked",
     "detail.comment": "Comment",
@@ -471,7 +541,17 @@ const I18N = {
     "toast.deleted": "Post deleted",
     "toast.uploadFailed": "Failed to upload media. Please check your Supabase settings.",
     "toast.exifExtracted": "Extracted available info from the photo",
-    "toast.exifNotFound": "No embedded shooting info found in the photo. Please enter manually"
+    "toast.exifNotFound": "No embedded shooting info found in the photo. Please enter manually",
+    "toast.preferenceSaveFailed": "Could not save your display preference. Please make sure the Supabase .sql changes are applied.",
+    "toast.privateNoteFailed": "Could not save your private photo journal. Please make sure the Supabase .sql changes are applied.",
+    "toast.feedbackPrompt": "A feedback prompt has been added to the comment field",
+    "genre.snapshot": "Snapshot",
+    "genre.landscape": "Landscape",
+    "genre.night": "Night / Astrophotography",
+    "genre.portrait": "Portrait",
+    "genre.film": "Film",
+    "genre.street": "Street",
+    "genre.other": "Other"
   }
 };
 
@@ -504,6 +584,7 @@ let currentUser = {
   avatar: DEFAULT_AVATAR,
   avatarRatio: "1/1",
   bio: "",
+  experienceMode: "",
   followers: 0,
   following: 0,
   followerIds: [],
@@ -555,6 +636,18 @@ function saveStateToStorage() {
   } catch (_err) {
     showToast(t("toast.storageFull"));
   }
+}
+
+function applyExperienceMode() {
+  const mode = currentUser.experienceMode === "enthusiast" ? "enthusiast" : "everyday";
+  document.body.classList.toggle("mode-everyday", mode === "everyday");
+  document.body.classList.toggle("mode-enthusiast", mode === "enthusiast");
+  if (mode === "everyday" && document.getElementById("gallerySortSelect")?.value === "popular") {
+    document.getElementById("gallerySortSelect").value = "newest";
+  }
+  document.querySelectorAll('input[name="experienceMode"]').forEach(input => {
+    input.checked = input.value === mode;
+  });
 }
 
 function loadStateFromStorage() {
@@ -893,6 +986,7 @@ async function applyAuthenticatedUser(authUser) {
     email: authUser.email || "",
     area: profileRow?.area || "",
     bio: profileRow?.bio || "",
+    experienceMode: profileRow?.experience_mode || "",
     avatar: profileRow?.avatar_url || DEFAULT_AVATAR,
     avatarRatio: currentUser.avatarRatio || "1/1",
     followers: profileRow?.followers_count ?? 0,
@@ -933,6 +1027,7 @@ async function fetchAllProfiles() {
       handle: row.handle || "",
       area: row.area || "",
       bio: row.bio || "",
+      experienceMode: row.experience_mode || "",
       avatar: row.avatar_url || DEFAULT_AVATAR,
       avatarRatio: prev?.avatarRatio || "1/1",
       followers: row.followers_count ?? 0,
@@ -994,11 +1089,30 @@ async function fetchAllPosts() {
     aperture: row.aperture || "",
     iso: row.iso || "",
     situation: row.situation || "",
+    captureDate: row.captured_at || row.created_at || "",
+    genre: row.genre || "",
+    shootingNote: "",
     likes: row.likes_count ?? 0,
     likedByMe: prevLikedMap.get(row.id) || false,
     shares: row.shares_count ?? 0,
     comments: commentsByPost.get(row.id) || prevCommentsMap.get(row.id) || []
   }));
+  const ownPostIds = posts.filter(post => isCurrentUserOwner(post.userId)).map(post => post.id);
+  if (currentUser.id !== "me" && ownPostIds.length) {
+    const { data: noteRows, error: notesError } = await supabaseClient
+      .from("post_private_notes")
+      .select("post_id, note")
+      .eq("user_id", currentUser.id)
+      .in("post_id", ownPostIds);
+    if (notesError) {
+      console.error("Failed to load private photo notes:", notesError);
+    } else {
+      const notesByPost = new Map((noteRows || []).map(row => [String(row.post_id), row.note]));
+      posts.forEach(post => {
+        if (isCurrentUserOwner(post.userId)) post.shootingNote = notesByPost.get(String(post.id)) || "";
+      });
+    }
+  }
   if (currentPageName === "detail" && activeDetailPostId != null) {
     renderPostDetail(activeDetailPostId);
   }
@@ -1026,19 +1140,41 @@ async function uploadMediaToSupabaseStorage(file, folder = "posts") {
   return urlData?.publicUrl || null;
 }
 
+async function syncPrivatePhotoNote(postId, note) {
+  if (!supabaseClient || !isRegistered || currentUser.id === "me" || typeof postId !== "number") {
+    return null;
+  }
+  const { error } = await supabaseClient.from("post_private_notes").upsert({
+    post_id: postId,
+    user_id: currentUser.id,
+    note
+  }, { onConflict: "post_id" });
+  if (error) {
+    console.error("Failed to save private photo note:", error);
+    return error;
+  }
+  return null;
+}
+
 async function syncProfileToSupabase() {
   if (!supabaseClient || !isRegistered || currentUser.id === "me") return;
-  await supabaseClient.from("profiles").upsert({
+  const { error } = await supabaseClient.from("profiles").upsert({
     id: currentUser.id,
     name: currentUser.name,
     handle: currentUser.handle || "",
     area: currentUser.area || "",
     bio: currentUser.bio || "",
+    experience_mode: currentUser.experienceMode || "",
     avatar_url: currentUser.avatar && currentUser.avatar.startsWith("data:") ? "" : currentUser.avatar,
     followers_count: currentUser.followers ?? 0,
     following_count: currentUser.following ?? 0,
     updated_at: new Date().toISOString()
   });
+  if (error) {
+    console.error("Failed to save profile settings:", error);
+    return error;
+  }
+  return null;
 }
 
 function syncAuthUiState() {
@@ -1188,6 +1324,7 @@ function handleMediaError(el, mediaType = "image") {
 function applyLanguage(lang) {
   currentLang = lang;
   document.documentElement.lang = lang;
+  applyExperienceMode();
 
   document.querySelectorAll(".lang-choice-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.lang === lang);
@@ -1261,6 +1398,11 @@ function classifyDevelopedMedia(file) {
 }
 
 // ===== 写真からの撮影情報（EXIF / ファイル情報）自動抽出 =====
+function toLocalDateTimeValue(date) {
+  const pad = value => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 async function extractPhotoMetadata(file) {
   const result = {
     camera: "",
@@ -1268,7 +1410,8 @@ async function extractPhotoMetadata(file) {
     aperture: "",
     iso: "",
     situation: "",
-    location: ""
+    location: "",
+    captureDate: ""
   };
 
   if (!file) return result;
@@ -1312,6 +1455,7 @@ async function extractPhotoMetadata(file) {
 
     if (file.lastModified) {
       const dt = new Date(file.lastModified);
+      result.captureDate = toLocalDateTimeValue(dt);
       result.situation = dt.toLocaleString(currentLang === "en" ? "en-US" : "ja-JP", {
         year: "numeric",
         month: "short",
@@ -1402,30 +1546,17 @@ async function extractPhotoMetadata(file) {
                   result.iso = `ISO ${iso}`;
                 }
                 if (typeof capturedAt === "string" && capturedAt) {
+                  const normalizedCaptureDate = capturedAt.replace(
+                    /^(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/,
+                    "$1-$2-$3T$4:$5"
+                  );
+                  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(normalizedCaptureDate)) {
+                    result.captureDate = normalizedCaptureDate;
+                  }
                   result.situation = capturedAt.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3");
                 }
               }
 
-              const gpsIfdPointer = readTag(ifd0Offset, 0x8825);
-              if (typeof gpsIfdPointer === "number") {
-                const gpsIfdOffset = tiffStart + gpsIfdPointer;
-                const latitude = readTag(gpsIfdOffset, 0x0002);
-                const latitudeRef = readTag(gpsIfdOffset, 0x0001);
-                const longitude = readTag(gpsIfdOffset, 0x0004);
-                const longitudeRef = readTag(gpsIfdOffset, 0x0003);
-                if (
-                  Array.isArray(latitude) && latitude.length >= 3 &&
-                  Array.isArray(longitude) && longitude.length >= 3
-                ) {
-                  let lat = latitude[0] + latitude[1] / 60 + latitude[2] / 3600;
-                  let lon = longitude[0] + longitude[1] / 60 + longitude[2] / 3600;
-                  if (latitudeRef === "S") lat *= -1;
-                  if (longitudeRef === "W") lon *= -1;
-                  if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-                    result.location = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-                  }
-                }
-              }
             }
           }
           break;
@@ -1493,7 +1624,7 @@ function clearNonDmInputs() {
 }
 
 // ===== ページ履歴管理＆リロード時ページ保持 =====
-const VALID_PAGES = ["home", "signup", "gallery", "detail", "matching", "dm", "profile", "settings", "contact"];
+const VALID_PAGES = ["home", "signup", "experience", "gallery", "detail", "matching", "dm", "profile", "settings", "contact"];
 
 function getPageHashParams() {
   const hashQuery = (window.location.hash.split("?")[1] || "").split("#")[0];
@@ -1631,7 +1762,7 @@ function openMyProfilePage() {
 }
 
 function guardedNavigate(pageName, options = {}) {
-  const requiresRegistration = ["gallery", "detail", "matching", "dm"];
+  const requiresRegistration = ["experience", "gallery", "detail", "matching", "dm"];
   if (!isRegistered && requiresRegistration.includes(pageName)) {
     showToast(t("toast.needSignup"));
     navigateTo("signup", { replace: options.fromPopState });
@@ -1649,6 +1780,9 @@ function guardedNavigate(pageName, options = {}) {
 }
 
 function navigateTo(pageName, options = {}) {
+  if (pageName === "experience" && !isRegistered) {
+    pageName = "signup";
+  }
   const { replace = false, fromPopState = false } = options;
   const pageHash = buildPageHash(pageName);
 
@@ -1706,6 +1840,7 @@ function navigateTo(pageName, options = {}) {
   if (pageName === "profile") renderProfile();
   if (pageName === "dm") renderDmPage();
   if (pageName === "detail" && activeDetailPostId != null) renderPostDetail(activeDetailPostId);
+  if (pageName === "experience") applyExperienceMode();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1723,6 +1858,30 @@ async function withSubmitLock(btn, fn) {
 }
 
 // ===== アカウント登録・サインインフォーム =====
+async function setExperienceMode(mode, continueToGallery = false) {
+  if (!["everyday", "enthusiast"].includes(mode) || !isRegistered) return;
+  currentUser.experienceMode = mode;
+  users.me = currentUser;
+  if (currentUser.id !== "me") users[currentUser.id] = currentUser;
+  applyExperienceMode();
+  saveStateToStorage();
+
+  const error = await syncProfileToSupabase();
+  if (error) {
+    showToast(t("toast.preferenceSaveFailed"));
+  }
+  if (continueToGallery) {
+    viewedProfileUserId = currentUser.id;
+    navigateTo("gallery");
+  }
+}
+
+document.querySelectorAll('input[name="experienceMode"]').forEach(input => {
+  input.addEventListener("change", () => {
+    if (input.checked) setExperienceMode(input.value);
+  });
+});
+
 document.getElementById("signupForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const submitBtn = document.getElementById("signupSubmitBtn");
@@ -1798,7 +1957,7 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
           await applyAuthenticatedUser(signInData.user);
           showToast(t("toast.signedIn"));
           viewedProfileUserId = currentUser.id;
-          navigateTo("gallery");
+          navigateTo(currentUser.experienceMode ? "gallery" : "experience");
           return;
         }
       }
@@ -1830,7 +1989,7 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
     } else {
       registeredAccounts.push({ name, handle: formattedHandle, email, password });
       isRegistered = true;
-      currentUser = { ...currentUser, name, email, handle: formattedHandle, bio: "" };
+      currentUser = { ...currentUser, id: "me", name, email, handle: formattedHandle, bio: "", experienceMode: "" };
       users.me = currentUser;
       syncAuthUiState();
       saveStateToStorage();
@@ -1838,7 +1997,7 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
 
     showToast(t("toast.registered"));
     viewedProfileUserId = currentUser.id;
-    navigateTo("gallery");
+    navigateTo("experience");
   });
 });
 
@@ -1857,6 +2016,124 @@ function getAspectRatioClass(ratio) {
       return "";
   }
 }
+
+const PHOTO_PHRASES = {
+  ja: {
+    time: [
+      ["まだ街が眠る時間", "朝焼けのグラデーション", "一番最初の光", "朝の深呼吸", "静かなはじまり", "白んでいく空"],
+      ["朝のひかり", "窓辺の朝", "新しい一日の入り口", "澄んだ朝の気配", "目覚めのひとコマ"],
+      ["穏やかな午前", "散歩日和の光", "透き通るような昼前", "少し動き出した街"],
+      ["真昼のひだまり", "ゆるやかな午後の時間", "ひと息つく午後", "陽だまりの記録", "明るい日常の断片"],
+      ["帰り道の光", "琥珀色の空", "影が長くなるころ", "黄昏時のひとコマ", "夜に近づく空"],
+      ["街の灯りがともる時間", "ほっとひと息つく夜", "夜風と街明かり", "灯りのある風景"],
+      ["眠れない夜の断片", "静まり返った世界", "真夜中の空気感", "音のない時間", "夜更けの静寂"]
+    ],
+    season: [
+      ["春の気配", "やわらかな季節の風", "新しい空気の匂い"],
+      ["夏の日差しと影", "濃い緑と青い空", "短い夏の記憶"],
+      ["秋めく空気", "少し肌寒い季節の入口", "深まる秋の彩り"],
+      ["澄み切った冬の空気", "冷たい風と温かい光", "静かな冬の一日"]
+    ],
+    wide: ["目の前の景色をまるごと残した一枚", "その場の空気ごと閉じ込めた記録", "広がりのある風景", "景色に包まれる感覚", "空間の心地よさをそのままに"],
+    standard: ["ふと目が止まった、ありのままの視線", "気負わない自然な距離感", "歩幅に合わせた切り取り方", "飾らない視点", "心が動いた瞬間そのまま"],
+    tele: ["遠くの気配をそっと引き寄せた一枚", "気になったものだけを見つめた視線", "遠くの景色に近づいた瞬間", "視線の先の小さな発見", "人混みの中で見つけた静けさ"],
+    shallow: ["主役だけにピントを合わせた優しい空気", "背景をふんわり溶かした一枚", "柔らかな光に包まれた記録", "夢の中のようなボケ味", "温かい眼差し"],
+    deep: ["細部までくっきり残した澄んだ記録", "風景の隅々まで見渡す一枚", "凛とした空気感", "記憶を鮮明に残す記録"],
+    highIso: ["わずかな光をすくい取った一枚", "暗がりの中の温もり", "夜の静けさと粒子の余韻", "光と影のコントラスト", "ドラマチックな夜の記録"],
+    local: ["いつもの街角", "日常のすぐそば", "歩き慣れた道", "生活のなかの一枚"],
+    away: ["ちょっと遠くへ", "知らない街の空気", "小さな旅の記録", "いつもと違う景色"],
+    universal: ["何気ない日常のひとコマ", "残しておきたかった瞬間", "今日という日の断片", "名前のない時間", "ふとした瞬間のメモ", "記憶のしおり", "今日の気配", "ただ残したいと思った一枚"]
+  },
+  en: {
+    time: [
+      ["A city still asleep", "The gradient of first light", "The day's first light", "A deep morning breath", "A quiet beginning"],
+      ["Morning light", "Morning by the window", "The beginning of a new day", "A clear morning moment"],
+      ["A gentle morning", "Light made for a walk", "The clear air before noon", "A city slowly waking"],
+      ["A patch of midday sun", "A slow afternoon", "A pause in the afternoon", "A bright fragment of the day"],
+      ["Light on the way home", "An amber sky", "When shadows grow long", "A moment at dusk", "The sky turning toward night"],
+      ["When the city lights come on", "A quiet evening pause", "Night air and city lights", "A scene held by lamplight"],
+      ["A fragment of a sleepless night", "A world gone still", "The feeling of midnight", "A moment without sound", "Late-night quiet"]
+    ],
+    season: [
+      ["A hint of spring", "A softer seasonal breeze", "The scent of new beginnings"],
+      ["Summer sun and shadow", "Deep green and blue skies", "A brief summer memory"],
+      ["The feel of autumn", "The first chill in the air", "Autumn in deeper color"],
+      ["The clear air of winter", "Cold wind and warm light", "A quiet winter day"]
+    ],
+    wide: ["The whole scene just as it was", "A frame holding the air of the place", "A landscape with room to breathe", "A view that surrounds you"],
+    standard: ["An honest view of what caught my eye", "A natural, unhurried distance", "A frame at walking pace", "A simple point of view"],
+    tele: ["A distant presence, gently drawn closer", "A gaze resting on one small thing", "A faraway scene brought near", "A quiet find in the distance"],
+    shallow: ["A gentle focus on the subject", "The background softly dissolving", "A moment held in soft light", "A warmth in the way of seeing"],
+    deep: ["A clear record, sharp in every detail", "A view across the whole landscape", "A crisp, composed atmosphere"],
+    highIso: ["Gathering the little light that remained", "Warmth inside the dark", "Quiet night and a trace of grain", "A dramatic study of light and shadow"],
+    local: ["A familiar corner", "Everyday life, close by", "A well-worn path", "A small scene from home"],
+    away: ["A little farther away", "The air of an unfamiliar town", "A small journey in a frame", "Somewhere different"],
+    universal: ["A small part of an ordinary day", "A moment worth keeping", "A fragment of today", "A time without a name", "A note from a passing moment", "A bookmark in memory", "The feeling of today", "One frame I wanted to keep"]
+  }
+};
+
+function choosePhrase(phrases) {
+  return phrases[Math.floor(Math.random() * phrases.length)];
+}
+
+function getSeasonIndex(date) {
+  const month = date.getMonth() + 1;
+  if (month >= 3 && month <= 5) return 0;
+  if (month >= 6 && month <= 8) return 1;
+  if (month >= 9 && month <= 11) return 2;
+  return 3;
+}
+
+function renderPhraseSuggestions() {
+  const container = document.getElementById("phraseSuggestions");
+  if (!container) return;
+  const library = PHOTO_PHRASES[currentLang] || PHOTO_PHRASES.ja;
+  const dateValue = document.getElementById("postCaptureDateInput")?.value;
+  const date = dateValue ? new Date(dateValue) : new Date();
+  const hour = Number.isNaN(date.getTime()) ? new Date().getHours() : date.getHours();
+  const timeIndex = hour < 7 ? 0 : hour < 10 ? 1 : hour < 12 ? 2 : hour < 16 ? 3 : hour < 19 ? 4 : hour < 23 ? 5 : 6;
+  const focal = Number.parseFloat(document.getElementById("postFocalInput")?.value || "");
+  const aperture = Number.parseFloat((document.getElementById("postApertureInput")?.value || "").replace(/[^\d.]/g, ""));
+  const iso = Number.parseInt((document.getElementById("postIsoInput")?.value || "").replace(/[^\d]/g, ""), 10);
+  const homeArea = currentUser.area;
+  const photoArea = document.getElementById("postLocationInput")?.value || "";
+  const candidates = [
+    choosePhrase(library.time[timeIndex]),
+    choosePhrase(library.season[getSeasonIndex(date)]),
+    choosePhrase(Number.isFinite(focal) ? (focal <= 28 ? library.wide : focal >= 70 ? library.tele : library.standard) : library.standard),
+    ...(Number.isFinite(aperture) && aperture <= 2.8 ? [choosePhrase(library.shallow)] : []),
+    ...(Number.isFinite(aperture) && aperture >= 7 ? [choosePhrase(library.deep)] : []),
+    ...(Number.isFinite(iso) && iso >= 1600 ? [choosePhrase(library.highIso)] : []),
+    ...(photoArea ? [choosePhrase(homeArea && isSameCityArea(homeArea, photoArea) ? library.local : library.away)] : []),
+    choosePhrase(library.universal)
+  ];
+
+  container.replaceChildren();
+  [...new Set(candidates)].forEach(phrase => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "phrase-chip";
+    button.textContent = phrase;
+    button.addEventListener("click", () => {
+      document.getElementById("postCaptionInput").value = phrase;
+    });
+    container.appendChild(button);
+  });
+}
+
+function updatePostPreviewRatio() {
+  const ratio = document.getElementById("postAspectRatioSelect")?.value || "4/3";
+  const preview = document.getElementById("mediaPreviewBox");
+  if (preview) preview.dataset.ratio = ratio;
+}
+
+document.getElementById("postAspectRatioSelect").addEventListener("change", updatePostPreviewRatio);
+document.getElementById("postCaptureDateInput").addEventListener("change", renderPhraseSuggestions);
+document.getElementById("postLocationInput").addEventListener("input", renderPhraseSuggestions);
+document.getElementById("postFocalInput").addEventListener("input", renderPhraseSuggestions);
+document.getElementById("postApertureInput").addEventListener("input", renderPhraseSuggestions);
+document.getElementById("postIsoInput").addEventListener("input", renderPhraseSuggestions);
+document.getElementById("refreshPhraseBtn").addEventListener("click", renderPhraseSuggestions);
 
 // ===== ギャラリー描画（アカウント検索＋キーワード検索対応） =====
 function createPhotoCard(post, allowOptions = false) {
@@ -1885,13 +2162,13 @@ function createPhotoCard(post, allowOptions = false) {
       </div>
       <div class="card-actions">
         <button class="action-btn ${post.likedByMe ? "liked" : ""}" type="button" onclick="toggleLike(${post.id})">
-          ${post.likedByMe ? "♥" : "♡"} <span>${post.likes}</span>
+          ${post.likedByMe ? "♥" : "♡"} <span class="metric-count">${post.likes}</span>
         </button>
         <button class="action-btn" type="button" onclick="openCommentModal(${post.id})">
-          💬 <span>${post.comments.length}</span>
+          💬 <span class="metric-count">${post.comments.length}</span>
         </button>
         <button class="action-btn" type="button" onclick="openShareModal(${post.id})">
-          ↗ <span>${post.shares}</span>
+          ↗ <span class="metric-count">${post.shares}</span>
         </button>
       </div>
     </div>
@@ -1946,6 +2223,74 @@ function renderMatchedUsersInGallery(query) {
   });
 }
 
+function getPostCaptureDate(post) {
+  const rawDate = post.captureDate || post.createdAt || post.created_at;
+  if (rawDate) {
+    const parsed = new Date(rawDate);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+  }
+  const idDate = Number(post.id);
+  return Number.isFinite(idDate) && idDate > 1000000000000 ? new Date(idDate) : new Date();
+}
+
+function getPhotoTimeBand(date) {
+  const hour = date.getHours();
+  if (hour < 5) return currentLang === "en" ? "Late night" : "深夜";
+  if (hour < 8) return currentLang === "en" ? "Early morning" : "早朝";
+  if (hour < 11) return currentLang === "en" ? "Morning" : "朝";
+  if (hour < 16) return currentLang === "en" ? "Daytime" : "昼";
+  if (hour < 19) return currentLang === "en" ? "Evening" : "夕方";
+  return currentLang === "en" ? "Night" : "夜";
+}
+
+function renderMemoryCard(container, post, title) {
+  container.replaceChildren();
+  if (!post) {
+    container.style.display = "none";
+    return;
+  }
+  container.style.display = "block";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  const description = document.createElement("p");
+  description.textContent = post.caption || (currentLang === "en" ? "A moment from your photo journal" : "写真の記録を振り返ってみましょう");
+  const photo = createPhotoCard(post, true);
+  container.append(heading, description, photo);
+}
+
+function renderGalleryFeatures() {
+  const now = new Date();
+  const ownPosts = posts.filter(post => isCurrentUserOwner(post.userId));
+  const memory = ownPosts.find(post => {
+    const date = getPostCaptureDate(post);
+    return date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate() &&
+      date.getFullYear() < now.getFullYear();
+  });
+  const galleryMemory = document.getElementById("galleryMemoryStrip");
+  renderMemoryCard(galleryMemory, memory, t("archive.lastYear"));
+
+  const sameHour = posts.filter(post => {
+    if (isCurrentUserOwner(post.userId)) return false;
+    const date = getPostCaptureDate(post);
+    return date.getHours() === now.getHours() &&
+      (date.getFullYear() !== now.getFullYear() || date.getMonth() !== now.getMonth() || date.getDate() !== now.getDate());
+  }).slice(0, 4);
+  const sameHourStrip = document.getElementById("sameHourStrip");
+  sameHourStrip.replaceChildren();
+  sameHourStrip.style.display = sameHour.length ? "block" : "none";
+  if (sameHour.length) {
+    const heading = document.createElement("h3");
+    heading.textContent = t("archive.sameHour");
+    const description = document.createElement("p");
+    description.textContent = t("archive.sameHourDesc");
+    const grid = document.createElement("div");
+    grid.className = "photo-grid";
+    sameHour.forEach(post => grid.appendChild(createPhotoCard(post, false)));
+    sameHourStrip.append(heading, description, grid);
+  }
+}
+
 function renderGallery() {
   if (!isRegistered) {
     navigateTo("signup", { replace: true });
@@ -1955,9 +2300,14 @@ function renderGallery() {
   const emptyMsg = document.getElementById("galleryEmptyMsg");
   const rawQuery = (document.getElementById("gallerySearchInput")?.value || "").trim();
   const query = rawQuery.toLowerCase();
-  const sortMode = document.getElementById("gallerySortSelect")?.value || "newest";
+  let sortMode = document.getElementById("gallerySortSelect")?.value || "newest";
+  if (currentUser.experienceMode !== "enthusiast" && sortMode === "popular") {
+    sortMode = "newest";
+    document.getElementById("gallerySortSelect").value = "newest";
+  }
 
   renderMatchedUsersInGallery(rawQuery);
+  renderGalleryFeatures();
   grid.innerHTML = "";
 
   let filtered = [...posts];
@@ -1975,7 +2325,11 @@ function renderGallery() {
         p.location,
         p.camera,
         p.focalLength,
+        p.aperture,
+        p.iso,
         p.situation,
+        p.genre,
+        p.captureDate,
         author.name,
         author.handle,
         author.area
@@ -2030,6 +2384,11 @@ function renderPostDetail(postId = activeDetailPostId) {
     ? `<video src="${post.src}" controls autoplay loop onerror="handleMediaError(this, 'video')"></video>`
     : `<img src="${post.src}" alt="${post.caption}" onerror="handleMediaError(this, 'image')">`;
 
+  const detailPage = document.getElementById("page-detail");
+  detailPage.classList.remove("ambience-dawn", "ambience-day", "ambience-dusk", "ambience-night");
+  const hour = getPostCaptureDate(post).getHours();
+  detailPage.classList.add(hour < 6 ? "ambience-night" : hour < 11 ? "ambience-dawn" : hour < 16 ? "ambience-day" : hour < 20 ? "ambience-dusk" : "ambience-night");
+  const hasPrivateNote = isCurrentUserOwner(post.userId) && post.shootingNote;
   const container = document.getElementById("detailContainer");
   container.innerHTML = `
     <div class="detail-media">${mediaTag}</div>
@@ -2043,26 +2402,52 @@ function renderPostDetail(postId = activeDetailPostId) {
       </div>
       <p class="detail-caption">${post.caption}</p>
       <p class="detail-location">📍 ${t("detail.location")}: ${post.location || t("detail.unset")}</p>
+      ${post.genre ? `<p class="detail-genre">${t("detail.genre")}: ${t(`genre.${post.genre}`)}</p>` : ""}
       <table class="exif-table">
         <tr><th>${t("detail.camera")}</th><td>${post.camera || t("detail.unset")}</td></tr>
         <tr><th>${t("detail.focal")}</th><td>${post.focalLength || t("detail.unset")}</td></tr>
         <tr><th>${t("detail.aperture")}</th><td>${post.aperture || t("detail.unset")}</td></tr>
         <tr><th>${t("detail.iso")}</th><td>${post.iso || t("detail.unset")}</td></tr>
         <tr><th>${t("detail.situation")}</th><td>${post.situation || t("detail.unset")}</td></tr>
+        ${hasPrivateNote ? `<tr><th>${t("detail.shootingNote")}</th><td class="private-note-cell"></td></tr>` : ""}
       </table>
+      <div class="photo-feedback">
+        <p>${currentLang === "en" ? "A few ways to share what you noticed" : "写真の好きなところを伝えてみる"}</p>
+        <div id="photoFeedbackSuggestions" class="feedback-suggestions"></div>
+      </div>
       <div class="card-actions">
         <button class="action-btn ${post.likedByMe ? "liked" : ""}" type="button" onclick="toggleLike(${post.id}, true)">
-          ${post.likedByMe ? `♥ ${t("detail.liked")}` : `♡ ${t("detail.like")}`} (${post.likes})
+          ${post.likedByMe ? `♥ ${t("detail.liked")}` : `♡ ${t("detail.like")}`} <span class="metric-count">(${post.likes})</span>
         </button>
         <button class="action-btn" type="button" onclick="openCommentModal(${post.id})">
-          💬 ${t("detail.comment")} (${post.comments.length})
+          💬 ${t("detail.comment")} <span class="metric-count">(${post.comments.length})</span>
         </button>
         <button class="action-btn" type="button" onclick="openShareModal(${post.id})">
-          ↗ ${t("detail.share")} (${post.shares})
+          ↗ ${t("detail.share")} <span class="metric-count">(${post.shares})</span>
         </button>
       </div>
     </div>
   `;
+  if (hasPrivateNote) {
+    container.querySelector(".private-note-cell").textContent = post.shootingNote;
+  }
+  const feedback = currentLang === "en"
+    ? ["I love how the composition holds the light.", "The softness of this lens really works here.", "The colors leave such a lovely aftertaste."]
+    : ["この構図と光の捉え方が好きです", "このレンズのボケ味が活きていますね", "色の余韻がとても心地いいです"];
+  const feedbackContainer = document.getElementById("photoFeedbackSuggestions");
+  feedback.forEach(phrase => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "feedback-chip";
+    button.textContent = phrase;
+    button.addEventListener("click", () => openPhotoFeedback(post.id, phrase));
+    feedbackContainer.appendChild(button);
+  });
+}
+
+function openPhotoFeedback(postId, phrase) {
+  openCommentModal(postId);
+  document.getElementById("commentInput").value = phrase;
 }
 
 function openPostDetail(postId) {
@@ -2451,11 +2836,84 @@ function renderProfileLikedPosts() {
   });
 }
 
+function renderProfileArchive(userPosts, isMe) {
+  const section = document.getElementById("profileArchiveSection");
+  if (!section) return;
+  section.style.display = isMe ? "block" : "none";
+  if (!isMe) return;
+
+  const groupsContainer = document.getElementById("profileArchiveGroups");
+  const empty = document.getElementById("profileArchiveEmpty");
+  const memoryCard = document.getElementById("profileMemoryCard");
+  const groupMode = document.getElementById("archiveGroupSelect").value;
+  const now = new Date();
+  const memory = userPosts.find(post => {
+    const date = getPostCaptureDate(post);
+    return date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate() &&
+      date.getFullYear() < now.getFullYear();
+  });
+  renderMemoryCard(memoryCard, memory, t("archive.lastYear"));
+  groupsContainer.replaceChildren();
+
+  if (!userPosts.length) {
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  const groups = new Map();
+  userPosts.forEach(post => {
+    const date = getPostCaptureDate(post);
+    let key;
+    if (groupMode === "time") {
+      key = getPhotoTimeBand(date);
+    } else if (groupMode === "location") {
+      key = post.location || (currentLang === "en" ? "Location not set" : "場所未設定");
+    } else if (groupMode === "placeTime") {
+      const location = post.location || (currentLang === "en" ? "Location not set" : "場所未設定");
+      key = `${location} · ${getPhotoTimeBand(date)}`;
+    } else {
+      key = new Intl.DateTimeFormat(currentLang === "en" ? "en-US" : "ja-JP", {
+        year: "numeric",
+        month: "long"
+      }).format(date);
+    }
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(post);
+  });
+
+  [...groups.entries()]
+    .sort((a, b) => getPostCaptureDate(b[1][0]) - getPostCaptureDate(a[1][0]))
+    .forEach(([title, groupPosts]) => {
+      const group = document.createElement("section");
+      group.className = "archive-group";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const grid = document.createElement("div");
+      grid.className = "photo-grid";
+      groupPosts
+        .sort((a, b) => getPostCaptureDate(b) - getPostCaptureDate(a))
+        .forEach(post => grid.appendChild(createPhotoCard(post, true)));
+      group.append(heading, grid);
+      groupsContainer.appendChild(group);
+    });
+}
+
+document.getElementById("archiveGroupSelect").addEventListener("change", () => {
+  const targetId = viewedProfileUserId === "me" && currentUser.id !== "me" ? currentUser.id : viewedProfileUserId;
+  const user = users[targetId] || currentUser;
+  const isMe = user.id === "me" || (currentUser.id !== "me" && user.id === currentUser.id);
+  const userPosts = posts.filter(post => post.userId === user.id || (isMe && isCurrentUserOwner(post.userId)));
+  renderProfileArchive(userPosts, isMe);
+});
+
 function renderProfile() {
   const targetId = viewedProfileUserId === "me" && currentUser.id !== "me" ? currentUser.id : viewedProfileUserId;
   const user = users[targetId] || currentUser;
   const isMe = user.id === "me" || (currentUser.id !== "me" && user.id === currentUser.id);
   const userPosts = posts.filter(p => p.userId === user.id || (isMe && isCurrentUserOwner(p.userId)));
+  renderProfileArchive(userPosts, isMe);
 
   document.getElementById("otherUserBackBtn").style.display = isMe ? "none" : "inline-block";
   const avatarEl = document.getElementById("profileAvatar");
@@ -2712,7 +3170,54 @@ document.getElementById("editProfileForm").addEventListener("submit", async (e) 
   });
 });
 
-// ===== 新規投稿＆編集モーダル（写真選択時の自動抽出確認ポップアップ対応） =====
+// ===== 新規投稿＆編集モーダル =====
+function setPostPreviewContent(src, mediaType = "image") {
+  const previewBox = document.getElementById("mediaPreviewBox");
+  previewBox.replaceChildren();
+  if (!src) {
+    previewBox.classList.remove("has-preview");
+    updatePostPreviewRatio();
+    return;
+  }
+  const media = document.createElement(mediaType === "video" ? "video" : "img");
+  media.src = src;
+  if (mediaType === "video") {
+    media.controls = true;
+    media.playsInline = true;
+  } else {
+    media.alt = currentLang === "en" ? "Selected photo preview" : "選択した写真のプレビュー";
+    media.onerror = () => handleMediaError(media, "image");
+  }
+  previewBox.replaceChildren(media);
+  previewBox.classList.add("has-preview");
+  updatePostPreviewRatio();
+}
+
+function applyPhotoMetadataToForm(meta) {
+  let foundAny = false;
+  const fields = [
+    ["postCameraInput", meta.camera],
+    ["postFocalInput", meta.focalLength],
+    ["postApertureInput", meta.aperture],
+    ["postIsoInput", meta.iso],
+    ["postSituationInput", meta.situation],
+    ["postCaptureDateInput", meta.captureDate]
+  ];
+  fields.forEach(([id, value]) => {
+    const input = document.getElementById(id);
+    if (value && input && !input.value) {
+      input.value = value;
+      foundAny = true;
+    }
+  });
+  if (meta.location && !document.getElementById("postLocationInput").value) {
+    document.getElementById("postLocationInput").value = meta.location;
+    foundAny = true;
+  }
+  renderPhraseSuggestions();
+  return foundAny;
+}
+
 document.getElementById("openNewPostBtn").addEventListener("click", () => {
   document.getElementById("postModalTitle").textContent = t("modal.newPostTitle");
   document.getElementById("postSubmitBtn").textContent = t("modal.submitPost");
@@ -2720,9 +3225,12 @@ document.getElementById("openNewPostBtn").addEventListener("click", () => {
   document.getElementById("fileSelectGroup").style.display = "block";
   document.getElementById("postForm").reset();
   document.getElementById("postAspectRatioSelect").value = "4/3";
-  document.getElementById("mediaPreviewBox").innerHTML = "";
+  document.getElementById("postMediaInput").disabled = false;
+  setPostPreviewContent("");
+  document.querySelector("#postModal .post-editor-card").classList.remove("has-media");
   uploadedMediaData = null;
   uploadedMediaFile = null;
+  renderPhraseSuggestions();
   openModal("postModal");
 });
 
@@ -2731,7 +3239,8 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
   if (!file) {
     uploadedMediaData = null;
     uploadedMediaFile = null;
-    document.getElementById("mediaPreviewBox").innerHTML = "";
+    setPostPreviewContent("");
+    document.querySelector("#postModal .post-editor-card").classList.remove("has-media");
     return;
   }
 
@@ -2740,7 +3249,8 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
     e.target.value = "";
     uploadedMediaData = null;
     uploadedMediaFile = null;
-    document.getElementById("mediaPreviewBox").innerHTML = "";
+    setPostPreviewContent("");
+    document.querySelector("#postModal .post-editor-card").classList.remove("has-media");
     showToast(result.reason === "raw" ? t("toast.rawNotAllowed") : t("toast.selectMedia"));
     return;
   }
@@ -2749,56 +3259,27 @@ document.getElementById("postMediaInput").addEventListener("change", (e) => {
   uploadedMediaFile = file;
   const reader = new FileReader();
   reader.onload = (ev) => {
-    uploadedMediaData = ev.target.result;
-    const previewBox = document.getElementById("mediaPreviewBox");
-    previewBox.innerHTML = uploadedMediaType === "video"
-      ? `<video src="${uploadedMediaData}" controls onerror="handleMediaError(this, 'video')"></video>`
-      : `<img src="${uploadedMediaData}" alt="Preview" onerror="handleMediaError(this, 'image')">`;
-
-    if (uploadedMediaType === "image") {
-      openModal("exifExtractChoiceModal");
+    if (typeof ev.target.result !== "string") {
+      showToast(t("toast.selectMedia"));
+      return;
     }
+    uploadedMediaData = ev.target.result;
+    setPostPreviewContent(uploadedMediaData, uploadedMediaType);
+    document.querySelector("#postModal .post-editor-card").classList.add("has-media");
+    document.getElementById("postCaptureDateInput").value = file.lastModified
+      ? toLocalDateTimeValue(new Date(file.lastModified))
+      : "";
+    renderPhraseSuggestions();
   };
+  reader.onerror = () => showToast(t("toast.selectMedia"));
   reader.readAsDataURL(file);
 });
 
 document.getElementById("extractExifAutoBtn").addEventListener("click", async () => {
-  closeModal("exifExtractChoiceModal");
   if (!uploadedMediaFile) return;
-
   const meta = await extractPhotoMetadata(uploadedMediaFile);
-  let foundAny = false;
-
-  if (meta.location) {
-    document.getElementById("postLocationInput").value = meta.location;
-    foundAny = true;
-  }
-  if (meta.camera) {
-    document.getElementById("postCameraInput").value = meta.camera;
-    foundAny = true;
-  }
-  if (meta.focalLength) {
-    document.getElementById("postFocalInput").value = meta.focalLength;
-    foundAny = true;
-  }
-  if (meta.aperture) {
-    document.getElementById("postApertureInput").value = meta.aperture;
-    foundAny = true;
-  }
-  if (meta.iso) {
-    document.getElementById("postIsoInput").value = meta.iso;
-    foundAny = true;
-  }
-  if (meta.situation) {
-    document.getElementById("postSituationInput").value = meta.situation;
-    foundAny = true;
-  }
-
+  const foundAny = applyPhotoMetadataToForm(meta);
   showToast(foundAny ? t("toast.exifExtracted") : t("toast.exifNotFound"));
-});
-
-document.getElementById("extractExifManualBtn").addEventListener("click", () => {
-  closeModal("exifExtractChoiceModal");
 });
 
 document.getElementById("postForm").addEventListener("submit", async (e) => {
@@ -2815,10 +3296,37 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
     const aperture = document.getElementById("postApertureInput").value.trim();
     const iso = document.getElementById("postIsoInput").value.trim();
     const situation = document.getElementById("postSituationInput").value.trim();
+    const genre = document.getElementById("postGenreSelect").value;
+    const shootingNote = document.getElementById("postShootingNoteInput").value.trim();
+    const captureDateValue = document.getElementById("postCaptureDateInput").value;
+    const captureDate = captureDateValue && !Number.isNaN(new Date(captureDateValue).getTime())
+      ? new Date(captureDateValue).toISOString()
+      : "";
 
     if (editId) {
       const post = posts.find(p => String(p.id) === String(editId));
       if (post) {
+        if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
+          const { error } = await supabaseClient.from("posts").update({
+            caption,
+            location,
+            aspect_ratio: aspectRatio,
+            camera,
+            focal_length: focalLength,
+            aperture,
+            iso,
+            situation,
+            genre,
+            captured_at: captureDate || null
+          }).eq("id", post.id);
+          if (error) {
+            console.error("Failed to update post:", error);
+            showToast(error.message);
+            return;
+          }
+          const noteError = await syncPrivatePhotoNote(post.id, shootingNote);
+          if (noteError) showToast(t("toast.privateNoteFailed"));
+        }
         post.caption = caption;
         post.location = location;
         post.aspectRatio = aspectRatio;
@@ -2827,19 +3335,9 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
         post.aperture = aperture;
         post.iso = iso;
         post.situation = situation;
-
-        if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
-          await supabaseClient.from("posts").update({
-            caption,
-            location,
-            aspect_ratio: aspectRatio,
-            camera,
-            focal_length: focalLength,
-            aperture,
-            iso,
-            situation
-          }).eq("id", post.id);
-        }
+        post.genre = genre;
+        post.shootingNote = shootingNote;
+        post.captureDate = captureDate;
       }
       saveStateToStorage();
       showToast(t("toast.edited"));
@@ -2876,7 +3374,9 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
             focal_length: focalLength,
             aperture,
             iso,
-            situation
+            situation,
+            genre,
+            captured_at: captureDate || null
           })
           .select()
           .single();
@@ -2900,11 +3400,16 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           aperture: insertedRow.aperture || "",
           iso: insertedRow.iso || "",
           situation: insertedRow.situation || "",
+          captureDate: insertedRow.captured_at || insertedRow.created_at || captureDate,
+          genre: insertedRow.genre || genre,
+          shootingNote,
           likes: insertedRow.likes_count ?? 0,
           likedByMe: false,
           shares: insertedRow.shares_count ?? 0,
           comments: []
         });
+        const noteError = await syncPrivatePhotoNote(insertedRow.id, shootingNote);
+        if (noteError) showToast(t("toast.privateNoteFailed"));
       } else {
         posts.unshift({
           id: Date.now(),
@@ -2919,6 +3424,9 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           aperture,
           iso,
           situation,
+          captureDate,
+          genre,
+          shootingNote,
           likes: 0,
           likedByMe: false,
           shares: 0,
@@ -2950,8 +3458,10 @@ document.getElementById("triggerEditPostBtn").addEventListener("click", () => {
   document.getElementById("postModalTitle").textContent = t("modal.editPostTitle");
   document.getElementById("postSubmitBtn").textContent = t("modal.savePost");
   document.getElementById("editPostId").value = post.id;
-  document.getElementById("fileSelectGroup").style.display = "none";
+  document.getElementById("fileSelectGroup").style.display = "block";
+  document.getElementById("postMediaInput").disabled = true;
   document.getElementById("postAspectRatioSelect").value = post.aspectRatio || "4/3";
+  document.getElementById("postGenreSelect").value = post.genre || "";
   document.getElementById("postCaptionInput").value = post.caption;
   document.getElementById("postLocationInput").value = post.location || "";
   document.getElementById("postCameraInput").value = post.camera || "";
@@ -2959,6 +3469,14 @@ document.getElementById("triggerEditPostBtn").addEventListener("click", () => {
   document.getElementById("postApertureInput").value = post.aperture || "";
   document.getElementById("postIsoInput").value = post.iso || "";
   document.getElementById("postSituationInput").value = post.situation || "";
+  document.getElementById("postShootingNoteInput").value = post.shootingNote || "";
+  const captureDate = post.captureDate ? new Date(post.captureDate) : null;
+  document.getElementById("postCaptureDateInput").value =
+    captureDate && !Number.isNaN(captureDate.getTime()) ? toLocalDateTimeValue(captureDate) : "";
+  uploadedMediaType = post.type || "image";
+  setPostPreviewContent(post.src, uploadedMediaType);
+  document.querySelector("#postModal .post-editor-card").classList.add("has-media");
+  renderPhraseSuggestions();
   openModal("postModal");
 });
 
@@ -3215,9 +3733,12 @@ async function initializeApp() {
       registeredAccounts.some(account => account.email === currentUser.email);
     syncAuthUiState();
   }
+  applyExperienceMode();
 
   const restoredPage = currentPageName;
-  const pageToOpen = isRegistered && restoredPage === "signup"
+  const pageToOpen = isRegistered && !currentUser.experienceMode
+    ? "experience"
+    : isRegistered && restoredPage === "signup"
     ? (lastMemberPage && lastMemberPage !== "signup" ? lastMemberPage : "gallery")
     : restoredPage;
   navigateTo(pageToOpen, { replace: true });

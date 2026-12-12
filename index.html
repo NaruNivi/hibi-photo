@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>日々 / HIBI</title>
     <link rel="stylesheet" href="style.css" />
+    <script>
+      window.handleMediaError = function (el, mediaType) {
+        if (!el || !el.parentElement) return;
+        var fallback = document.createElement("div");
+        fallback.className = "media-fallback-box";
+        fallback.textContent = mediaType === "video"
+          ? "動画をプレビューできませんでした"
+          : "写真を読み込めませんでした";
+        el.replaceWith(fallback);
+      };
+    </script>
   </head>
   <body>
     <!-- ヘッダー -->
@@ -291,6 +302,27 @@
         </form>
       </section>
 
+      <section id="page-experience" class="page-section">
+        <div class="page-head">
+          <h1 class="page-title" data-i18n="experience.title">HIBIの楽しみ方を選ぶ</h1>
+          <p class="page-subtitle" data-i18n="experience.subtitle">
+            あとから設定でいつでも変更できます。
+          </p>
+        </div>
+        <div class="experience-choice-grid">
+          <button type="button" class="experience-choice-card" onclick="setExperienceMode('everyday', true)">
+            <span class="experience-choice-icon" aria-hidden="true">日々</span>
+            <strong data-i18n="experience.everydayTitle">日々をゆっくり残す</strong>
+            <span data-i18n="experience.everydayBody">数字を気にせず、自分の記録として写真を楽しむ。</span>
+          </button>
+          <button type="button" class="experience-choice-card" onclick="setExperienceMode('enthusiast', true)">
+            <span class="experience-choice-icon" aria-hidden="true">光</span>
+            <strong data-i18n="experience.enthusiastTitle">撮影を深く楽しむ</strong>
+            <span data-i18n="experience.enthusiastBody">機材や設定、撮影の工夫を見つけて共有する。</span>
+          </button>
+        </div>
+      </section>
+
       <!-- 3. ギャラリー -->
       <section id="page-gallery" class="page-section">
         <div class="page-head">
@@ -364,6 +396,9 @@
             class="photographer-grid"
             style="margin-bottom: 24px"></div>
         </div>
+
+        <div id="galleryMemoryStrip" class="archive-feature-strip" style="display: none"></div>
+        <div id="sameHourStrip" class="archive-feature-strip same-hour-strip" style="display: none"></div>
 
         <div id="galleryGrid" class="photo-grid"></div>
         <p
@@ -628,6 +663,27 @@
           まだ投稿がありません。「投稿する」ボタンから写真や動画を追加してください。
         </p>
 
+        <section id="profileArchiveSection" class="profile-archive-section">
+          <div class="archive-section-heading">
+            <div>
+              <h2 class="section-heading" data-i18n="archive.title">日々のアーカイブ</h2>
+              <p class="page-subtitle" data-i18n="archive.subtitle">月ごと、時間帯、撮影場所から自分の記録を振り返れます。</p>
+            </div>
+            <label class="archive-filter-label" for="archiveGroupSelect" data-i18n="archive.groupLabel">まとめ方</label>
+            <select id="archiveGroupSelect" class="sort-select">
+              <option value="month" data-i18n="archive.byMonth">月ごと</option>
+              <option value="time" data-i18n="archive.byTime">時間帯ごと</option>
+              <option value="location" data-i18n="archive.byLocation">撮影場所ごと</option>
+              <option value="placeTime" data-i18n="archive.byPlaceTime">場所と時間帯</option>
+            </select>
+          </div>
+          <div id="profileMemoryCard" class="memory-card" style="display: none"></div>
+          <div id="profileArchiveGroups" class="archive-groups"></div>
+          <p id="profileArchiveEmpty" class="empty-state-msg" style="display: none" data-i18n="archive.empty">
+            写真を投稿すると、ここに撮影記録が月ごとにまとまります。
+          </p>
+        </section>
+
         <!-- 自分のプロフィール下部：通知（約半分幅）＆ 今までいいねした投稿を横並び -->
         <div id="profileBottomSplit" class="profile-bottom-split">
           <div id="profileNotificationPanel" class="notification-panel">
@@ -718,6 +774,21 @@
               data-i18n="account.resetBtn">
               保存データを初期化
             </button>
+          </div>
+        </div>
+
+        <div class="account-card">
+          <h2 class="section-heading" style="margin-top: 0" data-i18n="experience.settingsTitle">HIBIの楽しみ方</h2>
+          <p class="account-status-text" data-i18n="experience.settingsDesc">表示モードはいつでも変更できます。</p>
+          <div class="experience-settings-options">
+            <label class="mode-option">
+              <input type="radio" name="experienceMode" value="everyday" />
+              <span><strong data-i18n="experience.everydayTitle">日々をゆっくり残す</strong><small data-i18n="experience.everydayBody">数字を気にせず、自分の記録として写真を楽しむ。</small></span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="experienceMode" value="enthusiast" />
+              <span><strong data-i18n="experience.enthusiastTitle">撮影を深く楽しむ</strong><small data-i18n="experience.enthusiastBody">機材や設定、撮影の工夫を見つけて共有する。</small></span>
+            </label>
           </div>
         </div>
       </section>
@@ -985,7 +1056,7 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="postModalTitle">
-      <div class="modal-card modal-scrollable">
+      <div class="modal-card modal-scrollable post-editor-card">
         <div class="modal-header">
           <h2 id="postModalTitle" data-i18n="modal.newPostTitle">
             新しい日々を投稿する
@@ -1004,23 +1075,23 @@
               >カメラフォルダから現像済みの写真・動画を選択</label
             >
             <input id="postMediaInput" type="file" accept="image/*,video/*" />
-            <div id="mediaPreviewBox" class="preview-box"></div>
+            <div id="mediaPreviewBox" class="preview-box crop-preview" data-ratio="4/3"></div>
+            <div class="preview-tools">
+              <label for="postAspectRatioSelect" data-i18n="modal.postRatioLabel">写真の画角</label>
+              <select id="postAspectRatioSelect" class="sort-select">
+                <option value="4/3">4:3（標準）</option>
+                <option value="1/1">1:1（スクエア）</option>
+                <option value="16/9">16:9（ワイド）</option>
+                <option value="3/4">3:4（縦長）</option>
+                <option value="auto">元の比率のまま</option>
+              </select>
+              <button id="extractExifAutoBtn" type="button" class="btn-light-border btn-sm" data-i18n="modal.extractAutoBtn">
+                撮影情報を読み込む
+              </button>
+            </div>
           </div>
 
-          <div class="form-group">
-            <label for="postAspectRatioSelect" data-i18n="modal.postRatioLabel"
-              >写真の画角</label
-            >
-            <select id="postAspectRatioSelect" class="sort-select full-width">
-              <option value="4/3">4:3（標準）</option>
-              <option value="1/1">1:1（スクエア）</option>
-              <option value="16/9">16:9（ワイド）</option>
-              <option value="3/4">3:4（縦長）</option>
-              <option value="auto">元の比率のまま</option>
-            </select>
-          </div>
-
-          <div class="form-group">
+          <div class="form-group post-editor-field">
             <label for="postCaptionInput" data-i18n="modal.captionLabel"
               >写真の説明文</label
             >
@@ -1031,17 +1102,38 @@
               placeholder="どんな瞬間の写真ですか？"
               required></textarea>
           </div>
-          <div class="form-group">
+          <div class="form-group post-editor-field">
+            <div class="phrase-heading">
+              <label data-i18n="phrase.title">この写真に合うことば</label>
+              <button id="refreshPhraseBtn" type="button" class="btn-link-back" data-i18n="phrase.refresh">別の候補</button>
+            </div>
+            <div id="phraseSuggestions" class="phrase-suggestions"></div>
+          </div>
+          <div class="form-group post-editor-field">
+            <label for="postGenreSelect" data-i18n="modal.genreLabel">写真のテーマ</label>
+            <select id="postGenreSelect" class="sort-select full-width">
+              <option value="" data-i18n="modal.genreNone">選択しない</option>
+              <option value="snapshot" data-i18n="genre.snapshot">スナップ</option>
+              <option value="landscape" data-i18n="genre.landscape">風景</option>
+              <option value="night" data-i18n="genre.night">夜景・星景</option>
+              <option value="portrait" data-i18n="genre.portrait">ポートレート</option>
+              <option value="film" data-i18n="genre.film">フィルム</option>
+              <option value="street" data-i18n="genre.street">街の記録</option>
+              <option value="other" data-i18n="genre.other">その他</option>
+            </select>
+          </div>
+          <div class="form-group post-editor-field">
             <label for="postLocationInput" data-i18n="modal.locationLabel"
-              >どこで撮ったか（撮影場所）</label
+              >撮影場所（市区町村やスポット名）</label
             >
             <input
               id="postLocationInput"
               type="text"
               data-i18n-placeholder="modal.locationPh"
               placeholder="例：東京都世田谷区の路地裏" />
+            <p class="form-hint" data-i18n="modal.locationPrivacy">正確なGPS座標は投稿されません。公開してよい地域名を入力してください。</p>
           </div>
-          <div class="exif-inputs-grid">
+          <div class="exif-inputs-grid post-editor-field">
             <div class="form-group">
               <label for="postCameraInput" data-i18n="modal.cameraLabel"
                 >使用カメラ</label
@@ -1083,7 +1175,7 @@
                 placeholder="例：ISO 400" />
             </div>
           </div>
-          <div class="form-group">
+          <div class="form-group post-editor-field">
             <label for="postSituationInput" data-i18n="modal.situationLabel"
               >撮影状況・メモ</label
             >
@@ -1092,6 +1184,14 @@
               type="text"
               data-i18n-placeholder="modal.situationPh"
               placeholder="例：夕方17時頃、西日が差し込むタイミング" />
+          </div>
+          <div class="form-group post-editor-field">
+            <label for="postCaptureDateInput" data-i18n="modal.captureDateLabel">撮影日時（写真に記録がある場合は自動入力）</label>
+            <input id="postCaptureDateInput" type="datetime-local" />
+          </div>
+          <div class="form-group post-editor-field">
+            <label for="postShootingNoteInput" data-i18n="modal.shootingNoteLabel">撮影ノート（自分用のメモ）</label>
+            <textarea id="postShootingNoteInput" rows="3" data-i18n-placeholder="modal.shootingNotePh" placeholder="現像レシピや、その時に考えていたことを残す"></textarea>
           </div>
           <div class="modal-actions">
             <button
@@ -1235,47 +1335,6 @@
             onclick="executeShareChannel('copy')"
             data-i18n="share.copy">
             リンクをコピーする
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- モーダル6: 写真選択時の撮影情報自動抽出 選択ポップアップ -->
-    <div
-      id="exifExtractChoiceModal"
-      class="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="exifChoiceTitle">
-      <div class="modal-card modal-compact">
-        <div class="modal-header">
-          <h2 id="exifChoiceTitle" data-i18n="modal.exifChoiceTitle">
-            撮影情報の入力方法を選択
-          </h2>
-          <button
-            type="button"
-            class="icon-btn close-btn"
-            onclick="closeModal('exifExtractChoiceModal')">
-            ×
-          </button>
-        </div>
-        <p class="form-hint" data-i18n="modal.exifChoiceDesc">
-          選択した写真から撮影情報（カメラ・焦点距離・F値・ISOなど）を自動で抜き取りますか？それとも自分で入力しますか？
-        </p>
-        <div class="option-btn-stack" style="margin-top: 14px">
-          <button
-            id="extractExifAutoBtn"
-            type="button"
-            class="btn-solid-dark full-width"
-            data-i18n="modal.extractAutoBtn">
-            写真から自動で情報を抜き取る
-          </button>
-          <button
-            id="extractExifManualBtn"
-            type="button"
-            class="btn-light-border full-width"
-            data-i18n="modal.extractManualBtn">
-            自分で入力する
           </button>
         </div>
       </div>
