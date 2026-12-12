@@ -520,6 +520,7 @@ let selectedOptionPostId = null;
 let activeCommentPostId = null;
 let activeSharePostId = null;
 let activeDetailPostId = null;
+let lastMemberPage = null;
 let uploadedMediaData = null;
 let uploadedMediaType = "image";
 let uploadedMediaFile = null;
@@ -547,7 +548,8 @@ function saveStateToStorage() {
       activeDmUserId,
       currentPageName,
       viewedProfileUserId,
-      activeDetailPostId
+      activeDetailPostId,
+      lastMemberPage
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (_err) {
@@ -588,6 +590,9 @@ function loadStateFromStorage() {
       viewedProfileUserId = saved.viewedProfileUserId;
     }
     if (saved.activeDetailPostId != null) activeDetailPostId = saved.activeDetailPostId;
+    if (typeof saved.lastMemberPage === "string" && VALID_PAGES.includes(saved.lastMemberPage)) {
+      lastMemberPage = saved.lastMemberPage;
+    }
   } catch (_err) {
     // 破損データ時は初期状態で継続
   }
@@ -1691,6 +1696,9 @@ function navigateTo(pageName, options = {}) {
   }
 
   currentPageName = pageName;
+  if (isRegistered && pageName !== "signup") {
+    lastMemberPage = pageName;
+  }
   saveStateToStorage();
 
   if (pageName === "gallery") renderGallery();
@@ -3174,24 +3182,45 @@ function showToast(msg) {
   setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-// ===== 初期起動（リロード時はハッシュのページにとどまる） =====
-loadStateFromStorage();
-applyLanguage(currentLang);
-renderProfile();
-const initialPage = resolvePageFromHash() || currentPageName || "home";
-const initialHashParams = getPageHashParams();
-const initialHistoryState = window.history.state;
-if (initialPage === "profile") {
-  viewedProfileUserId =
-    initialHashParams.get("user") ||
-    initialHistoryState?.profileUserId ||
-    viewedProfileUserId;
+// ===== 初期起動（認証状態の復元後に対象ページを表示） =====
+async function initializeApp() {
+  loadStateFromStorage();
+  applyLanguage(currentLang);
+  renderProfile();
+
+  const initialPage =
+    resolvePageFromHash() ||
+    (currentPageName !== "signup" ? currentPageName : lastMemberPage) ||
+    "home";
+  const initialHashParams = getPageHashParams();
+  const initialHistoryState = window.history.state;
+  if (initialPage === "profile") {
+    viewedProfileUserId =
+      initialHashParams.get("user") ||
+      initialHistoryState?.profileUserId ||
+      viewedProfileUserId;
+  }
+  if (initialPage === "detail") {
+    activeDetailPostId =
+      initialHashParams.get("post") ||
+      initialHistoryState?.postId ||
+      activeDetailPostId;
+  }
+
+  currentPageName = initialPage;
+  await initSupabaseSession();
+
+  if (!supabaseClient) {
+    isRegistered = currentUser.id !== "me" ||
+      registeredAccounts.some(account => account.email === currentUser.email);
+    syncAuthUiState();
+  }
+
+  const restoredPage = currentPageName;
+  const pageToOpen = isRegistered && restoredPage === "signup"
+    ? (lastMemberPage && lastMemberPage !== "signup" ? lastMemberPage : "gallery")
+    : restoredPage;
+  navigateTo(pageToOpen, { replace: true });
 }
-if (initialPage === "detail") {
-  activeDetailPostId =
-    initialHashParams.get("post") ||
-    initialHistoryState?.postId ||
-    activeDetailPostId;
-}
-navigateTo(initialPage, { replace: true });
-initSupabaseSession();
+
+initializeApp();
