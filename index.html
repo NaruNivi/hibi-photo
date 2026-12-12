@@ -1079,14 +1079,17 @@
             <input id="postMediaInput" type="file" accept="image/*,video/*" />
             <div id="mediaPreviewBox" class="preview-box crop-preview" data-ratio="4/3"></div>
             <div class="preview-tools">
-              <label for="postAspectRatioSelect" data-i18n="modal.postRatioLabel">写真の画角</label>
-              <select id="postAspectRatioSelect" class="sort-select">
-                <option value="4/3">4:3（標準）</option>
-                <option value="1/1">1:1（スクエア）</option>
-                <option value="16/9">16:9（ワイド）</option>
-                <option value="3/4">3:4（縦長）</option>
-                <option value="auto">元の比率のまま</option>
+              <select id="postAspectRatioSelect" class="sort-select" hidden aria-hidden="true" tabindex="-1">
+                <option value="4/3">4:3</option>
+                <option value="1/1">1:1</option>
+                <option value="16/9">16:9</option>
+                <option value="3/4">3:4</option>
+                <option value="auto">auto</option>
               </select>
+              <button id="openCropEditorBtn" type="button" class="btn-light-border btn-sm">
+                <span data-i18n="crop.adjustBtn">画角を調整する</span>
+                <span id="currentRatioLabel" class="current-ratio-label">4:3</span>
+              </button>
               <button id="extractExifAutoBtn" type="button" class="btn-light-border btn-sm" data-i18n="modal.extractAutoBtn">
                 撮影情報を読み込む
               </button>
@@ -1135,6 +1138,7 @@
               placeholder="例：東京都世田谷区の路地裏" />
             <p class="form-hint" data-i18n="modal.locationPrivacy">正確なGPS座標は投稿されません。公開してよい地域名を入力してください。</p>
           </div>
+          <button id="toggleExifFieldsBtn" type="button" class="btn-link-back exif-toggle-btn post-editor-field"><span class="when-closed" data-i18n="modal.showExifFields">＋ カメラの設定も入力する（任意）</span><span class="when-open" data-i18n="modal.hideExifFields">− カメラの設定を閉じる</span></button>
           <div class="exif-inputs-grid post-editor-field">
             <div class="form-group">
               <label for="postCameraInput" data-i18n="modal.cameraLabel"
@@ -1212,6 +1216,26 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- 画角調整画面（写真選択直後に開く拡大プレビュー） -->
+    <div id="cropEditor" class="crop-editor" role="dialog" aria-modal="true" aria-labelledby="cropEditorTitle" hidden>
+      <div class="crop-editor-header">
+        <button id="cropEditorReselectBtn" type="button" class="crop-editor-text-btn" data-i18n="crop.reselect">写真を選び直す</button>
+        <h2 id="cropEditorTitle" data-i18n="crop.title">画角を選ぶ</h2>
+        <button id="cropEditorDoneBtn" type="button" class="crop-editor-done-btn" data-i18n="crop.done">決定</button>
+      </div>
+      <div class="crop-editor-stage">
+        <div id="cropEditorFrame" class="crop-editor-frame" data-ratio="4/3"></div>
+      </div>
+      <p class="crop-editor-hint" data-i18n="crop.hint">写真を見ながら、残したい形を選んでください。</p>
+      <div class="crop-editor-ratios" role="radiogroup" aria-labelledby="cropEditorTitle">
+        <button type="button" class="crop-ratio-btn" data-ratio="4/3" role="radio"><span class="crop-ratio-icon r-4-3"></span><span>4:3</span><small data-i18n="crop.standard">標準</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="1/1" role="radio"><span class="crop-ratio-icon r-1-1"></span><span>1:1</span><small data-i18n="crop.square">スクエア</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="16/9" role="radio"><span class="crop-ratio-icon r-16-9"></span><span>16:9</span><small data-i18n="crop.wide">ワイド</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="3/4" role="radio"><span class="crop-ratio-icon r-3-4"></span><span>3:4</span><small data-i18n="crop.portrait">縦長</small></button>
+        <button type="button" class="crop-ratio-btn" data-ratio="auto" role="radio"><span class="crop-ratio-icon r-auto"></span><span data-i18n="crop.originalShort">元の比率</span><small data-i18n="crop.original">そのまま</small></button>
       </div>
     </div>
 
