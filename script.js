@@ -140,7 +140,7 @@ const I18N = {
     "signup.emailPh": "example@hibi-photo.jp",
     "signup.pwLabel": "パスワード",
     "signup.pwPh": "大文字・小文字・記号を含む8文字以上",
-    "signup.pwRule": "※ 大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&* など）をすべて含めてください。既に登録済みの名前・ユーザーネーム・メール・パスワードは使用できません。",
+    "signup.pwRule": "※ 大文字アルファベット（A-Z）、小文字アルファベット（a-z）、記号（!@#$%^&* など）をすべて含めてください。既に登録済みの名前・ユーザーネーム・メールアドレスは使用できません。",
     "signup.submit": "アカウントを作成する",
     "experience.title": "HIBIの楽しみ方を選ぶ",
     "experience.subtitle": "あなたに合う表示を選んでください。あとから設定でいつでも変更できます。",
@@ -439,7 +439,7 @@ const I18N = {
     "signup.emailPh": "example@hibi-photo.jp",
     "signup.pwLabel": "Password",
     "signup.pwPh": "Uppercase, lowercase & symbol",
-    "signup.pwRule": "* Must include uppercase letters (A-Z), lowercase letters (a-z), and symbols (!@#$%^&*, etc.). Duplicate names, usernames, emails, or passwords are not allowed.",
+    "signup.pwRule": "* Must include uppercase letters (A-Z), lowercase letters (a-z), and symbols (!@#$%^&*, etc.). Duplicate names, usernames, or emails are not allowed.",
     "signup.submit": "Create Account",
     "experience.title": "Choose how you enjoy HIBI",
     "experience.subtitle": "Pick the view that feels right. You can change it anytime in Settings.",
@@ -770,14 +770,23 @@ function isCurrentUserOwner(postUserId) {
 
 function saveStateToStorage() {
   try {
+    // 端末に残す情報は最小限にする：パスワード・メールアドレス・DM・通知は保存しない
+    // （共用のパソコンやスマホで他の人に見られないように。ログイン後はサーバーから読み直す）
+    const { email: _email, ...currentUserWithoutEmail } = currentUser;
+    // Supabase を使わない試用モードだけは、端末内のアカウント確認にメールアドレスを使う
+    const keepEmail = !supabaseClient;
     const payload = {
       currentLang,
-      registeredAccounts,
-      currentUser,
-      users,
-      posts,
-      notifications,
-      dmThreads,
+      registeredAccounts: registeredAccounts.map(({ password: _password, ...account }) => account),
+      currentUser: keepEmail ? currentUser : currentUserWithoutEmail,
+      users: Object.fromEntries(
+        Object.entries(users).map(([id, user]) => {
+          if (!user || typeof user !== "object") return [id, user];
+          const { email: _userEmail, ...rest } = user;
+          return [id, rest];
+        })
+      ),
+      posts: posts.map(post => ({ ...post, shootingNote: "" })),
       activeDmUserId,
       currentPageName,
       viewedProfileUserId,
@@ -787,6 +796,27 @@ function saveStateToStorage() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch (_err) {
     showToast(t("toast.storageFull"));
+  }
+}
+
+// サインアウト時に、DM・通知・閲覧中の情報などをこの端末から消す（共用端末で次の人に見えないように）
+function clearPrivateLocalData() {
+  notifications = [];
+  dmThreads = {};
+  activeDmUserId = null;
+  activeDetailPostId = null;
+  activeCommentPostId = null;
+  activeSharePostId = null;
+  viewedProfileUserId = "me";
+  if (supabaseClient) registeredAccounts = [];
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    // 以前のバージョンが残した古い保存データも消す
+    Object.keys(localStorage)
+      .filter(key => /^hibi_app_state_v\d+$/.test(key))
+      .forEach(key => localStorage.removeItem(key));
+  } catch (_err) {
+    // 保存領域が使えない環境では何もしない
   }
 }
 
@@ -805,9 +835,21 @@ function applyExperienceMode() {
 function loadStateFromStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    // 以前のバージョンが端末に残した保存データ（パスワードやDMを含むことがある）を消す
+    Object.keys(localStorage)
+      .filter(key => /^hibi_app_state_v\d+$/.test(key) && key !== STORAGE_KEY)
+      .forEach(key => localStorage.removeItem(key));
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (!saved) return;
+    const hadSensitiveData =
+      !!saved.dmThreads ||
+      !!saved.notifications ||
+      (Array.isArray(saved.registeredAccounts) && saved.registeredAccounts.some(account => account && account.password));
+    if (hadSensitiveData) {
+      // 古い形式で保存されたパスワード・DM・通知を、すぐに保存し直して端末から消す
+      setTimeout(saveStateToStorage, 0);
+    }
 
     if (saved.currentLang) currentLang = saved.currentLang;
     if (Array.isArray(saved.registeredAccounts)) registeredAccounts = saved.registeredAccounts;
@@ -825,8 +867,9 @@ function loadStateFromStorage() {
       users = { me: currentUser };
     }
     if (Array.isArray(saved.posts)) posts = saved.posts;
-    if (Array.isArray(saved.notifications)) notifications = saved.notifications;
-    if (saved.dmThreads && typeof saved.dmThreads === "object") dmThreads = saved.dmThreads;
+    // DM・通知はログイン後にサーバーから読み込む（端末に保存されたものは使わない）
+    if (!supabaseClient && Array.isArray(saved.notifications)) notifications = saved.notifications;
+    if (!supabaseClient && saved.dmThreads && typeof saved.dmThreads === "object") dmThreads = saved.dmThreads;
     if (saved.activeDmUserId) activeDmUserId = saved.activeDmUserId;
     if (typeof saved.currentPageName === "string" && VALID_PAGES.includes(saved.currentPageName)) {
       currentPageName = saved.currentPageName;
@@ -1116,6 +1159,7 @@ async function initSupabaseSession() {
       };
       users = { me: currentUser };
       posts = [];
+      clearPrivateLocalData();
       syncAuthUiState();
       renderProfile();
     }
@@ -1279,12 +1323,20 @@ async function uploadMediaToSupabaseStorage(file, folder = "posts") {
   if (!supabaseClient || !file || !isRegistered || currentUser.id === "me") {
     return null;
   }
-  const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-  const filePath = `${currentUser.id}/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  // 公開する前に、GPS（撮影場所）・シリアル番号・所有者名などの埋め込み情報をこの端末で取り除く。
+  // 取り除けない形式のファイルはアップロードしない。
+  if (!window.HibiMediaPrivacy) {
+    throw new Error("media privacy filter is not loaded");
+  }
+  const safeFile = await window.HibiMediaPrivacy.sanitizeMediaFile(file);
+  const rawExt = (safeFile.name || "").split(".").pop() || "";
+  const ext = /^[a-z0-9]{1,5}$/i.test(rawExt) ? rawExt.toLowerCase() : "jpg";
+  const randomId = window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const filePath = `${currentUser.id}/${folder}/${randomId}.${ext}`;
 
   const { error: uploadError } = await supabaseClient.storage
     .from(STORAGE_BUCKET)
-    .upload(filePath, file, { upsert: false });
+    .upload(filePath, safeFile, { upsert: false, contentType: safeFile.type || file.type || undefined });
 
   if (uploadError) {
     throw uploadError;
@@ -2079,27 +2131,28 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
       return;
     }
 
+    // ログイン前はプロフィール一覧を読めないので、名前・@IDが使われているかだけをサーバーに確認する
+    let remoteAvailability = null;
     if (supabaseClient) {
-      await fetchAllProfiles();
+      const { data: availability, error: availabilityError } = await supabaseClient.rpc("check_profile_availability", {
+        p_name: name,
+        p_handle: formattedHandle
+      });
+      if (!availabilityError && availability) remoteAvailability = availability;
     }
 
-    if (isNameTaken(name)) {
+    if (isNameTaken(name) || remoteAvailability?.name_taken) {
       errorEl.textContent = t("signup.errDupName");
       return;
     }
 
-    if (isHandleTaken(formattedHandle)) {
+    if (isHandleTaken(formattedHandle) || remoteAvailability?.handle_taken) {
       errorEl.textContent = t("signup.errDupHandle");
       return;
     }
 
-    if (registeredAccounts.some(acc => acc.email.toLowerCase() === email.toLowerCase())) {
+    if (registeredAccounts.some(acc => (acc.email || "").toLowerCase() === email.toLowerCase())) {
       errorEl.textContent = t("signup.errDupEmail");
-      return;
-    }
-
-    if (registeredAccounts.some(acc => acc.password === password)) {
-      errorEl.textContent = t("signup.errDupPw");
       return;
     }
 
@@ -2157,7 +2210,7 @@ document.getElementById("signupForm").addEventListener("submit", async (e) => {
         return;
       }
     } else {
-      registeredAccounts.push({ name, handle: formattedHandle, email, password });
+      registeredAccounts.push({ name, handle: formattedHandle, email });
       isRegistered = true;
       currentUser = { ...currentUser, id: "me", name, email, handle: formattedHandle, bio: "", experienceMode: "" };
       users.me = currentUser;
@@ -3772,6 +3825,7 @@ document.getElementById("signOutBtn").addEventListener("click", async () => {
   };
   users = { me: currentUser };
   posts = [];
+  clearPrivateLocalData();
   syncAuthUiState();
   saveStateToStorage();
   renderProfile();

@@ -1497,7 +1497,9 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Supabase JS SDK とアプリケーション本体 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Supabase のライブラリはバージョンを固定してこのサイト内に置く（外部CDNの改ざん・予期しない更新の影響を受けないように） -->
+    <script src="vendor/supabase-js-2.120.0.js"></script>
+    <script src="media-privacy.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
