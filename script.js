@@ -2391,7 +2391,6 @@ function createPhotoCard(post, allowOptions = false) {
   const author = users[post.userId] || currentUser;
   const card = document.createElement("div");
   card.className = "photo-card";
-  const ratioClass = getAspectRatioClass(post.aspectRatio || "4/3");
 
   const mediaHtml = post.type === "video"
     ? `<video src="${escapeHtml(post.src)}" muted loop playsinline onerror="handleMediaError(this, 'video')"></video>`
@@ -2402,7 +2401,7 @@ function createPhotoCard(post, allowOptions = false) {
     : "";
 
   card.innerHTML = `
-    <div class="photo-thumb-wrap ${ratioClass}" onclick="openPostDetail(${post.id})">
+    <div class="photo-thumb-wrap" onclick="openPostDetail(${post.id})">
       ${mediaHtml}
       ${optionBtnHtml}
     </div>
@@ -2747,7 +2746,7 @@ function renderPostDetail(postId = activeDetailPostId) {
   const hasPrivateNote = isCurrentUserOwner(post.userId) && post.shootingNote;
   const container = document.getElementById("detailContainer");
   container.innerHTML = `
-    <div class="detail-media">${mediaTag}</div>
+    <div class="detail-media"><div class="detail-media-frame ${getAspectRatioClass(post.aspectRatio || "4/3")}">${mediaTag}</div></div>
     <div class="detail-info">
       <div class="detail-author-box" onclick="openUserProfile('${author.id}')">
         <img src="${escapeHtml(author.avatar || DEFAULT_AVATAR)}" alt="${escapeHtml(author.name)}" onerror="this.src='${DEFAULT_AVATAR}'">
