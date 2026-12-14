@@ -106,7 +106,8 @@ begin
   insert into public.profiles (id, name, handle, bio)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
+    -- メールアドレスの一部をプロフィール名に使わない（公開プロフィールからメールが推測されるのを防ぐ）
+    coalesce(nullif(trim(new.raw_user_meta_data->>'name'), ''), 'HIBI Member'),
     coalesce(new.raw_user_meta_data->>'handle', ''),
     ''
   )
@@ -121,23 +122,33 @@ create trigger on_auth_user_created
   for each row execute procedure public.handle_new_user();
 
 -- 権限付与
+-- ログインしていない人（anon）には、会員登録前の重複チェック用の関数以外は何も許可しない。
 grant usage on schema public to anon, authenticated;
-grant select, insert, update, delete on table public.profiles to anon, authenticated;
-grant select, delete on table public.posts to anon, authenticated;
+revoke all on table public.profiles, public.posts, public.post_private_notes, public.post_comments,
+  public.notifications, public.follows, public.direct_messages from anon;
+revoke all on table public.profiles, public.posts, public.post_private_notes, public.post_comments,
+  public.notifications, public.follows, public.direct_messages from authenticated;
+
+grant select, insert, update on table public.profiles to authenticated;
+grant select, delete on table public.posts to authenticated;
 -- 投稿の作成で書き込める列（AI分析の列・各カウントは本人が直接書き込めない）
-revoke insert on table public.posts from anon, authenticated;
 grant insert (user_id, media_type, media_url, aspect_ratio, caption, location, camera, focal_length, aperture, iso, situation, genre, captured_at)
-  on table public.posts to anon, authenticated;
+  on table public.posts to authenticated;
 -- 投稿の編集で変更できる列だけに UPDATE を許可（user_id・media_url・各カウントは直接変更不可）
-revoke update on table public.posts from anon, authenticated;
 grant update (caption, location, aspect_ratio, camera, focal_length, aperture, iso, situation, genre, captured_at)
   on table public.posts to authenticated;
 grant select, insert, update, delete on table public.post_private_notes to authenticated;
 grant select, insert, delete on table public.post_comments to authenticated;
-grant select, insert, update, delete on table public.notifications to anon, authenticated;
-grant select, insert, update, delete on table public.follows to anon, authenticated;
-grant select, insert, update, delete on table public.direct_messages to anon, authenticated;
-grant usage, select on all sequences in schema public to anon, authenticated;
+-- 通知は「既読にする」だけ変更できる（本文や送り主の書き換えは不可）
+grant select, insert on table public.notifications to authenticated;
+grant update (read) on table public.notifications to authenticated;
+-- フォローは upsert（重複時は上書き）で登録するため UPDATE も必要。RLSで本人の行だけに限定される
+grant select, insert, update, delete on table public.follows to authenticated;
+-- DMは「既読にする」だけ変更できる（受け取った人がメッセージ本文を書き換えられないように）
+grant select, insert on table public.direct_messages to authenticated;
+grant update (is_read) on table public.direct_messages to authenticated;
+revoke usage, select on all sequences in schema public from anon;
+grant usage, select on all sequences in schema public to authenticated;
 
 -- RLS 有効化とポリシー
 alter table public.profiles enable row level security;
@@ -149,22 +160,24 @@ alter table public.follows enable row level security;
 alter table public.direct_messages enable row level security;
 
 drop policy if exists "profiles_select_all" on public.profiles;
-create policy "profiles_select_all" on public.profiles for select to anon, authenticated using (true);
+-- プロフィール（住んでいる地域など）はログインした会員だけが見られる
+create policy "profiles_select_all" on public.profiles for select to authenticated using (true);
 drop policy if exists "profiles_insert_own" on public.profiles;
-create policy "profiles_insert_own" on public.profiles for insert to anon, authenticated with check (auth.uid() = id);
+create policy "profiles_insert_own" on public.profiles for insert to authenticated with check (auth.uid() = id);
 drop policy if exists "profiles_update_own" on public.profiles;
-create policy "profiles_update_own" on public.profiles for update to anon, authenticated using (auth.uid() = id) with check (auth.uid() = id);
+create policy "profiles_update_own" on public.profiles for update to authenticated using (auth.uid() = id) with check (auth.uid() = id);
 
 drop policy if exists "posts_select_all" on public.posts;
-create policy "posts_select_all" on public.posts for select to anon, authenticated using (true);
+-- 投稿はログインした会員だけが見られる（未登録の人や外部からの一括取得を防ぐ）
+create policy "posts_select_all" on public.posts for select to authenticated using (true);
 drop policy if exists "posts_insert_own" on public.posts;
-create policy "posts_insert_own" on public.posts for insert to anon, authenticated with check (auth.uid() = user_id);
+create policy "posts_insert_own" on public.posts for insert to authenticated with check (auth.uid() = user_id);
 -- 投稿の更新は本人のみ。いいね数・シェア数は下の関数（RPC）経由でのみ変更する。
 drop policy if exists "posts_update_all_counts" on public.posts;
 drop policy if exists "posts_update_own" on public.posts;
 create policy "posts_update_own" on public.posts for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 drop policy if exists "posts_delete_own" on public.posts;
-create policy "posts_delete_own" on public.posts for delete to anon, authenticated using (auth.uid() = user_id);
+create policy "posts_delete_own" on public.posts for delete to authenticated using (auth.uid() = user_id);
 
 drop policy if exists "post_private_notes_select_own" on public.post_private_notes;
 create policy "post_private_notes_select_own" on public.post_private_notes
@@ -207,6 +220,8 @@ drop policy if exists "follows_select_all" on public.follows;
 create policy "follows_select_all" on public.follows for select to authenticated using (true);
 drop policy if exists "follows_insert_own" on public.follows;
 create policy "follows_insert_own" on public.follows for insert to authenticated with check (auth.uid() = follower_id);
+drop policy if exists "follows_update_own" on public.follows;
+create policy "follows_update_own" on public.follows for update to authenticated using (auth.uid() = follower_id) with check (auth.uid() = follower_id);
 drop policy if exists "follows_delete_own" on public.follows;
 create policy "follows_delete_own" on public.follows for delete to authenticated using (auth.uid() = follower_id);
 
@@ -259,21 +274,133 @@ $$;
 revoke all on function public.adjust_post_likes(bigint, integer) from public;
 revoke all on function public.increment_post_shares(bigint) from public;
 grant execute on function public.adjust_post_likes(bigint, integer) to authenticated;
-grant execute on function public.increment_post_shares(bigint) to anon, authenticated;
+revoke execute on function public.increment_post_shares(bigint) from anon;
+grant execute on function public.increment_post_shares(bigint) to authenticated;
 
 -- Storage バケット（hibi-media）
 insert into storage.buckets (id, name, public)
 values ('hibi-media', 'hibi-media', true)
 on conflict (id) do nothing;
 
+-- アップロードできるのは写真・動画だけ、1ファイル50MBまで
+update storage.buckets
+  set file_size_limit = 52428800,
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm']
+  where id = 'hibi-media';
+
+-- 公開バケットの写真はURLを知っていれば表示できる（ファイル一覧を取得する許可は表示に不要）。
+-- 以前の「誰でも全員のファイル一覧を取得できる」許可を外し、一覧は本人のフォルダだけにする。
 drop policy if exists "hibi_media_public_read" on storage.objects;
-create policy "hibi_media_public_read" on storage.objects for select to public using (bucket_id = 'hibi-media');
+drop policy if exists "hibi_media_owner_read" on storage.objects;
+create policy "hibi_media_owner_read" on storage.objects for select to authenticated using (bucket_id = 'hibi-media' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "hibi_media_auth_upload" on storage.objects;
 create policy "hibi_media_auth_upload" on storage.objects for insert to authenticated with check (bucket_id = 'hibi-media' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "hibi_media_owner_update" on storage.objects;
 create policy "hibi_media_owner_update" on storage.objects for update to authenticated using (bucket_id = 'hibi-media' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "hibi_media_owner_delete" on storage.objects;
 create policy "hibi_media_owner_delete" on storage.objects for delete to authenticated using (bucket_id = 'hibi-media' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ===== 個人情報の保護（追加の安全策） =====
+
+-- 画像URLは「このサイトのストレージにある、本人のフォルダのファイル」だけを許可する。
+-- 外部サイトの画像URLを登録されると、その画像を見た人のIPアドレスなどが外部に送られてしまうため。
+create or replace function public.is_own_hibi_media_url(p_url text, p_user_id uuid)
+returns boolean
+language sql
+immutable
+as $$
+  select coalesce(p_url, '') like 'https://ydydpdodzcfthomicpdu.supabase.co/storage/v1/object/public/hibi-media/' || p_user_id::text || '/%'
+$$;
+
+create or replace function public.guard_profile_media_url()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if coalesce(new.avatar_url, '') <> ''
+     and (tg_op = 'INSERT' or new.avatar_url is distinct from old.avatar_url)
+     and not public.is_own_hibi_media_url(new.avatar_url, new.id) then
+    raise exception 'avatar_url must be an image uploaded to this site';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_profile_media_url on public.profiles;
+create trigger guard_profile_media_url before insert or update on public.profiles
+  for each row execute procedure public.guard_profile_media_url();
+
+create or replace function public.guard_post_media_url()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if not public.is_own_hibi_media_url(new.media_url, new.user_id) then
+    raise exception 'media_url must be a file uploaded to this site';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_post_media_url on public.posts;
+create trigger guard_post_media_url before insert on public.posts
+  for each row execute procedure public.guard_post_media_url();
+
+create or replace function public.guard_notification_thumb()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if coalesce(new.post_thumb, '') <> ''
+     and new.post_thumb not like 'https://ydydpdodzcfthomicpdu.supabase.co/storage/v1/object/public/hibi-media/%' then
+    new.post_thumb := '';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_notification_thumb on public.notifications;
+create trigger guard_notification_thumb before insert on public.notifications
+  for each row execute procedure public.guard_notification_thumb();
+
+-- 入力できる文字数の上限（極端に長い文字列の書き込みを防ぐ。既存データはそのまま）
+alter table public.profiles drop constraint if exists profiles_text_length;
+alter table public.profiles add constraint profiles_text_length check (
+  char_length(name) <= 50 and char_length(handle) <= 40 and char_length(area) <= 100 and char_length(bio) <= 1000
+) not valid;
+alter table public.direct_messages drop constraint if exists direct_messages_body_length;
+alter table public.direct_messages add constraint direct_messages_body_length check (char_length(body) between 1 and 4000) not valid;
+alter table public.post_comments drop constraint if exists post_comments_body_length;
+alter table public.post_comments add constraint post_comments_body_length check (char_length(body) between 1 and 1000) not valid;
+
+-- 会員登録前の「名前・@IDがすでに使われていないか」の確認用。
+-- プロフィール一覧そのものは渡さず、使われているかどうか（true/false）だけを返す。
+create or replace function public.check_profile_availability(p_name text, p_handle text)
+returns json
+language sql
+stable
+security definer set search_path = public
+as $$
+  select json_build_object(
+    'name_taken', coalesce(trim(p_name), '') <> '' and exists (
+      select 1 from public.profiles where lower(trim(name)) = lower(trim(p_name))
+    ),
+    'handle_taken', coalesce(p_handle, '') <> '' and exists (
+      select 1 from public.profiles where lower(handle) = lower(p_handle)
+    )
+  )
+$$;
+revoke all on function public.check_profile_availability(text, text) from public;
+grant execute on function public.check_profile_availability(text, text) to anon, authenticated;
+
+-- 以前の登録処理でメールアドレスの「@」より前がプロフィール名になっていた人を「HIBI Member」に戻す
+-- （本人が登録時にその名前を自分で入力した場合は変更しない）
+update public.profiles as p
+  set name = 'HIBI Member'
+  from auth.users as u
+  where p.id = u.id
+    and p.name = split_part(u.email, '@', 1)
+    and coalesce(u.raw_user_meta_data->>'name', '') <> p.name;
 
 -- Realtime 公開設定
 do $$

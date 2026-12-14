@@ -15,11 +15,23 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 const MODEL = "claude-opus-5-5";
 const BACKFILL_LIMIT = 10;
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// 呼び出しを許可するサイトのURL（カンマ区切り）。Secrets に ALLOWED_ORIGINS を登録すると、そのサイト以外のブラウザからは呼べなくなる。
+// 例: https://hibi-photo.vercel.app,http://localhost:3000
+const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") || "")
+  .split(",")
+  .map(origin => origin.trim())
+  .filter(Boolean);
+
+function buildCorsHeaders(req: Request) {
+  const origin = req.headers.get("Origin") || "";
+  const allowOrigin = ALLOWED_ORIGINS.length === 0 ? "*" : ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+}
 
 const SUBJECT_TYPES = ["none", "portrait", "people", "self_portrait", "pet", "other"] as const;
 
@@ -50,7 +62,7 @@ const SYSTEM_PROMPT = `あなたは写真SNS「日々 / HIBI」の写真分類�
 - 人物の名前、年齢、国籍、容姿の評価など、個人を特定・評価する内容は書かないでください。
 - タグは日本語の短い名詞で、写真の主題・光・場所・雰囲気を表してください。`;
 
-function jsonResponse(body: unknown, status = 200) {
+function jsonResponse(corsHeaders: Record<string, string>, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -115,12 +127,16 @@ async function analyzeOne(anthropic: Anthropic, admin: SupabaseClient, post: Pos
 }
 
 Deno.serve(async req => {
+  const corsHeaders = buildCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return jsonResponse({ error: "method not allowed" }, 405);
+  if (req.method !== "POST") return jsonResponse(corsHeaders, { error: "method not allowed" }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return jsonResponse({ error: "ANTHROPIC_API_KEY is not set" }, 500);
+  if (!apiKey) {
+    console.error("ANTHROPIC_API_KEY is not set");
+    return jsonResponse(corsHeaders, { error: "not configured" }, 500);
+  }
 
   // ログイン中のユーザーか確認する
   const authHeader = req.headers.get("Authorization") || "";
@@ -128,7 +144,7 @@ Deno.serve(async req => {
     global: { headers: { Authorization: authHeader } },
   });
   const { data: userData, error: userError } = await userClient.auth.getUser();
-  if (userError || !userData?.user) return jsonResponse({ error: "unauthorized" }, 401);
+  if (userError || !userData?.user) return jsonResponse(corsHeaders, { error: "unauthorized" }, 401);
 
   const admin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const anthropic = new Anthropic({ apiKey });
@@ -138,7 +154,7 @@ Deno.serve(async req => {
   try {
     body = await req.json();
   } catch (_err) {
-    return jsonResponse({ error: "invalid json" }, 400);
+    return jsonResponse(corsHeaders, { error: "invalid json" }, 400);
   }
 
   const columns = "id, user_id, media_type, media_url, caption";
@@ -150,7 +166,10 @@ Deno.serve(async req => {
       .is("ai_analyzed_at", null)
       .order("id", { ascending: false })
       .limit(BACKFILL_LIMIT);
-    if (error) return jsonResponse({ error: error.message }, 500);
+    if (error) {
+      console.error("load posts failed", error);
+      return jsonResponse(corsHeaders, { error: "internal error" }, 500);
+    }
     targets = data || [];
   } else if (Number.isFinite(Number(body.post_id))) {
     // 投稿者本人の、まだ分析していない投稿だけを分析する（同じ写真を何度も分析して費用がかからないように）
@@ -161,10 +180,13 @@ Deno.serve(async req => {
       .eq("user_id", userData.user.id)
       .is("ai_analyzed_at", null)
       .maybeSingle();
-    if (error) return jsonResponse({ error: error.message }, 500);
+    if (error) {
+      console.error("load posts failed", error);
+      return jsonResponse(corsHeaders, { error: "internal error" }, 500);
+    }
     if (data) targets = [data];
   } else {
-    return jsonResponse({ error: "post_id or backfill is required" }, 400);
+    return jsonResponse(corsHeaders, { error: "post_id or backfill is required" }, 400);
   }
 
   const results = [];
@@ -182,5 +204,5 @@ Deno.serve(async req => {
     const { count } = await admin.from("posts").select("id", { count: "exact", head: true }).is("ai_analyzed_at", null);
     remaining = count || 0;
   }
-  return jsonResponse({ analyzed: results, remaining });
+  return jsonResponse(corsHeaders, { analyzed: results, remaining });
 });
