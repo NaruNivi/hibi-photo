@@ -543,43 +543,21 @@ video {
     flex-direction: column;
 }
 
+/* 一覧のサムネイルは投稿の画角に関係なく 1:1 の正方形に統一（詳細表示では投稿時の画角を使う） */
 .photo-thumb-wrap {
     position: relative;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
     background: #eceae2;
     cursor: pointer;
     overflow: hidden;
 }
 
-.photo-thumb-wrap.ratio-1-1 {
-    aspect-ratio: 1 / 1;
-}
-
-.photo-thumb-wrap.ratio-16-9 {
-    aspect-ratio: 16 / 9;
-}
-
-.photo-thumb-wrap.ratio-3-4 {
-    aspect-ratio: 3 / 4;
-}
-
-.photo-thumb-wrap.ratio-auto {
-    aspect-ratio: auto;
-    min-height: 180px;
-}
-
 .photo-thumb-wrap img,
 .photo-thumb-wrap video {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-}
-
-.photo-thumb-wrap.ratio-auto img,
-.photo-thumb-wrap.ratio-auto video {
-    height: auto;
-    max-height: 360px;
-    object-fit: contain;
 }
 
 .post-option-trigger {
@@ -696,10 +674,49 @@ video {
     min-height: 320px;
 }
 
-.detail-media img,
-.detail-media video {
+/* 詳細表示は投稿時に設定した画角で表示 */
+.detail-media-frame {
+    --detail-h: 75vh;
+    width: min(100%, calc(var(--detail-h) * 4 / 3));
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
+
+.detail-media-frame.ratio-1-1 {
+    width: min(100%, var(--detail-h));
+    aspect-ratio: 1 / 1;
+}
+
+.detail-media-frame.ratio-16-9 {
+    width: min(100%, calc(var(--detail-h) * 16 / 9));
+    aspect-ratio: 16 / 9;
+}
+
+.detail-media-frame.ratio-3-4 {
+    width: min(100%, calc(var(--detail-h) * 3 / 4));
+    aspect-ratio: 3 / 4;
+}
+
+.detail-media-frame img,
+.detail-media-frame video {
+    display: block;
     width: 100%;
-    max-height: 75vh;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-media-frame.ratio-auto {
+    width: 100%;
+    aspect-ratio: auto;
+    display: flex;
+    justify-content: center;
+}
+
+.detail-media-frame.ratio-auto img,
+.detail-media-frame.ratio-auto video {
+    width: 100%;
+    height: auto;
+    max-height: var(--detail-h);
     object-fit: contain;
 }
 
