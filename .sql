@@ -587,6 +587,208 @@ $$;
 revoke all on function public.search_public_albums(text, integer) from public;
 grant execute on function public.search_public_albums(text, integer) to authenticated;
 
+-- ===== グループアルバム（メンバー限定：招待した人だけが見られて、写真も追加できる） =====
+-- 公開範囲：private（自分だけ）/ members（招待したメンバーだけ）/ public（会員みんな）
+alter table public.albums add column if not exists visibility text not null default 'private';
+update public.albums set visibility = 'public' where is_public and visibility <> 'public';
+alter table public.albums drop constraint if exists albums_visibility_check;
+alter table public.albums add constraint albums_visibility_check check (visibility in ('private', 'members', 'public'));
+
+create table if not exists public.album_members (
+  album_id bigint not null references public.albums(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  added_by uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (album_id, user_id)
+);
+create index if not exists album_members_user_id_idx on public.album_members (user_id);
+
+-- ポリシーの中で albums と album_members がお互いを参照してループしないよう、判定は関数にまとめる
+create or replace function public.is_album_owner(p_album_id bigint)
+returns boolean
+language sql
+stable
+security definer set search_path = public
+as $$
+  select exists (select 1 from public.albums where id = p_album_id and user_id = auth.uid())
+$$;
+
+-- 「メンバー限定」または「公開」のアルバムのメンバーかどうか（自分だけモードに戻すとメンバーも見られなくなる）
+create or replace function public.is_active_album_member(p_album_id bigint)
+returns boolean
+language sql
+stable
+security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.album_members m
+    join public.albums a on a.id = m.album_id
+    where m.album_id = p_album_id and m.user_id = auth.uid() and a.visibility <> 'private'
+  )
+$$;
+
+create or replace function public.can_view_album(p_album_id bigint)
+returns boolean
+language sql
+stable
+security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.albums a
+    where a.id = p_album_id
+      and (a.is_public or a.user_id = auth.uid() or (
+        a.visibility <> 'private' and exists (
+          select 1 from public.album_members m where m.album_id = a.id and m.user_id = auth.uid()
+        )
+      ))
+  )
+$$;
+
+revoke all on function public.is_album_owner(bigint) from public;
+revoke all on function public.is_active_album_member(bigint) from public;
+revoke all on function public.can_view_album(bigint) from public;
+grant execute on function public.is_album_owner(bigint) to authenticated;
+grant execute on function public.is_active_album_member(bigint) to authenticated;
+grant execute on function public.can_view_album(bigint) to authenticated;
+
+-- 公開フラグ（検索で使う is_public）は公開範囲から自動で決める。
+-- カバー写真は「自分がアップロードした写真」か「このアルバムに入っている写真」だけ。
+create or replace function public.guard_album_media()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if tg_table_name = 'albums' then
+    new.is_public := (new.visibility = 'public');
+    if coalesce(new.cover_url, '') <> ''
+       and (tg_op = 'INSERT' or new.cover_url is distinct from old.cover_url)
+       and not public.is_own_hibi_media_url(new.cover_url, new.user_id)
+       and not exists (
+         select 1 from public.album_photos ap where ap.album_id = new.id and ap.media_url = new.cover_url
+       ) then
+      raise exception 'cover_url must be a photo in this album';
+    end if;
+    new.updated_at := now();
+  else
+    if not public.is_own_hibi_media_url(new.media_url, new.user_id) then
+      raise exception 'media_url must be a file uploaded to this site';
+    end if;
+    if tg_op = 'INSERT' and (select count(*) from public.album_photos where album_id = new.album_id) >= 200 then
+      raise exception 'an album can hold up to 200 photos';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+-- メンバーは20人まで。アルバムの持ち主自身はメンバーにしない。
+create or replace function public.guard_album_member()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if exists (select 1 from public.albums where id = new.album_id and user_id = new.user_id) then
+    raise exception 'the owner is already in the album';
+  end if;
+  if (select count(*) from public.album_members where album_id = new.album_id) >= 20 then
+    raise exception 'an album can have up to 20 members';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_album_member on public.album_members;
+create trigger guard_album_member before insert on public.album_members
+  for each row execute procedure public.guard_album_member();
+
+-- メンバーから外れた（自分で抜けた）ら、その人が追加した写真もアルバムから外す
+create or replace function public.remove_album_member_photos()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  delete from public.album_photos where album_id = old.album_id and user_id = old.user_id;
+  return old;
+end;
+$$;
+revoke all on function public.remove_album_member_photos() from public;
+drop trigger if exists remove_album_member_photos on public.album_members;
+create trigger remove_album_member_photos after delete on public.album_members
+  for each row execute procedure public.remove_album_member_photos();
+
+-- カバーになっていた写真が消えたら、残っている最初の写真をカバーにする（メンバーが自分の写真を消した場合も）
+create or replace function public.reset_album_cover_after_photo_delete()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  update public.albums a
+    set cover_url = coalesce((
+      select ap.media_url from public.album_photos ap
+      where ap.album_id = a.id order by ap.position, ap.id limit 1
+    ), '')
+    where a.id = old.album_id and a.cover_url = old.media_url;
+  return old;
+end;
+$$;
+revoke all on function public.reset_album_cover_after_photo_delete() from public;
+drop trigger if exists reset_album_cover_after_photo_delete on public.album_photos;
+create trigger reset_album_cover_after_photo_delete after delete on public.album_photos
+  for each row execute procedure public.reset_album_cover_after_photo_delete();
+
+-- 権限（is_public はトリガーが決めるので、直接は書き込めない）
+revoke all on table public.albums, public.album_photos, public.album_members from anon;
+revoke all on table public.albums, public.album_photos, public.album_members from authenticated;
+grant select, delete on table public.albums, public.album_photos to authenticated;
+grant insert (user_id, title, place, description, tags, cover_url, visibility, trip_start, trip_end)
+  on table public.albums to authenticated;
+grant update (title, place, description, tags, cover_url, visibility, trip_start, trip_end)
+  on table public.albums to authenticated;
+grant insert (album_id, user_id, media_url, caption, position)
+  on table public.album_photos to authenticated;
+grant update (caption, position) on table public.album_photos to authenticated;
+grant select, insert, delete on table public.album_members to authenticated;
+
+alter table public.album_members enable row level security;
+
+drop policy if exists "albums_select_public_or_own" on public.albums;
+drop policy if exists "albums_select_visible" on public.albums;
+create policy "albums_select_visible" on public.albums
+  for select to authenticated using (
+    is_public or auth.uid() = user_id or public.is_active_album_member(id)
+  );
+
+drop policy if exists "album_photos_select_public_or_own" on public.album_photos;
+drop policy if exists "album_photos_select_visible" on public.album_photos;
+create policy "album_photos_select_visible" on public.album_photos
+  for select to authenticated using (auth.uid() = user_id or public.can_view_album(album_id));
+drop policy if exists "album_photos_insert_own" on public.album_photos;
+create policy "album_photos_insert_own" on public.album_photos
+  for insert to authenticated with check (
+    auth.uid() = user_id
+    and (public.is_album_owner(album_id) or public.is_active_album_member(album_id))
+  );
+-- 自分の写真は自分で、アルバムの持ち主はアルバム内のどの写真でも外せる
+drop policy if exists "album_photos_delete_own" on public.album_photos;
+create policy "album_photos_delete_own" on public.album_photos
+  for delete to authenticated using (auth.uid() = user_id or public.is_album_owner(album_id));
+
+-- メンバー一覧はアルバムを見られる人だけ。追加は持ち主だけ。外すのは持ち主か本人（抜ける）。
+drop policy if exists "album_members_select" on public.album_members;
+create policy "album_members_select" on public.album_members
+  for select to authenticated using (
+    user_id = auth.uid() or public.is_album_owner(album_id) or public.is_active_album_member(album_id)
+  );
+drop policy if exists "album_members_insert_owner" on public.album_members;
+create policy "album_members_insert_owner" on public.album_members
+  for insert to authenticated with check (added_by = auth.uid() and public.is_album_owner(album_id));
+drop policy if exists "album_members_delete" on public.album_members;
+create policy "album_members_delete" on public.album_members
+  for delete to authenticated using (user_id = auth.uid() or public.is_album_owner(album_id));
+
 -- Realtime 公開設定
 do $$
 begin
