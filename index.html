@@ -128,6 +128,15 @@
           </li>
           <li>
             <a
+              href="#albums"
+              class="nav-item"
+              data-page="albums"
+              data-i18n="nav.albums"
+              >アルバム</a
+            >
+          </li>
+          <li>
+            <a
               href="#matching"
               class="nav-item"
               data-page="matching"
@@ -493,6 +502,74 @@
           data-i18n="gallery.empty">
           表示できる投稿がありません。プロフィールから最初の1枚を投稿してみましょう。
         </p>
+      </section>
+
+      <!-- 3b. アルバム（ギャラリーとは別。旅行などの写真をまとめて保存・公開） -->
+      <section id="page-albums" class="page-section">
+        <div class="page-head">
+          <button
+            type="button"
+            class="btn-link-back"
+            onclick="goBackPage()"
+            data-i18n="common.back">
+            ← 前のページへ戻る
+          </button>
+          <h1 class="page-title" data-i18n="nav.albums">アルバム</h1>
+          <p class="page-subtitle" data-i18n="album.subtitle">
+            旅行やおでかけの写真を1冊にまとめて保存。公開したアルバムは、場所やキーワードでみんなが探せます。
+          </p>
+        </div>
+
+        <div class="album-tabs" role="tablist">
+          <button type="button" class="album-tab-btn active" role="tab" data-album-tab="explore" data-i18n="album.tabExplore">みんなのアルバム</button>
+          <button type="button" class="album-tab-btn" role="tab" data-album-tab="mine" data-i18n="album.tabMine">マイアルバム</button>
+        </div>
+
+        <form id="albumSearchForm" class="gallery-toolbar album-search-form">
+          <div class="search-input-wrap">
+            <input
+              id="albumSearchInput"
+              type="search"
+              class="search-input"
+              maxlength="50"
+              data-i18n-placeholder="album.searchPh"
+              placeholder="場所・タイトル・タグで検索（例：東京、京都、紅葉）" />
+            <button type="submit" class="search-icon-btn" aria-label="検索する" title="検索">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="album-suggest-row">
+            <button type="button" class="album-tag" data-album-suggest="東京">#東京</button>
+            <button type="button" class="album-tag" data-album-suggest="京都">#京都</button>
+            <button type="button" class="album-tag" data-album-suggest="北海道">#北海道</button>
+            <button type="button" class="album-tag" data-album-suggest="沖縄">#沖縄</button>
+            <button type="button" class="album-tag" data-album-suggest="海">#海</button>
+          </div>
+        </form>
+
+        <div class="album-list-head">
+          <h2 id="albumListHeading" class="section-heading"></h2>
+          <button id="newAlbumBtn" type="button" class="btn-solid-dark btn-sm" hidden data-i18n="album.newBtn">＋ 新しいアルバム</button>
+        </div>
+        <div id="albumGrid" class="album-grid"></div>
+        <p id="albumEmptyMsg" class="empty-state-msg" style="display: none"></p>
+      </section>
+
+      <!-- 3c. アルバムの中身 -->
+      <section id="page-album" class="page-section">
+        <div class="page-head">
+          <button
+            type="button"
+            class="btn-link-back"
+            onclick="goBackPage()"
+            data-i18n="common.back">
+            ← 前のページへ戻る
+          </button>
+        </div>
+        <div id="albumDetailContainer"></div>
       </section>
 
       <!-- 4. 写真詳細 -->
@@ -984,6 +1061,15 @@
               "
               data-i18n="nav.gallery"
               >ギャラリー</a
+            >
+            <a
+              href="#albums"
+              onclick="
+                event.preventDefault();
+                guardedNavigate('albums');
+              "
+              data-i18n="nav.albums"
+              >アルバム</a
             >
             <a
               href="#matching"
@@ -1544,6 +1630,97 @@
     </div>
 
     <!-- トースト通知 -->
+    <!-- アルバムの作成・編集 -->
+    <div
+      id="albumModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="albumModalTitle">
+      <div class="modal-card modal-scrollable">
+        <div class="modal-header">
+          <h2 id="albumModalTitle">新しいアルバム</h2>
+          <button type="button" class="icon-btn close-btn" onclick="closeModal('albumModal')">×</button>
+        </div>
+        <form id="albumForm" novalidate>
+          <input id="albumEditId" type="hidden" />
+          <div class="form-group">
+            <label for="albumTitleInput" data-i18n="album.titleLabel">タイトル</label>
+            <input id="albumTitleInput" type="text" maxlength="80" required data-i18n-placeholder="album.titlePh" placeholder="例：冬の東京ひとり旅" />
+          </div>
+          <div class="form-group">
+            <label for="albumPlaceInput" data-i18n="album.placeLabel">場所</label>
+            <input id="albumPlaceInput" type="text" maxlength="80" data-i18n-placeholder="album.placePh" placeholder="例：東京、浅草" />
+            <p class="form-hint" data-i18n="album.placeHint">検索に使われます。市区町村くらいまでがおすすめです（住所や宿の名前は入れないでください）。</p>
+          </div>
+          <div class="exif-inputs-grid">
+            <div class="form-group">
+              <label for="albumStartInput" data-i18n="album.startLabel">いつから</label>
+              <input id="albumStartInput" type="date" />
+            </div>
+            <div class="form-group">
+              <label for="albumEndInput" data-i18n="album.endLabel">いつまで</label>
+              <input id="albumEndInput" type="date" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="albumTagsInput" data-i18n="album.tagsLabel">タグ（10個まで）</label>
+            <input id="albumTagsInput" type="text" maxlength="300" data-i18n-placeholder="album.tagsPh" placeholder="例：夜景, 下町, 冬" />
+          </div>
+          <div class="form-group">
+            <label for="albumDescriptionInput" data-i18n="album.descriptionLabel">ひとこと</label>
+            <textarea id="albumDescriptionInput" rows="3" maxlength="1000" data-i18n-placeholder="album.descriptionPh" placeholder="旅の思い出や、おすすめの場所など"></textarea>
+          </div>
+          <div class="form-group">
+            <label id="albumPhotosLabel" for="albumPhotosInput">写真（まとめて選べます）</label>
+            <input id="albumPhotosInput" type="file" accept="image/*" multiple />
+            <p class="form-hint" data-i18n="album.photosHint">位置情報などの埋め込み情報は、アップロード前にこの端末で取り除きます。アルバムの写真はギャラリーには表示されません。</p>
+            <p id="albumPendingCount" class="form-hint"></p>
+            <div id="albumPendingPreview" class="album-pending-grid"></div>
+          </div>
+          <div class="form-group">
+            <label class="role-check album-public-check">
+              <input id="albumPublicInput" type="checkbox" />
+              <span data-i18n="album.publicLabel">公開する（ほかの会員が検索・閲覧できる）</span>
+            </label>
+            <p id="albumPublicHint" class="form-hint"></p>
+          </div>
+          <p id="albumFormError" class="error-text" role="alert"></p>
+          <div class="modal-actions album-modal-actions">
+            <button id="albumDeleteBtn" type="button" class="btn-danger-outline" hidden>アルバムを削除</button>
+            <span class="album-actions-spacer"></span>
+            <button type="button" class="btn-light-border" onclick="closeModal('albumModal')" data-i18n="common.cancel">キャンセル</button>
+            <button id="albumSubmitBtn" type="submit" class="btn-solid-dark">作成する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- アルバムの写真の拡大表示 -->
+    <div
+      id="albumLightboxModal"
+      class="modal-backdrop album-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label="写真">
+      <div class="modal-card album-lightbox-card">
+        <div class="modal-header">
+          <span id="albumLightboxCounter" class="album-lightbox-counter"></span>
+          <button type="button" class="icon-btn close-btn" onclick="closeModal('albumLightboxModal')">×</button>
+        </div>
+        <div class="album-lightbox-stage">
+          <button id="albumLightboxPrev" type="button" class="album-lightbox-nav" aria-label="前の写真">‹</button>
+          <img id="albumLightboxImg" alt="" onerror="handleMediaError(this, 'image')" />
+          <button id="albumLightboxNext" type="button" class="album-lightbox-nav" aria-label="次の写真">›</button>
+        </div>
+        <p id="albumLightboxCaption" class="album-lightbox-caption"></p>
+        <div id="albumLightboxOwnerActions" class="album-lightbox-actions" hidden>
+          <button id="albumSetCoverBtn" type="button" class="btn-light-border btn-sm">カバーにする</button>
+          <button id="albumDeletePhotoBtn" type="button" class="btn-danger-outline btn-sm" data-i18n="album.deletePhoto">この写真を削除</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Supabase JS SDK とアプリケーション本体 -->
@@ -1551,5 +1728,6 @@
     <script src="vendor/supabase-js-2.120.0.js"></script>
     <script src="media-privacy.js"></script>
     <script src="script.js"></script>
+    <script src="albums.js"></script>
   </body>
 </html>
