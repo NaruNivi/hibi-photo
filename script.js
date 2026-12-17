@@ -104,7 +104,44 @@ function isSameCityArea(areaA, areaB) {
 }
 
 // ===== 多言語辞書（日本語 / English） =====
-let currentLang = "ja";
+// 表示言語の決め方：
+//   1. 本人が「表示言語」で選んだ言語（端末に記憶。サインアウトしても消えない）
+//   2. まだ選んでいなければ、スマホ・ブラウザの言語設定（日本語なら日本語、それ以外は英語）
+const LANG_STORAGE_KEY = "hibi_lang";
+const SUPPORTED_LANGS = ["ja", "en"];
+
+function detectDeviceLang() {
+  const list =
+    Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || navigator.userLanguage || ""];
+  // 設定の上から順に見て、最初に見つかった対応言語を使う（例：韓国語→日本語の順なら日本語）
+  for (const tag of list) {
+    const base = String(tag || "").toLowerCase().split(/[-_]/)[0];
+    if (SUPPORTED_LANGS.includes(base)) return base;
+  }
+  return "en";
+}
+
+function readSavedLangChoice() {
+  try {
+    const value = localStorage.getItem(LANG_STORAGE_KEY);
+    return SUPPORTED_LANGS.includes(value) ? value : null;
+  } catch (_err) {
+    return null;
+  }
+}
+
+function saveLangChoice(lang) {
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch (_err) {
+    // 保存領域が使えない環境では、その場の表示だけ切り替える
+  }
+}
+
+let currentLang = readSavedLangChoice() || detectDeviceLang();
+document.documentElement.lang = currentLang;
 
 const I18N = {
   ja: {
@@ -993,7 +1030,6 @@ function saveStateToStorage() {
     // Supabase を使わない試用モードだけは、端末内のアカウント確認にメールアドレスを使う
     const keepEmail = !supabaseClient;
     const payload = {
-      currentLang,
       registeredAccounts: registeredAccounts.map(({ password: _password, ...account }) => account),
       currentUser: keepEmail ? currentUser : currentUserWithoutEmail,
       users: Object.fromEntries(
@@ -1068,7 +1104,12 @@ function loadStateFromStorage() {
       setTimeout(saveStateToStorage, 0);
     }
 
-    if (saved.currentLang) currentLang = saved.currentLang;
+    // 以前のバージョンは言語を全体の保存データに入れていた（初期値が日本語だったので、
+    // 「en」は本人が選んだもの）。まだ新しい保存先に選択がなければ引き継ぐ。
+    if (!readSavedLangChoice() && saved.currentLang === "en") {
+      saveLangChoice("en");
+      currentLang = "en";
+    }
     if (Array.isArray(saved.registeredAccounts)) registeredAccounts = saved.registeredAccounts;
     if (saved.currentUser) {
       currentUser = {
@@ -1757,6 +1798,7 @@ function handleMediaError(el, mediaType = "image") {
 
 // ===== 言語適用 =====
 function applyLanguage(lang) {
+  if (!SUPPORTED_LANGS.includes(lang)) lang = "ja";
   currentLang = lang;
   document.documentElement.lang = lang;
   applyExperienceMode();
@@ -1792,11 +1834,14 @@ function applyLanguage(lang) {
   if (currentPageName === "album" && typeof drawAlbumDetail === "function") drawAlbumDetail();
   if (currentPageName === "matching") renderMatching(document.getElementById("areaInput").value);
   if (currentPageName === "dm") renderDmPage();
+  if (typeof updateDocumentTitle === "function") updateDocumentTitle(currentPageName);
   saveStateToStorage();
 }
 
 document.querySelectorAll(".lang-choice-btn").forEach(btn => {
   btn.addEventListener("click", () => {
+    // 自分で選んだ言語は記憶して、次回からは端末の設定より優先する
+    saveLangChoice(btn.dataset.lang);
     applyLanguage(btn.dataset.lang);
   });
 });
@@ -2252,7 +2297,7 @@ const PAGE_TITLE_KEYS = {
 function updateDocumentTitle(pageName) {
   const key = PAGE_TITLE_KEYS[pageName];
   document.title = key
-    ? `${t(key)} | 日々 / HIBI`
+    ? `${t(key)} | ${currentLang === "en" ? "HIBI" : "日々 / HIBI"}`
     : currentLang === "en"
     ? "HIBI | A quiet photo gallery for photo lovers"
     : "日々 / HIBI｜写真好きが集まるフォトギャラリー";

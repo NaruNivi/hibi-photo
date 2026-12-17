@@ -42,13 +42,34 @@
     <link rel="apple-touch-icon" href="assets/camera-icon.jpeg" />
     <link rel="stylesheet" href="style.css" />
     <script>
+      // 表示言語を早めに決めて <html lang> に反映する（詳しい処理は script.js）。
+      // 自分で選んだ言語があればそれを、なければ端末の言語設定（日本語以外は英語）を使う。
+      (function () {
+        var lang = null;
+        try {
+          lang = localStorage.getItem("hibi_lang");
+        } catch (_err) {}
+        if (lang !== "ja" && lang !== "en") {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+          lang = "en";
+          for (var i = 0; i < list.length; i++) {
+            var base = String(list[i] || "").toLowerCase().split(/[-_]/)[0];
+            if (base === "ja" || base === "en") {
+              lang = base;
+              break;
+            }
+          }
+        }
+        document.documentElement.lang = lang;
+      })();
       window.handleMediaError = function (el, mediaType) {
         if (!el || !el.parentElement) return;
         var fallback = document.createElement("div");
         fallback.className = "media-fallback-box";
+        var en = document.documentElement.lang === "en";
         fallback.textContent = mediaType === "video"
-          ? "動画をプレビューできませんでした"
-          : "写真を読み込めませんでした";
+          ? (en ? "Video preview unavailable" : "動画をプレビューできませんでした")
+          : (en ? "Photo unavailable" : "写真を読み込めませんでした");
         el.replaceWith(fallback);
       };
     </script>
