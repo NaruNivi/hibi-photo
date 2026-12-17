@@ -117,6 +117,75 @@ const I18N = {
     "nav.settings": "設定",
     "nav.contact": "お問い合わせ",
     "nav.signup": "アカウント登録",
+    "nav.albums": "アルバム",
+    "album.subtitle": "旅行やおでかけの写真を1冊にまとめて保存。公開したアルバムは、場所やキーワードでみんなが探せます。",
+    "album.tabExplore": "みんなのアルバム",
+    "album.tabMine": "マイアルバム",
+    "album.searchPh": "場所・タイトル・タグで検索（例：東京、京都、紅葉）",
+    "album.newBtn": "＋ 新しいアルバム",
+    "album.latestHeading": "新着の公開アルバム",
+    "album.mineHeading": "自分のアルバム",
+    "album.resultsFor": "「{q}」のアルバム",
+    "album.loading": "読み込み中...",
+    "album.loadFailed": "アルバムを読み込めませんでした。時間をおいてもう一度お試しください。",
+    "album.needAccount": "アルバムを使うにはログインが必要です。",
+    "album.mineEmpty": "まだアルバムがありません。「＋ 新しいアルバム」から旅行の写真をまとめてみましょう。",
+    "album.exploreEmpty": "まだ公開されたアルバムがありません。",
+    "album.searchEmpty": "一致する公開アルバムが見つかりませんでした。別の場所やキーワードで探してみてください。",
+    "album.notFound": "このアルバムは見つかりません（削除されたか、非公開になっています）。",
+    "album.photoCount": "{n}枚",
+    "album.noPhotos": "写真がありません",
+    "album.emptyOwn": "まだ写真がありません。「写真を追加」からまとめて追加できます。",
+    "album.public": "公開",
+    "album.private": "非公開",
+    "album.publicHint": "ほかの会員が検索・閲覧できます。",
+    "album.privateHint": "自分だけが見られます。公開するまでほかの人には表示されません。",
+    "album.addPhotos": "写真を追加",
+    "album.edit": "編集",
+    "album.makePublic": "公開する",
+    "album.makePrivate": "非公開にする",
+    "album.setCover": "カバーにする",
+    "album.isCover": "カバー写真です",
+    "album.deletePhoto": "この写真を削除",
+    "album.newTitle": "新しいアルバム",
+    "album.editTitle": "アルバムを編集",
+    "album.create": "作成する",
+    "album.save": "保存する",
+    "album.delete": "アルバムを削除",
+    "album.deleteConfirm": "もう一度押すと完全に削除します",
+    "album.titleLabel": "タイトル",
+    "album.titlePh": "例：冬の東京ひとり旅",
+    "album.placeLabel": "場所",
+    "album.placePh": "例：東京、浅草",
+    "album.placeHint": "検索に使われます。市区町村くらいまでがおすすめです（住所や宿の名前は入れないでください）。",
+    "album.startLabel": "いつから",
+    "album.endLabel": "いつまで",
+    "album.tagsLabel": "タグ（10個まで）",
+    "album.tagsPh": "例：夜景, 下町, 冬",
+    "album.descriptionLabel": "ひとこと",
+    "album.descriptionPh": "旅の思い出や、おすすめの場所など",
+    "album.photosLabel": "写真（まとめて選べます）",
+    "album.addPhotosLabel": "写真を追加（まとめて選べます）",
+    "album.photosHint": "位置情報などの埋め込み情報は、アップロード前にこの端末で取り除きます。アルバムの写真はギャラリーには表示されません。",
+    "album.publicLabel": "公開する（ほかの会員が検索・閲覧できる）",
+    "album.selectedCount": "{n}枚を選択中",
+    "album.removeSelected": "選択を外す",
+    "album.onlyImages": "アルバムに追加できるのは写真だけです（動画・RAWは除きました）",
+    "album.tooManyFiles": "一度に追加できるのは{n}枚までです",
+    "album.tooManyPhotos": "1冊のアルバムに入れられるのは{n}枚までです",
+    "album.titleRequired": "タイトルを入力してください",
+    "album.dateOrder": "「いつまで」は「いつから」より後の日付にしてください",
+    "album.uploading": "アップロード中 {n}/{total}",
+    "album.someFailed": "{n}枚の写真を追加できませんでした",
+    "album.saveFailed": "保存できませんでした。時間をおいてもう一度お試しください。",
+    "album.toastCreated": "アルバムを作成しました（非公開）",
+    "album.toastCreatedPublic": "アルバムを作成して公開しました",
+    "album.toastSaved": "アルバムを保存しました",
+    "album.toastPublic": "アルバムを公開しました",
+    "album.toastPrivate": "アルバムを非公開にしました",
+    "album.toastCover": "カバー写真を変更しました",
+    "album.toastPhotoDeleted": "写真を削除しました",
+    "album.toastDeleted": "アルバムを削除しました",
     "common.back": "← 前のページへ戻る",
     "common.cancel": "キャンセル",
     "home.heroTitle": "ここは、写真好きな人たちの集まる場所。",
@@ -424,6 +493,75 @@ const I18N = {
     "nav.settings": "Settings",
     "nav.contact": "Contact",
     "nav.signup": "Create Account",
+    "nav.albums": "Albums",
+    "album.subtitle": "Keep a trip or day out together in one album. Public albums can be found by place or keyword.",
+    "album.tabExplore": "Explore albums",
+    "album.tabMine": "My albums",
+    "album.searchPh": "Search by place, title or tag (e.g. Tokyo, Kyoto, autumn)",
+    "album.newBtn": "+ New album",
+    "album.latestHeading": "Latest public albums",
+    "album.mineHeading": "Your albums",
+    "album.resultsFor": "Albums for “{q}”",
+    "album.loading": "Loading...",
+    "album.loadFailed": "Couldn't load albums. Please try again later.",
+    "album.needAccount": "Please sign in to use albums.",
+    "album.mineEmpty": "No albums yet. Use “+ New album” to gather photos from a trip.",
+    "album.exploreEmpty": "No public albums yet.",
+    "album.searchEmpty": "No public albums matched. Try another place or keyword.",
+    "album.notFound": "This album isn't available (it was deleted or made private).",
+    "album.photoCount": "{n} photos",
+    "album.noPhotos": "No photos",
+    "album.emptyOwn": "No photos yet. Use “Add photos” to add several at once.",
+    "album.public": "Public",
+    "album.private": "Private",
+    "album.publicHint": "Other members can find and view it.",
+    "album.privateHint": "Only you can see it until you make it public.",
+    "album.addPhotos": "Add photos",
+    "album.edit": "Edit",
+    "album.makePublic": "Make public",
+    "album.makePrivate": "Make private",
+    "album.setCover": "Set as cover",
+    "album.isCover": "Cover photo",
+    "album.deletePhoto": "Delete this photo",
+    "album.newTitle": "New album",
+    "album.editTitle": "Edit album",
+    "album.create": "Create",
+    "album.save": "Save",
+    "album.delete": "Delete album",
+    "album.deleteConfirm": "Press again to delete permanently",
+    "album.titleLabel": "Title",
+    "album.titlePh": "e.g. A winter trip to Tokyo",
+    "album.placeLabel": "Place",
+    "album.placePh": "e.g. Tokyo, Asakusa",
+    "album.placeHint": "Used for search. A city or area is enough (please don't enter an address or hotel name).",
+    "album.startLabel": "From",
+    "album.endLabel": "To",
+    "album.tagsLabel": "Tags (up to 10)",
+    "album.tagsPh": "e.g. night view, old town, winter",
+    "album.descriptionLabel": "Note",
+    "album.descriptionPh": "Memories from the trip, favourite spots...",
+    "album.photosLabel": "Photos (select several at once)",
+    "album.addPhotosLabel": "Add photos (select several at once)",
+    "album.photosHint": "Location and other embedded data are removed on this device before upload. Album photos don't appear in the gallery.",
+    "album.publicLabel": "Public (other members can find and view it)",
+    "album.selectedCount": "{n} selected",
+    "album.removeSelected": "Remove",
+    "album.onlyImages": "Only photos can be added to albums (videos and RAW files were skipped)",
+    "album.tooManyFiles": "You can add up to {n} photos at a time",
+    "album.tooManyPhotos": "An album can hold up to {n} photos",
+    "album.titleRequired": "Please enter a title",
+    "album.dateOrder": "“To” must be on or after “From”",
+    "album.uploading": "Uploading {n}/{total}",
+    "album.someFailed": "{n} photos couldn't be added",
+    "album.saveFailed": "Couldn't save. Please try again later.",
+    "album.toastCreated": "Album created (private)",
+    "album.toastCreatedPublic": "Album created and published",
+    "album.toastSaved": "Album saved",
+    "album.toastPublic": "Album is now public",
+    "album.toastPrivate": "Album is now private",
+    "album.toastCover": "Cover photo updated",
+    "album.toastPhotoDeleted": "Photo deleted",
+    "album.toastDeleted": "Album deleted",
     "common.back": "← Back to Previous Page",
     "common.cancel": "Cancel",
     "home.heroTitle": "A quiet gathering place for photography lovers.",
@@ -769,6 +907,7 @@ let selectedOptionPostId = null;
 let activeCommentPostId = null;
 let activeSharePostId = null;
 let activeDetailPostId = null;
+let activeAlbumId = null;
 let lastMemberPage = null;
 let uploadedMediaData = null;
 let uploadedMediaType = "image";
@@ -1581,6 +1720,8 @@ function applyLanguage(lang) {
   syncAuthUiState();
   renderProfile();
   if (currentPageName === "gallery") renderGallery();
+  if (currentPageName === "albums" && typeof renderAlbumsPage === "function") renderAlbumsPage();
+  if (currentPageName === "album" && typeof drawAlbumDetail === "function") drawAlbumDetail();
   if (currentPageName === "matching") renderMatching(document.getElementById("areaInput").value);
   if (currentPageName === "dm") renderDmPage();
   saveStateToStorage();
@@ -1863,7 +2004,7 @@ function clearNonDmInputs() {
 }
 
 // ===== ページ履歴管理＆リロード時ページ保持 =====
-const VALID_PAGES = ["home", "signup", "experience", "gallery", "detail", "matching", "dm", "profile", "settings", "contact"];
+const VALID_PAGES = ["home", "signup", "experience", "gallery", "albums", "album", "detail", "matching", "dm", "profile", "settings", "contact"];
 
 function getPageHashParams() {
   const hashQuery = (window.location.hash.split("?")[1] || "").split("#")[0];
@@ -1886,6 +2027,9 @@ function buildPageHash(pageName) {
   if (pageName === "detail" && activeDetailPostId != null) {
     params.set("post", activeDetailPostId);
   }
+  if (pageName === "album" && activeAlbumId != null) {
+    params.set("id", activeAlbumId);
+  }
   const query = params.toString();
   return `#${pageName}${query ? `?${query}` : ""}`;
 }
@@ -1905,6 +2049,11 @@ window.addEventListener("popstate", (event) => {
     activeDetailPostId = event.state.postId;
   } else if (targetPage === "detail") {
     activeDetailPostId = hashParams.get("post");
+  }
+  if (event.state && Object.hasOwn(event.state, "albumId")) {
+    activeAlbumId = event.state.albumId;
+  } else if (targetPage === "album") {
+    activeAlbumId = hashParams.get("id");
   }
 
   isHandlingPopState = true;
@@ -2001,7 +2150,7 @@ function openMyProfilePage() {
 }
 
 function guardedNavigate(pageName, options = {}) {
-  const requiresRegistration = ["experience", "gallery", "detail", "matching", "dm"];
+  const requiresRegistration = ["experience", "gallery", "albums", "album", "detail", "matching", "dm"];
   if (!isRegistered && requiresRegistration.includes(pageName)) {
     showToast(t("toast.needSignup"));
     navigateTo("signup", { replace: options.fromPopState });
@@ -2022,6 +2171,8 @@ function guardedNavigate(pageName, options = {}) {
 const PAGE_TITLE_KEYS = {
   signup: "nav.signup",
   gallery: "nav.gallery",
+  albums: "nav.albums",
+  album: "nav.albums",
   detail: "nav.gallery",
   matching: "nav.matching",
   dm: "nav.dm",
@@ -2056,7 +2207,7 @@ function navigateTo(pageName, options = {}) {
 
   updateDocumentTitle(pageName);
 
-  const highlightKey = pageName === "detail" ? "gallery" : pageName;
+  const highlightKey = pageName === "detail" ? "gallery" : pageName === "album" ? "albums" : pageName;
   document.querySelectorAll(".nav-item").forEach(nav => {
     nav.classList.toggle("active", nav.dataset.page === highlightKey);
   });
@@ -2065,7 +2216,8 @@ function navigateTo(pageName, options = {}) {
     const stateObj = {
       page: pageName,
       profileUserId: pageName === "profile" ? viewedProfileUserId : null,
-      postId: pageName === "detail" ? activeDetailPostId : null
+      postId: pageName === "detail" ? activeDetailPostId : null,
+      albumId: pageName === "album" ? activeAlbumId : null
     };
 
     if (replace) {
@@ -2084,7 +2236,8 @@ function navigateTo(pageName, options = {}) {
       {
         page: pageName,
         profileUserId: pageName === "profile" ? viewedProfileUserId : null,
-        postId: pageName === "detail" ? activeDetailPostId : null
+        postId: pageName === "detail" ? activeDetailPostId : null,
+        albumId: pageName === "album" ? activeAlbumId : null
       },
       "",
       pageHash
@@ -2098,6 +2251,8 @@ function navigateTo(pageName, options = {}) {
   saveStateToStorage();
 
   if (pageName === "gallery") renderGallery();
+  if (pageName === "albums" && typeof renderAlbumsPage === "function") renderAlbumsPage();
+  if (pageName === "album" && typeof renderAlbumDetail === "function") renderAlbumDetail();
   if (pageName === "matching") renderMatching(currentUser.area || "");
   if (pageName === "profile") renderProfile();
   if (pageName === "dm") renderDmPage();
@@ -4705,6 +4860,12 @@ async function initializeApp() {
       initialHashParams.get("user") ||
       initialHistoryState?.profileUserId ||
       viewedProfileUserId;
+  }
+  if (initialPage === "album") {
+    activeAlbumId =
+      initialHashParams.get("id") ||
+      initialHistoryState?.albumId ||
+      null;
   }
   if (initialPage === "detail") {
     activeDetailPostId =
