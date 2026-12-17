@@ -34,6 +34,9 @@ create table if not exists public.posts (
 alter table public.posts add column if not exists aspect_ratio text not null default '4/3';
 alter table public.posts add column if not exists captured_at timestamptz;
 alter table public.posts add column if not exists genre text not null default '';
+-- シェア用の推測できないID（投稿番号を外に出さず、ログインしていない人が投稿を順番に取得できないようにする）
+alter table public.posts add column if not exists share_id uuid not null default gen_random_uuid();
+create unique index if not exists posts_share_id_key on public.posts (share_id);
 
 -- Private shooting notes are separated from public photo posts.
 create table if not exists public.post_private_notes (
@@ -276,6 +279,33 @@ revoke all on function public.increment_post_shares(bigint) from public;
 grant execute on function public.adjust_post_likes(bigint, integer) to authenticated;
 revoke execute on function public.increment_post_shares(bigint) from anon;
 grant execute on function public.increment_post_shares(bigint) to authenticated;
+
+-- シェアされたリンクのプレビュー（X・LINEなどに表示されるカード）用。
+-- シェアIDを知っている場合だけ、その1件の「キャプション・写真・投稿者名」を返す。
+-- 場所・撮影データ・@ID・コメント・メモは返さない。
+-- 位置情報の削除（2026-12-14）より前に投稿された写真と動画は、写真URLを返さない。
+create or replace function public.get_post_share_preview(p_share_id uuid)
+returns table (post_id bigint, caption text, media_url text, author_name text)
+language sql
+stable
+security definer set search_path = public
+as $$
+  select
+    p.id,
+    left(p.caption, 200),
+    case
+      when p.media_type = 'image' and p.created_at >= timestamptz '2026-12-14 05:00:00+00'
+        then p.media_url
+      else null
+    end,
+    coalesce(nullif(trim(pr.name), ''), 'HIBI Member')
+  from public.posts p
+  join public.profiles pr on pr.id = p.user_id
+  where p.share_id = p_share_id
+  limit 1
+$$;
+revoke all on function public.get_post_share_preview(uuid) from public;
+grant execute on function public.get_post_share_preview(uuid) to anon, authenticated;
 
 -- Storage バケット（hibi-media）
 insert into storage.buckets (id, name, public)

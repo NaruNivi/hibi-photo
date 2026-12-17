@@ -3,7 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>日々 / HIBI</title>
+    <title>日々 / HIBI｜写真好きが集まるフォトギャラリー</title>
+    <meta
+      name="description"
+      content="写真好きが集まる、静かなフォトギャラリー。日々の一枚と撮影データ（カメラ・焦点距離・F値・ISO）を分かち合い、近くの撮影仲間とつながれます。" />
+    <link rel="canonical" href="https://hibi-photo.vercel.app/" />
+    <meta name="theme-color" content="#f7f4ef" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="日々 / HIBI" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content="日々 / HIBI｜写真好きが集まるフォトギャラリー" />
+    <meta
+      property="og:description"
+      content="何気ない午後の光も、旅先の静かな風も。日々の一枚と撮影データを分かち合い、近くの撮影仲間とつながる場所。" />
+    <meta property="og:url" content="https://hibi-photo.vercel.app/" />
+    <meta property="og:image" content="https://hibi-photo.vercel.app/assets/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="日々 / HIBI 写真好きが集まるフォトギャラリー" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="日々 / HIBI｜写真好きが集まるフォトギャラリー" />
+    <meta
+      name="twitter:description"
+      content="何気ない午後の光も、旅先の静かな風も。日々の一枚と撮影データを分かち合い、近くの撮影仲間とつながる場所。" />
+    <meta name="twitter:image" content="https://hibi-photo.vercel.app/assets/og-default.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "日々 / HIBI",
+        "alternateName": "HIBI",
+        "url": "https://hibi-photo.vercel.app/",
+        "inLanguage": "ja",
+        "description": "写真好きが集まる、静かなフォトギャラリー。日々の一枚と撮影データを分かち合い、近くの撮影仲間とつながれます。"
+      }
+    </script>
     <link rel="icon" type="image/jpeg" href="assets/camera-icon.jpeg" />
     <link rel="apple-touch-icon" href="assets/camera-icon.jpeg" />
     <link rel="stylesheet" href="style.css" />
@@ -1413,6 +1447,22 @@
           送る方法・アプリを選択してください
         </p>
         <div class="option-btn-stack">
+          <button
+            id="shareNativeBtn"
+            type="button"
+            class="btn-solid-dark full-width"
+            style="display: none"
+            onclick="executeShareChannel('native')"
+            data-i18n="share.native">
+            その他のアプリで送る
+          </button>
+          <button
+            type="button"
+            class="btn-light-border full-width"
+            onclick="executeShareChannel('x')"
+            data-i18n="share.x">
+            Xでポストする
+          </button>
           <button
             type="button"
             class="btn-light-border full-width"
