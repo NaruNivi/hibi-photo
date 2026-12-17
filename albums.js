@@ -1,9 +1,11 @@
-// ===== アルバム（旅行などの写真をまとめて保存。公開したものだけ他の会員が検索・閲覧できる） =====
+// ===== アルバム（旅行などの写真をまとめて保存。公開範囲は「自分だけ」「メンバー限定」「公開」） =====
 // ギャラリー（1枚ずつの投稿）とは別のデータ（albums / album_photos テーブル）なので、
 // アルバムに入れた写真はギャラリーには表示されない。
 
 const ALBUM_MAX_PHOTOS = 200;
 const ALBUM_MAX_FILES_PER_SAVE = 50;
+const ALBUM_MAX_MEMBERS = 20;
+const ALBUM_VISIBILITIES = ["private", "members", "public"];
 const ALBUM_STORAGE_PREFIX = `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`;
 
 let albumsTab = "explore"; // "explore"（みんなのアルバム） | "mine"（マイアルバム）
@@ -12,6 +14,7 @@ let activeAlbum = null; // { ...album, photos: [] }
 let albumLightboxIndex = 0;
 let albumPendingFiles = [];
 let albumDeleteArmed = false;
+let albumLeaveArmed = false;
 let albumListRequestSeq = 0;
 
 function albumText(key, vars = {}) {
@@ -48,6 +51,18 @@ function formatAlbumDateRange(start, end) {
   return a || b;
 }
 
+function albumVisibilityLabel(visibility) {
+  return t({ public: "album.public", members: "album.membersOnly" }[visibility] || "album.private");
+}
+
+function albumVisibilityHint(visibility) {
+  return t({ public: "album.publicHint", members: "album.membersHint" }[visibility] || "album.privateHint");
+}
+
+function albumVisibilityBadge(album) {
+  return `<span class="album-visibility-badge is-${escapeHtml(album.visibility)}">${escapeHtml(albumVisibilityLabel(album.visibility))}</span>`;
+}
+
 function mapAlbumRow(row) {
   const countFromJoin = Array.isArray(row.album_photos) ? row.album_photos[0]?.count : undefined;
   return {
@@ -58,6 +73,7 @@ function mapAlbumRow(row) {
     description: row.description || "",
     tags: Array.isArray(row.tags) ? row.tags : [],
     coverUrl: row.cover_url || "",
+    visibility: ALBUM_VISIBILITIES.includes(row.visibility) ? row.visibility : (row.is_public ? "public" : "private"),
     isPublic: !!row.is_public,
     tripStart: row.trip_start || "",
     tripEnd: row.trip_end || "",
@@ -103,9 +119,7 @@ function createAlbumCard(album) {
     album.place ? `<span class="album-card-place">${escapeHtml(album.place)}</span>` : "",
     `<span>${escapeHtml(albumText("album.photoCount", { n: album.photoCount }))}</span>`
   ].filter(Boolean).join("");
-  const badge = isMine
-    ? `<span class="album-visibility-badge ${album.isPublic ? "is-public" : ""}">${escapeHtml(t(album.isPublic ? "album.public" : "album.private"))}</span>`
-    : "";
+  const badge = isMine || album.visibility === "members" ? albumVisibilityBadge(album) : "";
   const authorHtml = !isMine && author
     ? `<span class="album-card-author"><img src="${escapeHtml(author.avatar || DEFAULT_AVATAR)}" alt="" onerror="this.src='${DEFAULT_AVATAR}'">${escapeHtml(author.name)}</span>`
     : "";
@@ -143,6 +157,7 @@ async function renderAlbumsPage() {
 
   if (!canUseAlbums()) {
     grid.innerHTML = "";
+    document.getElementById("albumSharedWrap").hidden = true;
     empty.textContent = t("album.needAccount");
     empty.style.display = "block";
     heading.textContent = "";
@@ -151,16 +166,32 @@ async function renderAlbumsPage() {
 
   grid.innerHTML = `<p class="album-loading">${escapeHtml(t("album.loading"))}</p>`;
   empty.style.display = "none";
+  document.getElementById("albumSharedWrap").hidden = true;
 
   let rows = [];
   let error = null;
+  let sharedRows = [];
   if (albumsTab === "mine") {
     heading.textContent = t("album.mineHeading");
-    ({ data: rows, error } = await supabaseClient
-      .from("albums")
-      .select("*, album_photos(count)")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false }));
+    const [own, membership] = await Promise.all([
+      supabaseClient
+        .from("albums")
+        .select("*, album_photos(count)")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false }),
+      supabaseClient.from("album_members").select("album_id").eq("user_id", currentUser.id)
+    ]);
+    ({ data: rows, error } = own);
+    const sharedIds = (membership.data || []).map(row => row.album_id);
+    if (!error && sharedIds.length) {
+      // 自分だけモードに戻されたアルバムは RLS で返ってこない
+      const { data } = await supabaseClient
+        .from("albums")
+        .select("*, album_photos(count)")
+        .in("id", sharedIds)
+        .order("created_at", { ascending: false });
+      sharedRows = data || [];
+    }
   } else {
     heading.textContent = albumSearchQuery
       ? albumText("album.resultsFor", { q: albumSearchQuery })
@@ -173,6 +204,11 @@ async function renderAlbumsPage() {
   if (requestSeq !== albumListRequestSeq) return;
 
   grid.innerHTML = "";
+  const sharedWrap = document.getElementById("albumSharedWrap");
+  const sharedGrid = document.getElementById("albumSharedGrid");
+  sharedGrid.innerHTML = "";
+  sharedWrap.hidden = !sharedRows.length;
+  sharedRows.map(mapAlbumRow).forEach(album => sharedGrid.appendChild(createAlbumCard(album)));
   if (error) {
     console.error("Failed to load albums:", error);
     empty.textContent = t("album.loadFailed");
@@ -181,7 +217,7 @@ async function renderAlbumsPage() {
   }
   const albums = (rows || []).map(mapAlbumRow);
   albums.forEach(album => grid.appendChild(createAlbumCard(album)));
-  if (!albums.length) {
+  if (!albums.length && !(albumsTab === "mine" && sharedRows.length)) {
     empty.textContent = albumsTab === "mine"
       ? t("album.mineEmpty")
       : albumSearchQuery ? t("album.searchEmpty") : t("album.exploreEmpty");
@@ -201,6 +237,20 @@ function openAlbum(albumId) {
   navigateTo("album");
 }
 
+function mapAlbumPhotoRow(row) {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    src: row.media_url,
+    caption: row.caption || "",
+    position: row.position ?? 0
+  };
+}
+
+function isAlbumMember(album) {
+  return !!album && album.userId !== currentUser.id && (album.memberIds || []).includes(currentUser.id);
+}
+
 async function fetchAlbum(albumId) {
   const { data: albumRow, error } = await supabaseClient
     .from("albums")
@@ -210,18 +260,19 @@ async function fetchAlbum(albumId) {
   if (error || !albumRow) return { album: null, error };
   const { data: photoRows, error: photosError } = await supabaseClient
     .from("album_photos")
-    .select("id, media_url, caption, position, created_at")
+    .select("id, user_id, media_url, caption, position, created_at")
     .eq("album_id", albumId)
     .order("position", { ascending: true })
     .order("id", { ascending: true });
   if (photosError) return { album: null, error: photosError };
+  const { data: memberRows } = await supabaseClient
+    .from("album_members")
+    .select("user_id, created_at")
+    .eq("album_id", albumId)
+    .order("created_at", { ascending: true });
   const album = mapAlbumRow(albumRow);
-  album.photos = (photoRows || []).map(row => ({
-    id: row.id,
-    src: row.media_url,
-    caption: row.caption || "",
-    position: row.position ?? 0
-  }));
+  album.photos = (photoRows || []).map(mapAlbumPhotoRow);
+  album.memberIds = (memberRows || []).map(row => row.user_id);
   album.photoCount = album.photos.length;
   return { album, error: null };
 }
@@ -251,11 +302,21 @@ async function renderAlbumDetail() {
   drawAlbumDetail();
 }
 
+function albumMemberChip(userId, isOwner = false) {
+  const user = users[userId];
+  const name = user?.name || t("album.unknownMember");
+  return `<button type="button" class="album-member-chip" onclick="openUserProfile('${escapeHtml(userId)}')" title="${escapeHtml(name)}">
+    <img src="${escapeHtml(user?.avatar || DEFAULT_AVATAR)}" alt="" onerror="this.src='${DEFAULT_AVATAR}'">
+    <span>${escapeHtml(name)}${isOwner ? ` <small>${escapeHtml(t("album.ownerLabel"))}</small>` : ""}</span>
+  </button>`;
+}
+
 function drawAlbumDetail() {
   const album = activeAlbum;
   const container = document.getElementById("albumDetailContainer");
   if (!album) return;
   const isMine = album.userId === currentUser.id;
+  const isMember = isAlbumMember(album);
   const author = users[album.userId];
   const dateText = formatAlbumDateRange(album.tripStart, album.tripEnd);
   const metaParts = [
@@ -266,33 +327,54 @@ function drawAlbumDetail() {
   const tagsHtml = album.tags.length
     ? `<div class="album-tags">${album.tags.map(tag => `<button type="button" class="album-tag" data-album-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`).join("")}</div>`
     : "";
-  const authorHtml = author
+  const memberIds = album.memberIds || [];
+  const showMembers = memberIds.length && (album.visibility !== "private" || isMine);
+  const peopleHtml = showMembers
+    ? `<div class="album-members-row">${albumMemberChip(album.userId, true)}${memberIds.map(id => albumMemberChip(id)).join("")}</div>`
+    : author
     ? `<button type="button" class="album-author" onclick="openUserProfile('${escapeHtml(author.id)}')"><img src="${escapeHtml(author.avatar || DEFAULT_AVATAR)}" alt="" onerror="this.src='${DEFAULT_AVATAR}'"><span>${escapeHtml(author.name)}</span></button>`
     : "";
-  const ownerHtml = isMine
-    ? `
+
+  let barHtml = "";
+  if (isMine) {
+    const options = ALBUM_VISIBILITIES.map(v => `<option value="${v}" ${album.visibility === v ? "selected" : ""}>${escapeHtml(albumVisibilityLabel(v))}</option>`).join("");
+    barHtml = `
       <div class="album-owner-bar">
-        <span class="album-visibility-badge ${album.isPublic ? "is-public" : ""}">${escapeHtml(t(album.isPublic ? "album.public" : "album.private"))}</span>
-        <span class="form-hint">${escapeHtml(t(album.isPublic ? "album.publicHint" : "album.privateHint"))}</span>
+        <label class="album-visibility-select-wrap">
+          <span class="visually-hidden">${escapeHtml(t("album.visibilityLabel"))}</span>
+          <select id="albumVisibilitySelect" class="sort-select">${options}</select>
+        </label>
+        <span class="form-hint">${escapeHtml(albumVisibilityHint(album.visibility))}</span>
         <div class="album-owner-actions">
           <button type="button" class="btn-light-border btn-sm" id="albumAddPhotosBtn">${escapeHtml(t("album.addPhotos"))}</button>
+          <button type="button" class="btn-light-border btn-sm" id="albumMembersBtn">${escapeHtml(albumText("album.membersBtn", { n: memberIds.length }))}</button>
           <button type="button" class="btn-light-border btn-sm" id="albumEditBtn">${escapeHtml(t("album.edit"))}</button>
-          <button type="button" class="btn-light-border btn-sm" id="albumToggleVisibilityBtn">${escapeHtml(t(album.isPublic ? "album.makePrivate" : "album.makePublic"))}</button>
         </div>
-      </div>`
-    : "";
+      </div>`;
+  } else if (isMember) {
+    barHtml = `
+      <div class="album-owner-bar">
+        ${albumVisibilityBadge(album)}
+        <span class="form-hint">${escapeHtml(t("album.youAreMember"))}</span>
+        <div class="album-owner-actions">
+          <button type="button" class="btn-light-border btn-sm" id="albumAddPhotosBtn">${escapeHtml(t("album.addPhotos"))}</button>
+          <button type="button" class="btn-danger-outline btn-sm" id="albumLeaveBtn">${escapeHtml(t("album.leave"))}</button>
+        </div>
+      </div>`;
+  }
+  const canAdd = isMine || isMember;
 
   container.innerHTML = `
     <header class="album-detail-head">
       <h1 class="page-title">${escapeHtml(album.title)}</h1>
       <div class="album-detail-meta">${metaParts}</div>
-      ${authorHtml}
+      ${peopleHtml}
       ${album.description ? `<p class="album-description">${escapeHtml(album.description)}</p>` : ""}
       ${tagsHtml}
-      ${ownerHtml}
+      ${barHtml}
     </header>
     <div class="album-photo-grid" id="albumPhotoGrid"></div>
-    ${album.photos.length ? "" : `<p class="empty-state-msg">${escapeHtml(t(isMine ? "album.emptyOwn" : "album.noPhotos"))}</p>`}
+    ${album.photos.length ? "" : `<p class="empty-state-msg">${escapeHtml(t(canAdd ? "album.emptyOwn" : "album.noPhotos"))}</p>`}
   `;
 
   const grid = container.querySelector("#albumPhotoGrid");
@@ -308,10 +390,19 @@ function drawAlbumDetail() {
   container.querySelectorAll("[data-album-tag]").forEach(btn => {
     btn.addEventListener("click", () => searchAlbumsFor(btn.dataset.albumTag));
   });
+  if (canAdd) {
+    container.querySelector("#albumAddPhotosBtn").addEventListener("click", () => {
+      document.getElementById("albumQuickAddInput").click();
+    });
+  }
   if (isMine) {
-    container.querySelector("#albumAddPhotosBtn").addEventListener("click", () => openAlbumEditor(album, { focusPhotos: true }));
     container.querySelector("#albumEditBtn").addEventListener("click", () => openAlbumEditor(album));
-    container.querySelector("#albumToggleVisibilityBtn").addEventListener("click", toggleAlbumVisibility);
+    container.querySelector("#albumMembersBtn").addEventListener("click", openAlbumMembersModal);
+    container.querySelector("#albumVisibilitySelect").addEventListener("change", e => changeAlbumVisibility(e.target.value));
+  }
+  if (isMember) {
+    albumLeaveArmed = false;
+    container.querySelector("#albumLeaveBtn").addEventListener("click", leaveActiveAlbum);
   }
 }
 
@@ -321,20 +412,204 @@ function searchAlbumsFor(query) {
   navigateTo("albums");
 }
 
-async function toggleAlbumVisibility() {
+async function changeAlbumVisibility(visibility) {
   const album = activeAlbum;
-  if (!album || album.userId !== currentUser.id) return;
-  const btn = document.getElementById("albumToggleVisibilityBtn");
+  if (!album || album.userId !== currentUser.id || !ALBUM_VISIBILITIES.includes(visibility)) return;
+  const select = document.getElementById("albumVisibilitySelect");
+  select.disabled = true;
+  const { error } = await supabaseClient.from("albums").update({ visibility }).eq("id", album.id);
+  if (error) {
+    console.error("Failed to change album visibility:", error);
+    showToast(t("album.saveFailed"));
+    drawAlbumDetail();
+    return;
+  }
+  album.visibility = visibility;
+  album.isPublic = visibility === "public";
+  showToast(albumText("album.toastVisibility", { v: albumVisibilityLabel(visibility) }));
+  drawAlbumDetail();
+  if (visibility === "members" && !(album.memberIds || []).length) openAlbumMembersModal();
+}
+
+// 「写真を追加」：持ち主もメンバーも、選んだらすぐアップロード
+async function quickAddAlbumPhotos(fileList) {
+  const album = activeAlbum;
+  if (!album || !(album.userId === currentUser.id || isAlbumMember(album))) return;
+  const files = Array.from(fileList || []).filter(file => classifyDevelopedMedia(file).mediaType === "image");
+  if (!files.length) {
+    showToast(t("album.onlyImages"));
+    return;
+  }
+  if (album.photos.length + files.length > ALBUM_MAX_PHOTOS) {
+    showToast(albumText("album.tooManyPhotos", { n: ALBUM_MAX_PHOTOS }));
+    return;
+  }
+  const limited = files.slice(0, ALBUM_MAX_FILES_PER_SAVE);
+  if (limited.length < files.length) showToast(albumText("album.tooManyFiles", { n: ALBUM_MAX_FILES_PER_SAVE }));
+  const btn = document.getElementById("albumAddPhotosBtn");
+  const label = btn ? btn.textContent : "";
+  if (btn) btn.disabled = true;
+  const { inserted, failed } = await uploadAlbumPhotos(album, limited, (n, total) => {
+    if (btn) btn.textContent = albumText("album.uploading", { n, total });
+  });
+  album.photos = album.photos.concat(inserted);
+  if (!album.coverUrl && album.userId === currentUser.id && album.photos.length) {
+    const { error } = await supabaseClient.from("albums").update({ cover_url: album.photos[0].src }).eq("id", album.id);
+    if (!error) album.coverUrl = album.photos[0].src;
+  }
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+  showToast(failed ? albumText("album.someFailed", { n: failed }) : albumText("album.toastAdded", { n: inserted.length }));
+  drawAlbumDetail();
+}
+
+async function leaveActiveAlbum() {
+  const album = activeAlbum;
+  const btn = document.getElementById("albumLeaveBtn");
+  if (!isAlbumMember(album)) return;
+  if (!albumLeaveArmed) {
+    albumLeaveArmed = true;
+    btn.textContent = t("album.leaveConfirm");
+    btn.classList.add("armed");
+    return;
+  }
   await withSubmitLock(btn, async () => {
-    const nextPublic = !album.isPublic;
-    const { error } = await supabaseClient.from("albums").update({ is_public: nextPublic }).eq("id", album.id);
+    const myUrls = album.photos.filter(photo => photo.userId === currentUser.id).map(photo => photo.src);
+    const { error } = await supabaseClient
+      .from("album_members")
+      .delete()
+      .eq("album_id", album.id)
+      .eq("user_id", currentUser.id);
     if (error) {
-      console.error("Failed to change album visibility:", error);
+      console.error("Failed to leave album:", error);
       showToast(t("album.saveFailed"));
       return;
     }
-    album.isPublic = nextPublic;
-    showToast(t(nextPublic ? "album.toastPublic" : "album.toastPrivate"));
+    await removeAlbumStorageFiles(myUrls);
+    activeAlbum = null;
+    activeAlbumId = null;
+    albumsTab = "mine";
+    showToast(t("album.toastLeft"));
+    navigateTo("albums", { replace: true });
+  });
+}
+
+// ===== メンバーの招待・管理（持ち主だけ） =====
+function openAlbumMembersModal() {
+  const album = activeAlbum;
+  if (!album || album.userId !== currentUser.id) return;
+  document.getElementById("albumMemberInput").value = "";
+  document.getElementById("albumMemberError").textContent = "";
+  const suggestionIds = [...new Set([...(currentUser.followingIds || []), ...(currentUser.followerIds || [])])];
+  document.getElementById("albumMemberSuggestions").innerHTML = suggestionIds
+    .map(id => users[id])
+    .filter(user => user && user.handle && !(album.memberIds || []).includes(user.id))
+    .map(user => `<option value="${escapeHtml(user.handle)}">${escapeHtml(user.name)}</option>`)
+    .join("");
+  document.getElementById("albumMembersVisibilityNote").hidden = album.visibility !== "private";
+  renderAlbumMemberList();
+  openModal("albumMembersModal");
+}
+
+function renderAlbumMemberList() {
+  const album = activeAlbum;
+  const list = document.getElementById("albumMemberList");
+  const ids = album?.memberIds || [];
+  document.getElementById("albumMemberCount").textContent = albumText("album.memberCount", { n: ids.length, max: ALBUM_MAX_MEMBERS });
+  if (!ids.length) {
+    list.innerHTML = `<p class="form-hint">${escapeHtml(t("album.noMembers"))}</p>`;
+    return;
+  }
+  list.innerHTML = "";
+  ids.forEach(id => {
+    const user = users[id];
+    const row = document.createElement("div");
+    row.className = "follow-user-row album-member-row";
+    row.innerHTML = `
+      <div class="album-member-row-info">
+        <img src="${escapeHtml(user?.avatar || DEFAULT_AVATAR)}" alt="" onerror="this.src='${DEFAULT_AVATAR}'">
+        <div><strong>${escapeHtml(user?.name || t("album.unknownMember"))}</strong><small>${escapeHtml(user?.handle || "")}</small></div>
+      </div>
+      <button type="button" class="btn-light-border btn-sm">${escapeHtml(t("album.removeMember"))}</button>
+    `;
+    row.querySelector("button").addEventListener("click", e => removeAlbumMember(id, e.currentTarget));
+    list.appendChild(row);
+  });
+}
+
+async function addAlbumMember(e) {
+  e.preventDefault();
+  const album = activeAlbum;
+  const errorEl = document.getElementById("albumMemberError");
+  const input = document.getElementById("albumMemberInput");
+  errorEl.textContent = "";
+  if (!album || album.userId !== currentUser.id) return;
+  const handle = normalizeHandle(input.value);
+  const target = handle && Object.values(users).find(user =>
+    user && user.id !== "me" && (user.handle || "").toLowerCase() === handle.toLowerCase()
+  );
+  if (!target) {
+    errorEl.textContent = t("album.memberNotFound");
+    return;
+  }
+  if (target.id === currentUser.id) {
+    errorEl.textContent = t("album.memberIsYou");
+    return;
+  }
+  if ((album.memberIds || []).includes(target.id)) {
+    errorEl.textContent = t("album.memberAlready");
+    return;
+  }
+  if ((album.memberIds || []).length >= ALBUM_MAX_MEMBERS) {
+    errorEl.textContent = albumText("album.memberLimit", { n: ALBUM_MAX_MEMBERS });
+    return;
+  }
+  const btn = document.getElementById("albumMemberAddBtn");
+  await withSubmitLock(btn, async () => {
+    const { error } = await supabaseClient
+      .from("album_members")
+      .insert({ album_id: album.id, user_id: target.id, added_by: currentUser.id });
+    if (error) {
+      console.error("Failed to add album member:", error);
+      errorEl.textContent = t("album.saveFailed");
+      return;
+    }
+    album.memberIds = [...(album.memberIds || []), target.id];
+    input.value = "";
+    // 自分だけモードのときは、メンバーに見えるようになるまで通知しない
+    if (album.visibility !== "private") {
+      await pushNotificationToRecipient({ recipientId: target.id, type: "album_invite", postThumb: album.coverUrl || null });
+    }
+    showToast(albumText("album.toastMemberAdded", { name: target.name }));
+    renderAlbumMemberList();
+    drawAlbumDetail();
+  });
+}
+
+async function removeAlbumMember(userId, btn) {
+  const album = activeAlbum;
+  if (!album || album.userId !== currentUser.id) return;
+  if (!btn.classList.contains("armed")) {
+    btn.classList.add("armed");
+    btn.textContent = t("album.removeMemberConfirm");
+    return;
+  }
+  await withSubmitLock(btn, async () => {
+    const { error } = await supabaseClient.from("album_members").delete().eq("album_id", album.id).eq("user_id", userId);
+    if (error) {
+      console.error("Failed to remove album member:", error);
+      showToast(t("album.saveFailed"));
+      return;
+    }
+    album.memberIds = (album.memberIds || []).filter(id => id !== userId);
+    // その人が追加した写真もアルバムから外れる（DB側で削除）ので、表示も合わせる
+    album.photos = album.photos.filter(photo => photo.userId !== userId);
+    if (album.coverUrl && !album.photos.some(photo => photo.src === album.coverUrl)) {
+      album.coverUrl = album.photos[0]?.src || "";
+    }
+    renderAlbumMemberList();
     drawAlbumDetail();
   });
 }
@@ -355,15 +630,21 @@ function drawAlbumLightbox() {
     return;
   }
   const isMine = album.userId === currentUser.id;
+  const canDelete = isMine || photo.userId === currentUser.id;
   const img = document.getElementById("albumLightboxImg");
   img.src = photo.src;
   img.alt = photo.caption || album.title;
   document.getElementById("albumLightboxCounter").textContent = `${albumLightboxIndex + 1} / ${album.photos.length}`;
-  document.getElementById("albumLightboxCaption").textContent = photo.caption;
+  const uploader = (album.memberIds || []).length && photo.userId ? users[photo.userId] : null;
+  document.getElementById("albumLightboxCaption").textContent = [
+    photo.caption,
+    uploader ? albumText("album.addedBy", { name: uploader.name }) : ""
+  ].filter(Boolean).join(" · ");
   document.getElementById("albumLightboxPrev").disabled = albumLightboxIndex === 0;
   document.getElementById("albumLightboxNext").disabled = albumLightboxIndex >= album.photos.length - 1;
   const ownerActions = document.getElementById("albumLightboxOwnerActions");
-  ownerActions.hidden = !isMine;
+  ownerActions.hidden = !canDelete;
+  document.getElementById("albumSetCoverBtn").hidden = !isMine;
   document.getElementById("albumSetCoverBtn").disabled = album.coverUrl === photo.src;
   document.getElementById("albumSetCoverBtn").textContent = t(album.coverUrl === photo.src ? "album.isCover" : "album.setCover");
 }
@@ -394,7 +675,7 @@ async function setAlbumCoverFromLightbox() {
 async function deleteAlbumPhotoFromLightbox() {
   const album = activeAlbum;
   const photo = album?.photos[albumLightboxIndex];
-  if (!photo || album.userId !== currentUser.id) return;
+  if (!photo || !(album.userId === currentUser.id || photo.userId === currentUser.id)) return;
   const btn = document.getElementById("albumDeletePhotoBtn");
   await withSubmitLock(btn, async () => {
     const { error } = await supabaseClient.from("album_photos").delete().eq("id", photo.id);
@@ -405,11 +686,8 @@ async function deleteAlbumPhotoFromLightbox() {
     }
     await removeAlbumStorageFiles([photo.src]);
     album.photos.splice(albumLightboxIndex, 1);
-    if (album.coverUrl === photo.src) {
-      const nextCover = album.photos[0]?.src || "";
-      const { error: coverError } = await supabaseClient.from("albums").update({ cover_url: nextCover }).eq("id", album.id);
-      if (!coverError) album.coverUrl = nextCover;
-    }
+    // カバーだった写真を消したときは、DB側で残りの最初の写真に差し替わる
+    if (album.coverUrl === photo.src) album.coverUrl = album.photos[0]?.src || "";
     showToast(t("album.toastPhotoDeleted"));
     if (!album.photos.length) {
       closeModal("albumLightboxModal");
@@ -452,8 +730,8 @@ function openAlbumEditor(album = null, { focusPhotos = false } = {}) {
     document.getElementById("albumEndInput").value = album.tripEnd || "";
     document.getElementById("albumTagsInput").value = album.tags.join(", ");
     document.getElementById("albumDescriptionInput").value = album.description;
-    document.getElementById("albumPublicInput").checked = album.isPublic;
   }
+  setAlbumEditorVisibility(album ? album.visibility : "private");
   updateAlbumPublicHint();
   openModal("albumModal");
   if (focusPhotos) {
@@ -461,9 +739,19 @@ function openAlbumEditor(album = null, { focusPhotos = false } = {}) {
   }
 }
 
+function getAlbumEditorVisibility() {
+  const checked = document.querySelector('input[name="albumVisibility"]:checked');
+  return checked && ALBUM_VISIBILITIES.includes(checked.value) ? checked.value : "private";
+}
+
+function setAlbumEditorVisibility(visibility) {
+  document.querySelectorAll('input[name="albumVisibility"]').forEach(input => {
+    input.checked = input.value === visibility;
+  });
+}
+
 function updateAlbumPublicHint() {
-  const isPublic = document.getElementById("albumPublicInput").checked;
-  document.getElementById("albumPublicHint").textContent = t(isPublic ? "album.publicHint" : "album.privateHint");
+  document.getElementById("albumPublicHint").textContent = albumVisibilityHint(getAlbumEditorVisibility());
 }
 
 function renderAlbumPendingPreview() {
@@ -515,13 +803,13 @@ async function uploadAlbumPhotos(album, files, onProgress) {
       const { data, error } = await supabaseClient
         .from("album_photos")
         .insert({ album_id: album.id, user_id: currentUser.id, media_url: url, position: startPosition + i })
-        .select("id, media_url, caption, position")
+        .select("id, user_id, media_url, caption, position")
         .single();
       if (error) {
         await removeAlbumStorageFiles([url]);
         throw error;
       }
-      inserted.push({ id: data.id, src: data.media_url, caption: data.caption || "", position: data.position });
+      inserted.push(mapAlbumPhotoRow(data));
     } catch (err) {
       console.error("Failed to add album photo:", err);
       failed++;
@@ -542,7 +830,7 @@ async function submitAlbumForm(e) {
   const tripEnd = document.getElementById("albumEndInput").value || null;
   const tags = parseAlbumTags(document.getElementById("albumTagsInput").value);
   const description = document.getElementById("albumDescriptionInput").value.trim().slice(0, 1000);
-  const isPublic = document.getElementById("albumPublicInput").checked;
+  const visibility = getAlbumEditorVisibility();
   const editId = document.getElementById("albumEditId").value;
 
   if (!title) {
@@ -568,7 +856,7 @@ async function submitAlbumForm(e) {
       trip_end: tripEnd,
       tags,
       description,
-      is_public: isPublic
+      visibility
     };
     let album;
     if (editId) {
@@ -578,7 +866,7 @@ async function submitAlbumForm(e) {
         errorEl.textContent = t("album.saveFailed");
         return;
       }
-      album = { ...mapAlbumRow(data), photos: activeAlbum?.photos || [] };
+      album = { ...mapAlbumRow(data), photos: activeAlbum?.photos || [], memberIds: activeAlbum?.memberIds || [] };
     } else {
       const { data, error } = await supabaseClient
         .from("albums")
@@ -590,7 +878,7 @@ async function submitAlbumForm(e) {
         errorEl.textContent = t("album.saveFailed");
         return;
       }
-      album = { ...mapAlbumRow(data), photos: [] };
+      album = { ...mapAlbumRow(data), photos: [], memberIds: [] };
     }
 
     if (albumPendingFiles.length) {
@@ -609,13 +897,15 @@ async function submitAlbumForm(e) {
     albumPendingFiles = [];
     renderAlbumPendingPreview();
     closeModal("albumModal");
-    if (!editId) showToast(t(isPublic ? "album.toastCreatedPublic" : "album.toastCreated"));
+    if (!editId) showToast(albumText("album.toastCreated", { v: albumVisibilityLabel(visibility) }));
     else showToast(t("album.toastSaved"));
 
     activeAlbum = album;
     activeAlbumId = String(album.id);
     if (currentPageName === "album") drawAlbumDetail();
     else navigateTo("album");
+    // メンバー限定にしたのにまだ誰もいなければ、そのまま招待画面を開く
+    if (visibility === "members" && !album.memberIds.length) openAlbumMembersModal();
   });
   btn.textContent = originalLabel;
 }
@@ -673,7 +963,14 @@ document.querySelectorAll("[data-album-suggest]").forEach(btn => {
 });
 document.getElementById("newAlbumBtn").addEventListener("click", () => openAlbumEditor());
 document.getElementById("albumForm").addEventListener("submit", submitAlbumForm);
-document.getElementById("albumPublicInput").addEventListener("change", updateAlbumPublicHint);
+document.querySelectorAll('input[name="albumVisibility"]').forEach(input => {
+  input.addEventListener("change", updateAlbumPublicHint);
+});
+document.getElementById("albumQuickAddInput").addEventListener("change", e => {
+  const files = e.target.files;
+  quickAddAlbumPhotos(files).finally(() => { e.target.value = ""; });
+});
+document.getElementById("albumMemberForm").addEventListener("submit", addAlbumMember);
 document.getElementById("albumPhotosInput").addEventListener("change", e => {
   addAlbumPendingFiles(e.target.files);
   e.target.value = "";

@@ -556,6 +556,10 @@
         </div>
         <div id="albumGrid" class="album-grid"></div>
         <p id="albumEmptyMsg" class="empty-state-msg" style="display: none"></p>
+        <div id="albumSharedWrap" hidden>
+          <h2 class="section-heading" data-i18n="album.sharedHeading">招待されたアルバム</h2>
+          <div id="albumSharedGrid" class="album-grid"></div>
+        </div>
       </section>
 
       <!-- 3c. アルバムの中身 -->
@@ -570,6 +574,7 @@
           </button>
         </div>
         <div id="albumDetailContainer"></div>
+        <input id="albumQuickAddInput" type="file" accept="image/*" multiple hidden />
       </section>
 
       <!-- 4. 写真詳細 -->
@@ -1691,13 +1696,24 @@
             <p id="albumPendingCount" class="form-hint"></p>
             <div id="albumPendingPreview" class="album-pending-grid"></div>
           </div>
-          <div class="form-group">
-            <label class="role-check album-public-check">
-              <input id="albumPublicInput" type="checkbox" />
-              <span data-i18n="album.publicLabel">公開する（ほかの会員が検索・閲覧できる）</span>
-            </label>
+          <fieldset class="form-group album-visibility-fieldset">
+            <legend data-i18n="album.visibilityLabel">だれが見られるか</legend>
+            <div class="album-visibility-options">
+              <label class="album-visibility-option">
+                <input type="radio" name="albumVisibility" value="private" checked />
+                <span><strong data-i18n="album.private">自分だけ</strong><small data-i18n="album.privateShort">保存用。ほかの人には見えません</small></span>
+              </label>
+              <label class="album-visibility-option">
+                <input type="radio" name="albumVisibility" value="members" />
+                <span><strong data-i18n="album.membersOnly">メンバー限定</strong><small data-i18n="album.membersShort">招待した人だけ。みんなで写真を追加できます</small></span>
+              </label>
+              <label class="album-visibility-option">
+                <input type="radio" name="albumVisibility" value="public" />
+                <span><strong data-i18n="album.public">公開</strong><small data-i18n="album.publicShort">会員みんなが検索・閲覧できます</small></span>
+              </label>
+            </div>
             <p id="albumPublicHint" class="form-hint"></p>
-          </div>
+          </fieldset>
           <p id="albumFormError" class="error-text" role="alert"></p>
           <div class="modal-actions album-modal-actions">
             <button id="albumDeleteBtn" type="button" class="btn-danger-outline" hidden>アルバムを削除</button>
@@ -1706,6 +1722,34 @@
             <button id="albumSubmitBtn" type="submit" class="btn-solid-dark">作成する</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- アルバムのメンバー（招待した人だけが見られる・写真を追加できる） -->
+    <div
+      id="albumMembersModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="albumMembersModalTitle">
+      <div class="modal-card modal-scrollable modal-compact">
+        <div class="modal-header">
+          <h2 id="albumMembersModalTitle" data-i18n="album.membersTitle">メンバー</h2>
+          <button type="button" class="icon-btn close-btn" onclick="closeModal('albumMembersModal')">×</button>
+        </div>
+        <p class="form-hint" data-i18n="album.membersIntro">一緒に行った人を@IDで招待すると、その人たちだけがこのアルバムを見て、写真を追加できます。</p>
+        <p id="albumMembersVisibilityNote" class="form-hint album-note" hidden data-i18n="album.membersPrivateNote">いまは「自分だけ」なので、メンバーにも見えません。公開範囲を「メンバー限定」にすると見られるようになります。</p>
+        <form id="albumMemberForm" class="album-member-form">
+          <input id="albumMemberInput" type="text" class="search-input" list="albumMemberSuggestions" maxlength="40" autocomplete="off" data-i18n-placeholder="album.memberPh" placeholder="@ID（例：@hibi_tabi）" />
+          <datalist id="albumMemberSuggestions"></datalist>
+          <button id="albumMemberAddBtn" type="submit" class="btn-solid-dark btn-sm" data-i18n="album.inviteBtn">招待</button>
+        </form>
+        <p id="albumMemberError" class="error-text" role="alert"></p>
+        <p id="albumMemberCount" class="form-hint"></p>
+        <div id="albumMemberList" class="follow-list-items"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-light-border" onclick="closeModal('albumMembersModal')" data-i18n="album.done">完了</button>
+        </div>
       </div>
     </div>
 
