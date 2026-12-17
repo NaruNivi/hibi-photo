@@ -370,6 +370,8 @@ const I18N = {
     "contact.msgPh": "ご自由にご記入ください",
     "contact.submit": "送信する",
     "contact.sent": "お問い合わせを受け付けました。ご連絡ありがとうございます。",
+    "contact.failed": "送信できませんでした。時間をおいてもう一度お試しください。",
+    "contact.invalid": "お名前・メールアドレス・お問い合わせ内容を正しく入力してください。",
     "modal.editProfileTitle": "プロフィール設定",
     "modal.avatarLabel": "アイコン画像を変更（現像済みの写真であれば全形式対応）",
     "modal.avatarRatioLabel": "アイコンの画角",
@@ -746,6 +748,8 @@ const I18N = {
     "contact.msgPh": "Write your message here",
     "contact.submit": "Send Message",
     "contact.sent": "Your inquiry has been received. Thank you for reaching out.",
+    "contact.failed": "We couldn't send your message. Please try again later.",
+    "contact.invalid": "Please fill in your name, email address and message correctly.",
     "modal.editProfileTitle": "Edit Profile",
     "modal.avatarLabel": "Change Profile Icon (Any developed photo format)",
     "modal.avatarRatioLabel": "Icon Aspect Ratio",
@@ -4799,10 +4803,46 @@ document.getElementById("dmForm").addEventListener("submit", async (e) => {
 // ===== お問い合わせ =====
 document.getElementById("contactForm").addEventListener("submit", (e) => {
   e.preventDefault();
+  const form = e.target;
   const btn = document.getElementById("contactSubmitBtn");
-  withSubmitLock(btn, () => {
-    document.getElementById("contactFeedback").textContent = t("contact.sent");
-    e.target.reset();
+  const feedback = document.getElementById("contactFeedback");
+  withSubmitLock(btn, async () => {
+    // 迷惑投稿対策：人には見えない欄が埋まっていたら保存せずに終える
+    if (document.getElementById("contactWebsite").value) {
+      feedback.textContent = t("contact.sent");
+      form.reset();
+      return;
+    }
+
+    const name = document.getElementById("contactName").value.trim();
+    const email = document.getElementById("contactEmail").value.trim();
+    const message = document.getElementById("contactMessage").value.trim();
+    if (
+      !name || name.length > 100 ||
+      !email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !message || message.length > 5000
+    ) {
+      feedback.textContent = t("contact.invalid");
+      return;
+    }
+
+    if (!supabaseClient) {
+      feedback.textContent = t("contact.failed");
+      return;
+    }
+
+    // 保存のみ（読み取り権限はないため、結果の行は受け取らない）
+    const { error } = await supabaseClient
+      .from("contact_messages")
+      .insert({ name, email, message });
+    if (error) {
+      console.error("お問い合わせの保存に失敗しました", error);
+      feedback.textContent = t("contact.failed");
+      return;
+    }
+
+    feedback.textContent = t("contact.sent");
+    form.reset();
   });
 });
 

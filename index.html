@@ -995,7 +995,10 @@
             >
             <input
               id="contactName"
+              name="name"
               type="text"
+              maxlength="100"
+              autocomplete="name"
               data-i18n-placeholder="contact.namePh"
               placeholder="山田 太郎"
               required />
@@ -1006,7 +1009,10 @@
             >
             <input
               id="contactEmail"
+              name="email"
               type="email"
+              maxlength="254"
+              autocomplete="email"
               data-i18n-placeholder="contact.emailPh"
               placeholder="example@hibi-photo.jp"
               required />
@@ -1017,12 +1023,18 @@
             >
             <textarea
               id="contactMessage"
+              name="message"
               rows="5"
+              maxlength="5000"
               data-i18n-placeholder="contact.msgPh"
               placeholder="ご自由にご記入ください"
               required></textarea>
           </div>
-          <p id="contactFeedback" class="feedback-text"></p>
+          <div class="contact-hp" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+            <label for="contactWebsite">Website</label>
+            <input id="contactWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <p id="contactFeedback" class="feedback-text" role="status"></p>
           <button
             id="contactSubmitBtn"
             type="submit"
