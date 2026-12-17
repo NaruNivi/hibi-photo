@@ -350,6 +350,13 @@ const I18N = {
     "share.instagram": "Instagramでシェア",
     "share.email": "メールで送る",
     "share.copy": "リンクをコピーする",
+    "share.x": "Xでポストする",
+    "share.native": "その他のアプリで送る",
+    "share.nativeTitle": "日々 / HIBI",
+    "share.textOwn": "日々 / HIBI に写真を載せました。",
+    "share.textOther": "{name}さんの一枚。日々 / HIBI で見つけました。",
+    "share.hashtag": "#日々HIBI",
+    "share.emailSubject": "日々 / HIBI の写真を送ります",
     "detail.tapProfile": "（タップでプロフィールへ）",
     "detail.location": "撮影場所",
     "detail.unset": "未設定",
@@ -383,6 +390,7 @@ const I18N = {
     "toast.sharedInsta": "リンクをコピーしてInstagramを開きました",
     "toast.sharedEmail": "メール作成画面を開きました",
     "toast.sharedCopy": "投稿のリンクをコピーしました",
+    "toast.sharedX": "Xの投稿画面を開きました",
     "toast.profileUpdated": "プロフィールを更新しました",
     "toast.invalidHandle": "ユーザーネームには半角英数字とアンダースコア（_）を入力してください。",
     "toast.duplicateHandle": "このユーザーネームはすでに他のユーザーに使われています。",
@@ -649,6 +657,13 @@ const I18N = {
     "share.instagram": "Share on Instagram",
     "share.email": "Send via Email",
     "share.copy": "Copy Link",
+    "share.x": "Post on X",
+    "share.native": "Share via other apps",
+    "share.nativeTitle": "HIBI",
+    "share.textOwn": "I posted a new photo on HIBI.",
+    "share.textOther": "A shot by {name}, found on HIBI.",
+    "share.hashtag": "#日々HIBI",
+    "share.emailSubject": "A photo from HIBI",
     "detail.tapProfile": " (Tap to view profile)",
     "detail.location": "Location",
     "detail.unset": "Not set",
@@ -682,6 +697,7 @@ const I18N = {
     "toast.sharedInsta": "Link copied & opened Instagram",
     "toast.sharedEmail": "Opened email composer",
     "toast.sharedCopy": "Post link copied to clipboard",
+    "toast.sharedX": "Opened the X post composer",
     "toast.profileUpdated": "Profile updated",
     "toast.invalidHandle": "Please use letters, numbers, or underscores (_) for your username.",
     "toast.duplicateHandle": "This username is already taken by another user.",
@@ -1296,6 +1312,7 @@ async function fetchAllPosts() {
     likes: row.likes_count ?? 0,
     likedByMe: prevLikedMap.get(row.id) || false,
     shares: row.shares_count ?? 0,
+    shareId: row.share_id || "",
     comments: commentsByPost.get(row.id) || prevCommentsMap.get(row.id) || []
   }));
   const ownPostIds = posts.filter(post => isCurrentUserOwner(post.userId)).map(post => post.id);
@@ -2001,6 +2018,27 @@ function guardedNavigate(pageName, options = {}) {
   navigateTo(pageName, options);
 }
 
+// ブラウザのタブや履歴に出るページ名
+const PAGE_TITLE_KEYS = {
+  signup: "nav.signup",
+  gallery: "nav.gallery",
+  detail: "nav.gallery",
+  matching: "nav.matching",
+  dm: "nav.dm",
+  profile: "nav.profile",
+  settings: "nav.settings",
+  contact: "nav.contact"
+};
+
+function updateDocumentTitle(pageName) {
+  const key = PAGE_TITLE_KEYS[pageName];
+  document.title = key
+    ? `${t(key)} | 日々 / HIBI`
+    : currentLang === "en"
+    ? "HIBI | A quiet photo gallery for photo lovers"
+    : "日々 / HIBI｜写真好きが集まるフォトギャラリー";
+}
+
 function navigateTo(pageName, options = {}) {
   if (pageName === "experience" && !isRegistered) {
     pageName = "signup";
@@ -2015,6 +2053,8 @@ function navigateTo(pageName, options = {}) {
   document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
   const target = document.getElementById(`page-${pageName}`);
   if (target) target.classList.add("active");
+
+  updateDocumentTitle(pageName);
 
   const highlightKey = pageName === "detail" ? "gallery" : pageName;
   document.querySelectorAll(".nav-item").forEach(nav => {
@@ -2917,12 +2957,82 @@ async function toggleLike(postId, refreshDetail = false) {
 // ===== シェアポップアップ =====
 function openShareModal(postId) {
   activeSharePostId = postId;
+  updateShareModalOptions();
   openModal("shareModal");
+}
+
+// シェア用のURL。サーバー側でプレビュー（OGP）を返す /p/<シェアID> を使い、
+// 投稿番号は外に出さない。シェアIDがまだない投稿はアプリ内のリンクにする。
+function buildPostShareUrl(post) {
+  if (post.shareId) return `${window.location.origin}/p/${encodeURIComponent(post.shareId)}`;
+  return `${window.location.origin}/#detail?post=${encodeURIComponent(post.id)}`;
+}
+
+function truncateShareText(text, maxLength) {
+  const chars = Array.from(String(text || "").replace(/\s+/g, " ").trim());
+  return chars.length > maxLength ? `${chars.slice(0, maxLength - 1).join("")}…` : chars.join("");
+}
+
+// URLと一緒に送る文。自分の投稿と他の人の投稿で言い方を変える。
+function buildPostShareText(post, { withHashtag = false } = {}) {
+  const caption = truncateShareText(post.caption, 60);
+  const quoted = caption ? (currentLang === "en" ? `"${caption}"` : `「${caption}」`) : "";
+  let lead;
+  if (isCurrentUserOwner(post.userId)) {
+    lead = t("share.textOwn");
+  } else {
+    const author = users[post.userId]?.name || "HIBI Member";
+    lead = t("share.textOther").replace("{name}", author);
+  }
+  const lines = [quoted, lead].filter(Boolean);
+  if (withHashtag) lines.push(t("share.hashtag"));
+  return lines.join("\n");
+}
+
+function updateShareModalOptions() {
+  const nativeBtn = document.getElementById("shareNativeBtn");
+  if (nativeBtn) nativeBtn.style.display = typeof navigator.share === "function" ? "" : "none";
 }
 
 async function executeShareChannel(channel) {
   const post = posts.find(p => String(p.id) === String(activeSharePostId));
   if (!post) return;
+
+  const shareUrl = buildPostShareUrl(post);
+  const shareText = buildPostShareText(post);
+
+  if (channel === "native") {
+    try {
+      await navigator.share({ title: t("share.nativeTitle"), text: shareText, url: shareUrl });
+    } catch (err) {
+      // キャンセルされた場合は何もしない
+      return;
+    }
+  } else if (channel === "x") {
+    const xText = buildPostShareText(post, { withHashtag: true });
+    const xUrl = `https://x.com/intent/post?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(shareUrl)}`;
+    window.open(xUrl, "_blank", "noopener");
+    showToast(t("toast.sharedX"));
+  } else if (channel === "line") {
+    const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+    window.open(lineUrl, "_blank", "noopener");
+    showToast(t("toast.sharedLine"));
+  } else if (channel === "instagram") {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(`${shareText}\n${shareUrl}`).catch(() => {});
+    }
+    window.open("https://www.instagram.com/", "_blank", "noopener");
+    showToast(t("toast.sharedInsta"));
+  } else if (channel === "email") {
+    const mailtoUrl = `mailto:?subject=${encodeURIComponent(t("share.emailSubject"))}&body=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
+    window.location.href = mailtoUrl;
+    showToast(t("toast.sharedEmail"));
+  } else {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    showToast(t("toast.sharedCopy"));
+  }
 
   post.shares += 1;
   if (supabaseClient && typeof post.id === "number" && post.id < 1000000000000) {
@@ -2934,28 +3044,6 @@ async function executeShareChannel(channel) {
     }
   }
   saveStateToStorage();
-
-  const shareUrl = `${window.location.origin}${window.location.pathname}#post-${post.id}`;
-  const shareText = `${post.caption} - 日々 / HIBI`;
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(`${shareText} ${shareUrl}`).catch(() => {});
-  }
-
-  if (channel === "line") {
-    const lineUrl = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
-    window.open(lineUrl, "_blank", "noopener");
-    showToast(t("toast.sharedLine"));
-  } else if (channel === "instagram") {
-    window.open("https://www.instagram.com/", "_blank", "noopener");
-    showToast(t("toast.sharedInsta"));
-  } else if (channel === "email") {
-    const mailtoUrl = `mailto:?subject=${encodeURIComponent("日々 / HIBI - 写真のシェア")}&body=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
-    window.location.href = mailtoUrl;
-    showToast(t("toast.sharedEmail"));
-  } else {
-    showToast(t("toast.sharedCopy"));
-  }
 
   closeModal("shareModal");
   if (currentPageName === "detail") {
@@ -4302,6 +4390,7 @@ document.getElementById("postForm").addEventListener("submit", async (e) => {
           likes: insertedRow.likes_count ?? 0,
           likedByMe: false,
           shares: insertedRow.shares_count ?? 0,
+          shareId: insertedRow.share_id || "",
           comments: []
         });
         requestPhotoAnalysis(insertedRow.id);
