@@ -372,6 +372,8 @@ const I18N = {
     "contact.sent": "お問い合わせを受け付けました。ご連絡ありがとうございます。",
     "contact.failed": "送信できませんでした。時間をおいてもう一度お試しください。",
     "contact.invalid": "お名前・メールアドレス・お問い合わせ内容を正しく入力してください。",
+    "contact.emailAuto": "返信はログイン中のアカウントのメールアドレスにお送りします。",
+    "contact.loggedOut": "ログインが切れていたため、メールアドレスを入力してから送信してください。",
     "modal.editProfileTitle": "プロフィール設定",
     "modal.avatarLabel": "アイコン画像を変更（現像済みの写真であれば全形式対応）",
     "modal.avatarRatioLabel": "アイコンの画角",
@@ -750,6 +752,8 @@ const I18N = {
     "contact.sent": "Your inquiry has been received. Thank you for reaching out.",
     "contact.failed": "We couldn't send your message. Please try again later.",
     "contact.invalid": "Please fill in your name, email address and message correctly.",
+    "contact.emailAuto": "We'll reply to the email address of the account you're signed in with.",
+    "contact.loggedOut": "Your session has ended. Please enter your email address and send again.",
     "modal.editProfileTitle": "Edit Profile",
     "modal.avatarLabel": "Change Profile Icon (Any developed photo format)",
     "modal.avatarRatioLabel": "Icon Aspect Ratio",
@@ -1549,6 +1553,7 @@ async function syncProfileToSupabase() {
 }
 
 function syncAuthUiState() {
+  updateContactEmailField();
   const regBtn = document.getElementById("headerRegisterBtn");
   const drawerSignupItem = document.getElementById("drawerSignupItem");
   const signOutBtn = document.getElementById("signOutBtn");
@@ -2255,6 +2260,7 @@ function navigateTo(pageName, options = {}) {
   saveStateToStorage();
 
   if (pageName === "gallery") renderGallery();
+  if (pageName === "contact") updateContactEmailField();
   if (pageName === "albums" && typeof renderAlbumsPage === "function") renderAlbumsPage();
   if (pageName === "album" && typeof renderAlbumDetail === "function") renderAlbumDetail();
   if (pageName === "matching") renderMatching(currentUser.area || "");
@@ -4801,6 +4807,22 @@ document.getElementById("dmForm").addEventListener("submit", async (e) => {
 });
 
 // ===== お問い合わせ =====
+// ログイン中はメール欄を隠し、アカウントのメールアドレスを使う（保存時にデータベース側で自動で入る）
+function isContactSignedIn() {
+  return !!supabaseClient && isRegistered && currentUser.id !== "me";
+}
+
+function updateContactEmailField(signedIn = isContactSignedIn()) {
+  const group = document.getElementById("contactEmailGroup");
+  const input = document.getElementById("contactEmail");
+  const note = document.getElementById("contactEmailAuto");
+  if (!group || !input || !note) return;
+  group.hidden = signedIn;
+  input.required = !signedIn;
+  if (signedIn) input.value = "";
+  note.hidden = !signedIn;
+}
+
 document.getElementById("contactForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target;
@@ -4814,27 +4836,40 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
       return;
     }
 
+    if (!supabaseClient) {
+      feedback.textContent = t("contact.failed");
+      return;
+    }
+
+    // 実際のログイン状態で判断する（画面の表示が古い場合に備える）
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const signedIn = !!session;
+    const emailWasHidden = document.getElementById("contactEmailGroup").hidden;
+    updateContactEmailField(signedIn);
+    if (!signedIn && emailWasHidden) {
+      feedback.textContent = t("contact.loggedOut");
+      return;
+    }
+
     const name = document.getElementById("contactName").value.trim();
     const email = document.getElementById("contactEmail").value.trim();
     const message = document.getElementById("contactMessage").value.trim();
     if (
       !name || name.length > 100 ||
-      !email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      (!signedIn &&
+        (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) ||
       !message || message.length > 5000
     ) {
       feedback.textContent = t("contact.invalid");
       return;
     }
 
-    if (!supabaseClient) {
-      feedback.textContent = t("contact.failed");
-      return;
-    }
-
     // 保存のみ（読み取り権限はないため、結果の行は受け取らない）
+    // ログイン中はメールアドレスを送らず、データベース側でアカウントのものが入る
+    const row = signedIn ? { name, message } : { name, email, message };
     const { error } = await supabaseClient
       .from("contact_messages")
-      .insert({ name, email, message });
+      .insert(row);
     if (error) {
       console.error("お問い合わせの保存に失敗しました", error);
       feedback.textContent = t("contact.failed");
